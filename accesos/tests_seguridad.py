@@ -10,7 +10,7 @@ from viviendas.models import Edificio, Terreno, Vivienda
 
 from .models import PuntoAcceso
 
-CLAVE = "smart1234"
+CLAVE = "Hola132!"
 RUTAS = ["/api/personas/", "/api/viviendas/", "/api/terrenos/", "/api/edificios/", "/api/puntos-acceso/"]
 
 
@@ -97,7 +97,7 @@ class ListadosFiltradosTests(Base):
         return sorted(x["codigo"] for x in self.client.get(url).json())
 
     def test_personal_ve_todo(self):
-        self.entrar("soporte")
+        self.entrar("admin")
         self.assertEqual(len(self.ids("/api/viviendas/")), 5)
         self.assertEqual(len(self.ids("/api/terrenos/")), 2)
         self.assertEqual(len(self.ids("/api/personas/")), 8)
@@ -228,7 +228,7 @@ class Alcance403Tests(Base):
         self.assertEqual(r.status_code, 403)
         self.robles.refresh_from_db()
         self.assertEqual(self.robles.administrador_id, self.persona["carlos"].pk)
-        self.entrar("soporte")
+        self.entrar("admin")
         r = self.client.post("/api/terrenos/", {"codigo": "TR-X", "nombre": "X", "direccion": "Y",
                                                 "administrador": self.persona["carlos"].pk}, format="json")
         self.assertEqual(r.status_code, 201, r.content)

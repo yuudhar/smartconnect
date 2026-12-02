@@ -3,7 +3,7 @@
   "model": "auth.user",
   "pk": 1,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "carlos",
@@ -12,7 +12,7 @@
     "email": "carlos@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.636Z",
+    "date_joined": "2026-11-26T12:05:24.667Z",
     "groups": [],
     "user_permissions": []
   }
@@ -21,7 +21,7 @@
   "model": "auth.user",
   "pk": 2,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "ana",
@@ -30,7 +30,7 @@
     "email": "ana@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.637Z",
+    "date_joined": "2026-11-26T12:05:24.669Z",
     "groups": [],
     "user_permissions": []
   }
@@ -39,7 +39,7 @@
   "model": "auth.user",
   "pk": 3,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "benja",
@@ -48,7 +48,7 @@
     "email": "benja@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.638Z",
+    "date_joined": "2026-11-26T12:05:24.671Z",
     "groups": [],
     "user_permissions": []
   }
@@ -57,7 +57,7 @@
   "model": "auth.user",
   "pk": 4,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "sofi",
@@ -66,7 +66,7 @@
     "email": "sofi@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.639Z",
+    "date_joined": "2026-11-26T12:05:24.672Z",
     "groups": [],
     "user_permissions": []
   }
@@ -75,7 +75,7 @@
   "model": "auth.user",
   "pk": 5,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "pedro",
@@ -84,7 +84,7 @@
     "email": "pedro@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.640Z",
+    "date_joined": "2026-11-26T12:05:24.674Z",
     "groups": [],
     "user_permissions": []
   }
@@ -93,7 +93,7 @@
   "model": "auth.user",
   "pk": 6,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "ema",
@@ -102,7 +102,7 @@
     "email": "ema@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.641Z",
+    "date_joined": "2026-11-26T12:05:24.675Z",
     "groups": [],
     "user_permissions": []
   }
@@ -111,7 +111,7 @@
   "model": "auth.user",
   "pk": 7,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "vale",
@@ -120,7 +120,7 @@
     "email": "vale@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.642Z",
+    "date_joined": "2026-11-26T12:05:24.676Z",
     "groups": [],
     "user_permissions": []
   }
@@ -129,7 +129,7 @@
   "model": "auth.user",
   "pk": 8,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": false,
     "username": "lucas",
@@ -138,7 +138,7 @@
     "email": "lucas@smartconnect.test",
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.643Z",
+    "date_joined": "2026-11-26T12:05:24.678Z",
     "groups": [],
     "user_permissions": []
   }
@@ -147,16 +147,16 @@
   "model": "auth.user",
   "pk": 9,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$M9J4A5tntklqss9D2xiURU$CTMe9ryr1/9QDcAw+i2YPwolLSohfqTRTSDwI/6poY8=",
+    "password": "pbkdf2_sha256$1500000$9v4c1MCO9no4dFvhbnrQqk$RIGUwjYgKF8FM1stUMqVKT3n6y0+UvFXREdt0oCupsk=",
     "last_login": null,
     "is_superuser": true,
-    "username": "soporte",
+    "username": "admin",
     "first_name": "",
     "last_name": "",
-    "email": "soporte@smartconnect.test",
+    "email": "admin@smartconnect.test",
     "is_staff": true,
     "is_active": true,
-    "date_joined": "2026-11-26T02:40:32.644Z",
+    "date_joined": "2026-11-26T12:05:24.679Z",
     "groups": [],
     "user_permissions": []
   }
@@ -171,7 +171,8 @@
     "email": "carlos@smartconnect.test",
     "telefono": "+56 9 1111 1111",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.844Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.939Z",
     "usuario": 1
   }
 },
@@ -185,7 +186,8 @@
     "email": "ana@smartconnect.test",
     "telefono": "+56 9 2222 2222",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.844Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.941Z",
     "usuario": 2
   }
 },
@@ -199,7 +201,8 @@
     "email": "benja@smartconnect.test",
     "telefono": "+56 9 3333 3333",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.845Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.942Z",
     "usuario": 3
   }
 },
@@ -213,7 +216,8 @@
     "email": "sofi@smartconnect.test",
     "telefono": "+56 9 4444 4444",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.846Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.943Z",
     "usuario": 4
   }
 },
@@ -227,7 +231,8 @@
     "email": "pedro@smartconnect.test",
     "telefono": "+56 9 5555 5555",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.846Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.944Z",
     "usuario": 5
   }
 },
@@ -241,7 +246,8 @@
     "email": "ema@smartconnect.test",
     "telefono": null,
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.847Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.945Z",
     "usuario": 6
   }
 },
@@ -255,7 +261,8 @@
     "email": "vale@smartconnect.test",
     "telefono": "+56 9 6666 6666",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.847Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.947Z",
     "usuario": 7
   }
 },
@@ -269,7 +276,8 @@
     "email": "lucas@smartconnect.test",
     "telefono": "+56 9 7777 7777",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.848Z",
+    "documento_verificado": true,
+    "creado_en": "2026-11-26T12:05:23.948Z",
     "usuario": 8
   }
 },
@@ -281,7 +289,7 @@
     "persona": 2,
     "tipo": "tarjeta",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -292,7 +300,7 @@
     "persona": 2,
     "tipo": "llavero",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -303,7 +311,7 @@
     "persona": 3,
     "tipo": "tarjeta",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -314,7 +322,7 @@
     "persona": 4,
     "tipo": "tarjeta",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -325,7 +333,7 @@
     "persona": 5,
     "tipo": "tarjeta",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -336,7 +344,7 @@
     "persona": 6,
     "tipo": "llavero",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -347,7 +355,7 @@
     "persona": 7,
     "tipo": "tarjeta",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -358,7 +366,7 @@
     "persona": 8,
     "tipo": "tarjeta",
     "estado": "bloqueada",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -369,7 +377,7 @@
     "persona": 1,
     "tipo": "tarjeta",
     "estado": "activa",
-    "fecha_emision": "2026-11-25"
+    "fecha_emision": "2026-11-26"
   }
 },
 {
@@ -383,7 +391,7 @@
     "latitud": "-33.456900",
     "longitud": "-70.597800",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.849Z"
+    "creado_en": "2026-11-26T12:05:23.949Z"
   }
 },
 {
@@ -397,7 +405,7 @@
     "latitud": "-33.489100",
     "longitud": "-70.548300",
     "activo": true,
-    "creado_en": "2026-11-26T02:51:36.850Z"
+    "creado_en": "2026-11-26T12:05:23.951Z"
   }
 },
 {
@@ -527,6 +535,16 @@
     "nombre": "trabajador",
     "descripcion": "Trabaja en el terreno (conserje, guardia, jardinero)",
     "ambito": "terreno",
+    "puede_otorgar": false
+  }
+},
+{
+  "model": "accesos.rol",
+  "pk": 6,
+  "fields": {
+    "nombre": "invitado",
+    "descripcion": "Llave entregada por el propietario administrador (visita, nana, familiar)",
+    "ambito": "vivienda",
     "puede_otorgar": false
   }
 },
@@ -679,7 +697,7 @@
     "vivienda": 1,
     "rol": 1,
     "otorgada_por": null,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -693,7 +711,7 @@
     "vivienda": 2,
     "rol": 1,
     "otorgada_por": null,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -707,7 +725,7 @@
     "vivienda": 1,
     "rol": 3,
     "otorgada_por": 2,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -721,7 +739,7 @@
     "vivienda": 5,
     "rol": 1,
     "otorgada_por": null,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -735,7 +753,7 @@
     "vivienda": null,
     "rol": 5,
     "otorgada_por": 1,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -749,7 +767,7 @@
     "vivienda": 4,
     "rol": 1,
     "otorgada_por": null,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -763,7 +781,7 @@
     "vivienda": 4,
     "rol": 4,
     "otorgada_por": 5,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -777,7 +795,7 @@
     "vivienda": 3,
     "rol": 1,
     "otorgada_por": null,
-    "fecha_inicio": "2026-11-25",
+    "fecha_inicio": "2026-11-26",
     "fecha_fin": null,
     "activa": true
   }
@@ -791,8 +809,8 @@
     "vivienda": 3,
     "rol": 3,
     "otorgada_por": 7,
-    "fecha_inicio": "2025-11-25",
-    "fecha_fin": "2026-11-15",
+    "fecha_inicio": "2025-11-26",
+    "fecha_fin": "2026-11-16",
     "activa": true
   }
 },
@@ -1024,7 +1042,7 @@
   "model": "accesos.registroacceso",
   "pk": 1,
   "fields": {
-    "fecha_hora": "2026-11-24T10:55:00Z",
+    "fecha_hora": "2026-11-25T10:55:00Z",
     "punto_acceso": 1,
     "sentido": "entrada",
     "medio": "rfid",
@@ -1041,7 +1059,7 @@
   "model": "accesos.registroacceso",
   "pk": 2,
   "fields": {
-    "fecha_hora": "2026-11-24T11:02:00Z",
+    "fecha_hora": "2026-11-25T11:02:00Z",
     "punto_acceso": 5,
     "sentido": "entrada",
     "medio": "rfid",
@@ -1058,7 +1076,7 @@
   "model": "accesos.registroacceso",
   "pk": 3,
   "fields": {
-    "fecha_hora": "2026-11-24T11:30:00Z",
+    "fecha_hora": "2026-11-25T11:30:00Z",
     "punto_acceso": 2,
     "sentido": "entrada",
     "medio": "rfid",
@@ -1075,7 +1093,7 @@
   "model": "accesos.registroacceso",
   "pk": 4,
   "fields": {
-    "fecha_hora": "2026-11-24T11:45:00Z",
+    "fecha_hora": "2026-11-25T11:45:00Z",
     "punto_acceso": 6,
     "sentido": "salida",
     "medio": "rfid",
@@ -1092,7 +1110,7 @@
   "model": "accesos.registroacceso",
   "pk": 5,
   "fields": {
-    "fecha_hora": "2026-11-24T12:10:00Z",
+    "fecha_hora": "2026-11-25T12:10:00Z",
     "punto_acceso": 2,
     "sentido": "entrada",
     "medio": "app",
@@ -1109,7 +1127,7 @@
   "model": "accesos.registroacceso",
   "pk": 6,
   "fields": {
-    "fecha_hora": "2026-11-24T16:20:00Z",
+    "fecha_hora": "2026-11-25T16:20:00Z",
     "punto_acceso": 1,
     "sentido": "entrada",
     "medio": "rfid",
@@ -1126,7 +1144,7 @@
   "model": "accesos.registroacceso",
   "pk": 7,
   "fields": {
-    "fecha_hora": "2026-11-24T17:05:00Z",
+    "fecha_hora": "2026-11-25T17:05:00Z",
     "punto_acceso": 1,
     "sentido": "entrada",
     "medio": "rfid",
@@ -1143,7 +1161,7 @@
   "model": "accesos.registroacceso",
   "pk": 8,
   "fields": {
-    "fecha_hora": "2026-11-24T17:07:00Z",
+    "fecha_hora": "2026-11-25T17:07:00Z",
     "punto_acceso": 1,
     "sentido": "entrada",
     "medio": "app",
@@ -1160,7 +1178,7 @@
   "model": "accesos.registroacceso",
   "pk": 9,
   "fields": {
-    "fecha_hora": "2026-11-24T21:40:00Z",
+    "fecha_hora": "2026-11-25T21:40:00Z",
     "punto_acceso": 9,
     "sentido": "entrada",
     "medio": "rfid",
@@ -1177,7 +1195,7 @@
   "model": "accesos.registroacceso",
   "pk": 10,
   "fields": {
-    "fecha_hora": "2026-11-24T21:41:00Z",
+    "fecha_hora": "2026-11-25T21:41:00Z",
     "punto_acceso": 10,
     "sentido": "entrada",
     "medio": "rfid",
@@ -1194,7 +1212,7 @@
   "model": "accesos.registroacceso",
   "pk": 11,
   "fields": {
-    "fecha_hora": "2026-11-24T22:15:00Z",
+    "fecha_hora": "2026-11-25T22:15:00Z",
     "punto_acceso": 8,
     "sentido": "entrada",
     "medio": "app",
@@ -1211,7 +1229,7 @@
   "model": "accesos.registroacceso",
   "pk": 12,
   "fields": {
-    "fecha_hora": "2026-11-24T23:00:00Z",
+    "fecha_hora": "2026-11-25T23:00:00Z",
     "punto_acceso": 8,
     "sentido": "entrada",
     "medio": "app",
@@ -1228,7 +1246,7 @@
   "model": "accesos.registroacceso",
   "pk": 13,
   "fields": {
-    "fecha_hora": "2026-11-25T00:30:00Z",
+    "fecha_hora": "2026-11-26T00:30:00Z",
     "punto_acceso": 9,
     "sentido": "entrada",
     "medio": "app",
@@ -1246,7 +1264,7 @@
   "pk": 1,
   "fields": {
     "registro": 1,
-    "fecha_hora": "2026-11-24T10:55:02Z",
+    "fecha_hora": "2026-11-25T10:55:02Z",
     "estado": "abrio"
   }
 },
@@ -1255,7 +1273,7 @@
   "pk": 2,
   "fields": {
     "registro": 2,
-    "fecha_hora": "2026-11-24T11:02:02Z",
+    "fecha_hora": "2026-11-25T11:02:02Z",
     "estado": "abrio"
   }
 },
@@ -1264,7 +1282,7 @@
   "pk": 3,
   "fields": {
     "registro": 4,
-    "fecha_hora": "2026-11-24T11:45:02Z",
+    "fecha_hora": "2026-11-25T11:45:02Z",
     "estado": "abrio"
   }
 },
@@ -1273,7 +1291,7 @@
   "pk": 4,
   "fields": {
     "registro": 5,
-    "fecha_hora": "2026-11-24T12:10:02Z",
+    "fecha_hora": "2026-11-25T12:10:02Z",
     "estado": "sin_respuesta"
   }
 },
@@ -1282,7 +1300,7 @@
   "pk": 5,
   "fields": {
     "registro": 9,
-    "fecha_hora": "2026-11-24T21:40:02Z",
+    "fecha_hora": "2026-11-25T21:40:02Z",
     "estado": "abrio"
   }
 },
@@ -1291,7 +1309,7 @@
   "pk": 6,
   "fields": {
     "registro": 10,
-    "fecha_hora": "2026-11-24T21:41:02Z",
+    "fecha_hora": "2026-11-25T21:41:02Z",
     "estado": "abrio"
   }
 },
@@ -1300,7 +1318,7 @@
   "pk": 7,
   "fields": {
     "registro": 12,
-    "fecha_hora": "2026-11-24T23:00:02Z",
+    "fecha_hora": "2026-11-25T23:00:02Z",
     "estado": "abrio"
   }
 }

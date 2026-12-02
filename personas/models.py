@@ -13,10 +13,14 @@ class Persona(models.Model):
     email = models.EmailField(max_length=254, unique=True)
     telefono = models.CharField(max_length=20, null=True, blank=True)
     activo = models.BooleanField(default=True)
+    documento_verificado = models.BooleanField(
+        default=False,
+        help_text="El administrador del terreno revisó su documento (por ahora no se sube ningún archivo).",
+    )
     creado_en = models.DateTimeField(auto_now_add=True)
     usuario = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="persona",
-        help_text="Cuenta de login de esta persona (se crea en Django Admin).",
+        help_text="Cuenta de login de esta persona (registro, llave o Django Admin).",
     )
 
     class Meta:

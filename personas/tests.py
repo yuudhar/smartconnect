@@ -16,7 +16,7 @@ class PersonaCrudTests(APITestCase):
 
     def setUp(self):
         # Estas pruebas revisan el CRUD, no la seguridad: entran como personal de SmartConnect
-        self.client.force_authenticate(get_user_model().objects.get(username="soporte"))
+        self.client.force_authenticate(get_user_model().objects.get(username="admin"))
 
     def test_listar(self):
         r = self.client.get(URL)

@@ -8,7 +8,9 @@ from rest_framework.exceptions import PermissionDenied
 from config.permisos import (autorizaciones_vigentes, es_staff, persona_de, puede_otorgar_en)
 from viviendas.models import Vivienda
 
-from .models import Autorizacion, AutorizacionPunto, PuntoAcceso, Rol
+from personas.serializers import CuentaNuevaSerializer
+
+from .models import Autorizacion, AutorizacionPunto, PuntoAcceso, RegistroAcceso, Rol
 
 
 def autorizaciones_vigentes_de(vivienda):
@@ -199,3 +201,94 @@ class AsignacionSerializer(serializers.ModelSerializer):
         except DjangoValidationError as e:
             raise serializers.ValidationError(e.message_dict if hasattr(e, "error_dict") else e.messages)
         return aut
+
+
+# ---------------------------------------------------------------- llaves (cuentas que entrega el propietario admin)
+
+
+class LlaveSerializer(CuentaNuevaSerializer):
+    """Una "llave": el propietario administrador crea la cuenta de otra persona (visita, nana, familiar) con rol
+    invitado, solo para SU vivienda y solo con puntos que él mismo tiene. No necesita al administrador del terreno.
+    """
+
+    vivienda = serializers.PrimaryKeyRelatedField(queryset=Vivienda.objects.all())
+    puntos_acceso = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=PuntoAcceso.objects.all(), required=False,
+        help_text="Si se omite, recibe los mismos puntos que tiene quien entrega la llave en esa vivienda.")
+    fecha_fin = serializers.DateField(required=False, allow_null=True, help_text="Opcional: vacío = sin vencimiento.")
+
+    def validate(self, attrs):
+        usuario = self.context["request"].user
+        vivienda = attrs["vivienda"]
+        # 1) Autoridad: solo el propietario administrador de ESA vivienda (o el personal)
+        if not (es_staff(usuario) or puede_otorgar_en(usuario, vivienda)):
+            raise PermissionDenied("Solo el propietario administrador de esta vivienda puede entregar llaves.")
+        if not vivienda.activa:
+            raise serializers.ValidationError({"vivienda": "La vivienda está desactivada."})
+        self.validar_clave(attrs)
+        fin = attrs.get("fecha_fin")
+        if fin is not None and fin < timezone.localdate():
+            raise serializers.ValidationError({"fecha_fin": "Esa fecha ya pasó: la llave nacería vencida."})
+        # 2) Puntos: nunca más de lo que tiene quien la entrega
+        permitidos = None if es_staff(usuario) else puntos_del_solicitante(usuario, vivienda)
+        if "puntos_acceso" not in attrs:
+            if permitidos is None:
+                from personas.views import puntos_por_defecto
+                attrs["puntos_acceso"] = puntos_por_defecto(vivienda)
+            else:
+                attrs["puntos_acceso"] = list(PuntoAcceso.objects.filter(pk__in=permitidos, activo=True))
+        if not attrs["puntos_acceso"]:
+            raise serializers.ValidationError({"puntos_acceso": "La llave debe abrir al menos un punto de acceso."})
+        for punto in attrs["puntos_acceso"]:
+            if punto.terreno_id != vivienda.terreno_id:
+                raise serializers.ValidationError({"puntos_acceso": f"'{punto.nombre}' no es del terreno de la vivienda."})
+            if punto.vivienda_id and punto.vivienda_id != vivienda.pk:
+                raise serializers.ValidationError({"puntos_acceso": f"'{punto.nombre}' es la puerta de otra vivienda."})
+            if not punto.activo:
+                raise serializers.ValidationError({"puntos_acceso": f"'{punto.nombre}' está desactivado."})
+            if permitidos is not None and punto.pk not in permitidos:
+                raise serializers.ValidationError(
+                    {"puntos_acceso": f"No puedes dar acceso por '{punto.nombre}': tú no tienes ese acceso."})
+        return attrs
+
+    def create(self, validated_data):
+        vivienda = validated_data["vivienda"]
+        rol, _ = Rol.objects.get_or_create(
+            nombre="invitado",
+            defaults={"descripcion": "Llave entregada por el propietario administrador", "ambito": Rol.Ambito.VIVIENDA})
+        with transaction.atomic():
+            persona = self.crear_cuenta(validated_data, activa=True)
+            aut = Autorizacion(persona=persona, terreno=vivienda.terreno, vivienda=vivienda, rol=rol,
+                               otorgada_por=persona_de(self.context["request"].user),
+                               fecha_fin=validated_data.get("fecha_fin"))
+            aut.full_clean()
+            aut.save()
+            for punto in validated_data["puntos_acceso"]:
+                ap = AutorizacionPunto(autorizacion=aut, punto_acceso=punto)
+                ap.full_clean()
+                ap.save()
+        return aut
+
+    def to_representation(self, aut):
+        datos = AsignacionSerializer(aut, context=self.context).data
+        datos["username"] = aut.persona.usuario.username
+        return datos
+
+
+# ---------------------------------------------------------------- historial de accesos (solo lectura)
+
+
+class RegistroAccesoSerializer(serializers.ModelSerializer):
+    persona_nombre = serializers.StringRelatedField(source="persona", read_only=True)
+    punto_nombre = serializers.CharField(source="punto_acceso.nombre", read_only=True)
+    terreno = serializers.CharField(source="punto_acceso.terreno.nombre", read_only=True)
+    vivienda = serializers.CharField(source="autorizacion.vivienda.codigo", read_only=True, default=None)
+    rol = serializers.CharField(source="autorizacion.rol.nombre", read_only=True, default=None)
+    otorgada_por = serializers.StringRelatedField(source="autorizacion.otorgada_por", read_only=True, default=None)
+
+    class Meta:
+        model = RegistroAcceso
+        fields = ("id", "fecha_hora", "sentido", "medio", "resultado", "motivo", "persona", "persona_nombre",
+                  "punto_acceso", "punto_nombre", "terreno", "vivienda", "rol", "otorgada_por", "uid_recibido",
+                  "distancia_m")
+        read_only_fields = fields

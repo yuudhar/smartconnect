@@ -1,14 +1,17 @@
 from django.db.models import Q
 from rest_framework import mixins, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
-from config.permisos import AlcanceMixin, AsignacionPolitica, PuntoAccesoPolitica
+from config.permisos import (AlcanceMixin, AsignacionPolitica, LlavePolitica, PuntoAccesoPolitica,
+                             RegistroAccesoPolitica, es_staff, puede_otorgar_en)
 from config.protegido import BorradoProtegidoMixin
 
-from .models import Autorizacion, PuntoAcceso
-from .serializers import AsignacionSerializer, PuntoAccesoSerializer
+from .models import Autorizacion, PuntoAcceso, RegistroAcceso
+from .serializers import (AsignacionSerializer, LlaveSerializer, PuntoAccesoSerializer,
+                          RegistroAccesoSerializer)
 
 
 class PuntoAccesoViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
@@ -92,3 +95,66 @@ class AsignacionViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelM
         asignacion.activa = False
         asignacion.save(update_fields=["activa"])
         return Response(self.get_serializer(asignacion).data)
+
+
+class LlaveViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
+                   GenericViewSet):
+    """Llaves: el propietario administrador crea la cuenta de otra persona con acceso a SU vivienda.
+
+    POST /api/llaves/        crea cuenta + persona (activas) + autorización con rol invitado
+    GET  /api/llaves/        llaves que entregó (o las del terreno, si es administrador)
+    GET  /api/llaves/{id}/   detalle
+    Para quitar una llave: POST /api/asignaciones/{id}/revocar/. Sus movimientos: GET /api/registros/.
+    Filtros: ?vivienda=<id>, ?activa=true|false.
+    """
+
+    politica = LlavePolitica()
+
+    def create(self, request, *args, **kwargs):
+        """La autoridad se revisa antes que los datos: a quien no es dueño no se le dice si un RUT o email existe."""
+        from viviendas.models import Vivienda
+        vivienda_id = str(request.data.get("vivienda", ""))
+        vivienda = Vivienda.objects.filter(pk=int(vivienda_id)).first() if vivienda_id.isdigit() else None
+        if vivienda and not (es_staff(request.user) or puede_otorgar_en(request.user, vivienda)):
+            raise PermissionDenied("Solo el propietario administrador de esta vivienda puede entregar llaves.")
+        return super().create(request, *args, **kwargs)
+
+    def get_serializer_class(self):
+        return LlaveSerializer if self.action == "create" else AsignacionSerializer
+
+    def get_queryset(self):
+        qs = (Autorizacion.objects.filter(rol__nombre="invitado", vivienda__isnull=False)
+              .select_related("persona__usuario", "vivienda", "terreno", "rol", "otorgada_por")
+              .prefetch_related("puntos").order_by("id"))
+        p = self.request.query_params
+        if p.get("vivienda", "").isdigit():
+            qs = qs.filter(vivienda_id=int(p["vivienda"]))
+        if p.get("activa") in ("true", "false"):
+            qs = qs.filter(activa=(p["activa"] == "true"))
+        return self.limitar_alcance(qs)
+
+
+class RegistroAccesoViewSet(AlcanceMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
+    """Historial de entradas y salidas (solo lectura): quién, por dónde, cuándo y con qué resultado.
+
+    Cada persona ve lo suyo y el de quienes recibieron acceso de ella (sus llaves y arrendatarios); el
+    administrador ve lo de su terreno. Filtros: ?persona=<id>, ?punto=<id>, ?autorizacion=<id>,
+    ?resultado=permitido|denegado, ?fecha=AAAA-MM-DD.
+    """
+
+    serializer_class = RegistroAccesoSerializer
+    politica = RegistroAccesoPolitica()
+
+    def get_queryset(self):
+        qs = RegistroAcceso.objects.select_related(
+            "persona", "punto_acceso__terreno", "autorizacion__vivienda", "autorizacion__rol",
+            "autorizacion__otorgada_por").order_by("-fecha_hora", "-id")
+        p = self.request.query_params
+        for param, campo in (("persona", "persona_id"), ("punto", "punto_acceso_id"), ("autorizacion", "autorizacion_id")):
+            if p.get(param, "").isdigit():
+                qs = qs.filter(**{campo: int(p[param])})
+        if p.get("resultado") in RegistroAcceso.Resultado.values:
+            qs = qs.filter(resultado=p["resultado"])
+        if p.get("fecha"):
+            qs = qs.filter(fecha_hora__date=p["fecha"])
+        return self.limitar_alcance(qs)

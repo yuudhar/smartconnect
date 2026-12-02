@@ -30,7 +30,7 @@ def rut_con_dv(numero: int) -> str:
     return f"{numero:,}".replace(",", ".") + f"-{dv}"
 
 
-CLAVE_PRUEBA = "smart1234"   # contraseña de las cuentas ficticias (solo para desarrollo y pruebas)
+CLAVE_PRUEBA = "Hola132!"   # contraseña de las cuentas ficticias (solo para desarrollo y pruebas)
 
 
 def crear(modelo, **campos):
@@ -74,7 +74,7 @@ class Command(BaseCommand):
         p = {}
         for clave, num, nombres, apellidos, tel in datos_personas:
             p[clave] = crear(Persona, rut=rut_con_dv(num), nombres=nombres, apellidos=apellidos,
-                             email=f"{clave}@smartconnect.test", telefono=tel)
+                             email=f"{clave}@smartconnect.test", telefono=tel, documento_verificado=True)
 
         # ---------- Terrenos, edificios y viviendas ----------
         robles = crear(Terreno, codigo="TR-ROBLES", nombre="Condominio Los Robles",
@@ -122,6 +122,7 @@ class Command(BaseCommand):
             ("arrendatario", "Arrienda la vivienda", "vivienda", False),
             ("residente", "Convive en la vivienda sin ser dueño ni arrendatario", "vivienda", False),
             ("trabajador", "Trabaja en el terreno (conserje, guardia, jardinero)", "terreno", False),
+            ("invitado", "Llave entregada por el propietario administrador (visita, nana, familiar)", "vivienda", False),
         ]:
             r[nombre] = crear(Rol, nombre=nombre, descripcion=desc, ambito=ambito, puede_otorgar=otorga)
 
@@ -215,8 +216,11 @@ class Command(BaseCommand):
                 distancia=Decimal("850.00"))
 
         # ---------- Cuentas de login (JWT) ----------
-        # El username es la clave de la persona (ana, benja...). "soporte" es personal de SmartConnect.
+        # El username es la clave de la persona (ana, benja...). "admin" es personal de SmartConnect.
         User = get_user_model()
+        if opts["reset"]:
+            # Cuentas creadas durante las pruebas (registro, llaves): se borran. Superusuarios y personal quedan.
+            User.objects.filter(is_superuser=False, is_staff=False).exclude(username__in=list(p)).delete()
         clave_hash = make_password(CLAVE_PRUEBA)   # se calcula una vez: todas las cuentas usan la misma clave
         for clave, persona in p.items():
             user, _ = User.objects.get_or_create(username=clave, defaults={"email": persona.email})
@@ -225,10 +229,10 @@ class Command(BaseCommand):
             user.save()
             persona.usuario = user
             persona.save(update_fields=["usuario"])
-        soporte, _ = User.objects.get_or_create(username="soporte", defaults={"email": "soporte@smartconnect.test"})
-        soporte.password = clave_hash
-        soporte.is_active, soporte.is_staff, soporte.is_superuser = True, True, True
-        soporte.save()
+        admin, _ = User.objects.get_or_create(username="admin", defaults={"email": "admin@smartconnect.test"})
+        admin.password = clave_hash
+        admin.is_active, admin.is_staff, admin.is_superuser = True, True, True
+        admin.save()
 
         resumen = {
             "personas": Persona.objects.count(), "credenciales": Credencial.objects.count(),
@@ -242,4 +246,4 @@ class Command(BaseCommand):
         for k, n in resumen.items():
             self.stdout.write(f"  {k:<18} {n}")
         self.stdout.write(self.style.SUCCESS("Datos ficticios cargados."))
-        self.stdout.write(f"Cuentas de prueba: {', '.join(p)} y soporte (personal). Contraseña: {CLAVE_PRUEBA}")
+        self.stdout.write(f"Cuentas de prueba: {', '.join(p)} y admin (personal). Contraseña: {CLAVE_PRUEBA}")

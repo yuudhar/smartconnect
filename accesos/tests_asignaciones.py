@@ -12,7 +12,7 @@ from viviendas.models import Terreno, Vivienda
 from .models import Autorizacion, AutorizacionPunto, PuntoAcceso
 
 URL = "/api/asignaciones/"
-CLAVE = "smart1234"
+CLAVE = "Hola132!"
 
 
 class AsignacionTests(APITestCase):
@@ -83,7 +83,7 @@ class AsignacionTests(APITestCase):
         robles = Terreno.objects.get(codigo="TR-ROBLES")
         nueva = Vivienda.objects.create(codigo="LR-A-103", tipo="departamento", numero="103", terreno=robles,
                                         edificio=self.viv["LR-A-101"].edificio)
-        self.entrar("soporte")
+        self.entrar("admin")
         r = self.client.post(URL, {"persona": self.persona["lucas"].pk, "vivienda": nueva.pk,
                                    "rol": "propietario_admin"}, format="json")
         self.assertEqual(r.status_code, 201, r.content)
@@ -168,7 +168,7 @@ class AsignacionTests(APITestCase):
     # ------------------------------------------------------------------ consultas y revocación
 
     def test_listados_segun_alcance(self):
-        esperado = {"soporte": 8, "carlos": 8, "ana": 3, "benja": 2, "pedro": 2, "ema": 1, "sofi": 0, "lucas": 1}
+        esperado = {"admin": 8, "carlos": 8, "ana": 3, "benja": 2, "pedro": 2, "ema": 1, "sofi": 0, "lucas": 1}
         for quien, n in esperado.items():
             self.entrar(quien)
             r = self.client.get(URL)
@@ -185,7 +185,7 @@ class AsignacionTests(APITestCase):
         self.assertEqual(self.client.get(f"{URL}{ana_a101.pk}/").status_code, 403)
 
     def test_filtros(self):
-        self.entrar("soporte")
+        self.entrar("admin")
         self.assertEqual(len(self.client.get(URL, {"rol": "residente"}).json()), 1)
         self.assertEqual(len(self.client.get(URL, {"vivienda": self.viv["LR-A-101"].pk}).json()), 2)
         self.assertEqual(len(self.client.get(URL, {"persona": self.persona["benja"].pk}).json()), 2)
@@ -220,12 +220,12 @@ class AsignacionTests(APITestCase):
         propia = Autorizacion.objects.get(persona=self.persona["ana"], vivienda=self.viv["LR-A-101"])
         self.entrar("ana")
         self.assertEqual(self.client.post(f"{URL}{propia.pk}/revocar/").status_code, 403)
-        self.entrar("soporte")
+        self.entrar("admin")
         self.assertEqual(self.client.post(f"{URL}{propia.pk}/revocar/").status_code, 200)
 
     def test_asignacion_no_se_edita_ni_se_borra(self):
         aut = Autorizacion.objects.get(persona=self.persona["benja"], vivienda=self.viv["LR-A-101"])
-        self.entrar("soporte")
+        self.entrar("admin")
         for metodo in (self.client.put, self.client.patch, self.client.delete):
             self.assertEqual(metodo(f"{URL}{aut.pk}/").status_code, 405)
         self.assertTrue(Autorizacion.objects.filter(pk=aut.pk).exists())

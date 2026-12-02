@@ -18,7 +18,7 @@ class ViviendaCrudTests(APITestCase):
 
     def setUp(self):
         # Estas pruebas revisan el CRUD, no la seguridad: entran como personal de SmartConnect
-        self.client.force_authenticate(get_user_model().objects.get(username="soporte"))
+        self.client.force_authenticate(get_user_model().objects.get(username="admin"))
 
     def test_listar_y_filtrar(self):
         self.assertEqual(len(self.client.get(URL).json()), 5)

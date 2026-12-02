@@ -7,7 +7,7 @@ depende de su alcance:
     administrador          persona que es Terreno.administrador: administra ese terreno, sus viviendas y
                            sus puntos de acceso.
     propietario_admin      rol con puede_otorgar en una vivienda: administra las personas de esa vivienda
-                           (la operación de asignar está en accesos/asignaciones).
+                           (la operación de asignar está en accesos/asignaciones) y entrega llaves.
     otras personas         solo ven lo que las vincula: sus viviendas, sus terrenos, sus puntos permitidos.
 
 Los listados se filtran a lo permitido. Si la persona consulta o cambia un registro concreto fuera de su
@@ -78,6 +78,15 @@ def ids_viviendas_que_administra(user):
 def puede_otorgar_en(user, vivienda):
     """El solicitante es propietario administrador vigente de esa vivienda."""
     return vivienda.pk in ids_viviendas_que_administra(user)
+
+
+def ids_personas_de_mis_terrenos(user):
+    """Personas con algún vínculo (vigente, vencido o solicitud pendiente) en los terrenos que administra."""
+    terrenos = ids_terrenos_administrados(user)
+    if not terrenos:
+        return set()
+    from personas.models import Persona
+    return set(Persona.objects.filter(autorizaciones__terreno_id__in=terrenos).values_list("pk", flat=True))
 
 
 def puede_gestionar_personas(user):
@@ -213,22 +222,56 @@ class PersonaPolitica(Politica):
     def puede_ver(self, user, obj):
         return es_staff(user) or obj.pk in self._ids_visibles(user)
 
+    @staticmethod
+    def _la_administra(user, obj):
+        """Es el administrador de un terreno donde esa persona tiene un vínculo (y no es ella misma)."""
+        persona = persona_de(user)
+        return (persona is not None and persona.pk != obj.pk
+                and obj.pk in ids_personas_de_mis_terrenos(user))
+
     def puede_modificar(self, user, obj):
         persona = persona_de(user)
-        return es_staff(user) or (persona is not None and persona.pk == obj.pk)
+        return (es_staff(user) or (persona is not None and persona.pk == obj.pk)
+                or self._la_administra(user, obj))
 
     def puede_eliminar(self, user, obj):
         return es_staff(user)
 
     def puede_crear(self, user, datos=None):
-        return puede_gestionar_personas(user)
+        if not puede_gestionar_personas(user):
+            return False
+        if datos and datos.get("documento_verificado") and not (es_staff(user) or ids_terrenos_administrados(user)):
+            raise PermissionDenied("Solo el administrador de un terreno o el personal verifican documentos.")
+        return True
 
     def validar_cambio(self, user, obj, datos):
         if es_staff(user):
             return
-        for campo in ("rut", "activo"):
-            if campo in datos and datos[campo] != getattr(obj, campo):
-                raise PermissionDenied(f"Solo el personal de SmartConnect puede cambiar '{campo}'.")
+        if "activo" in datos and datos["activo"] != obj.activo:
+            raise PermissionDenied("Para activar o desactivar a una persona usa /activar/ o /desactivar/.")
+        for campo in ("rut", "documento_verificado"):
+            if campo in datos and datos[campo] != getattr(obj, campo) and not self._la_administra(user, obj):
+                raise PermissionDenied(
+                    f"Solo el administrador de su terreno o el personal de SmartConnect pueden cambiar '{campo}'.")
+
+    def puede_activar(self, user, obj):
+        """Activar una cuenta registrada: el personal o el administrador de un terreno donde la persona pidió vivienda."""
+        return es_staff(user) or self._la_administra(user, obj)
+
+    def motivo_para_no_desactivar(self, user, obj):
+        """None si puede desactivarla; si no, el motivo. El personal siempre puede."""
+        if es_staff(user):
+            return None
+        if not self._la_administra(user, obj):
+            return "No administras ningún terreno donde esta persona tenga un vínculo."
+        from viviendas.models import Terreno
+        if Terreno.objects.filter(administrador=obj).exists():
+            return "Es administradora de un terreno: solo el personal de SmartConnect puede desactivarla."
+        otros = autorizaciones_vigentes(obj).exclude(terreno_id__in=ids_terrenos_administrados(user))
+        if otros.exists():
+            return ("Tiene vínculos vigentes en otro terreno: desactivarla le quitaría esos accesos. "
+                    "Revoca solo sus asignaciones de tu terreno.")
+        return None
 
 
 class AsignacionPolitica(Politica):
@@ -263,6 +306,61 @@ class AsignacionPolitica(Politica):
         if datos is None:
             return bool(ids_viviendas_que_administra(user))
         return datos["vivienda"].pk in ids_viviendas_que_administra(user)
+
+
+class LlavePolitica(Politica):
+    """Llaves: cuentas nuevas con rol invitado que entrega el propietario administrador para SU vivienda.
+
+    No pasan por el administrador del terreno. Las ve quien las entregó, el administrador del terreno,
+    el personal y la propia persona invitada. Se revocan en /api/asignaciones/{id}/revocar/.
+    """
+
+    def visibles(self, user, qs):
+        if es_staff(user):
+            return qs
+        persona = persona_de(user)
+        if persona is None:
+            return qs.none()
+        return qs.filter(Q(persona=persona) | Q(vivienda_id__in=ids_viviendas_que_administra(user))
+                         | Q(terreno_id__in=ids_terrenos_administrados(user)))
+
+    def puede_ver(self, user, obj):
+        return AsignacionPolitica().puede_ver(user, obj)
+
+    def puede_crear(self, user, datos=None):
+        if es_staff(user):
+            return True
+        if datos is None:
+            return bool(ids_viviendas_que_administra(user))
+        return datos["vivienda"].pk in ids_viviendas_que_administra(user)
+
+
+class RegistroAccesoPolitica(Politica):
+    """Historial de entradas y salidas (solo lectura).
+
+    personal: todo · administrador: lo de sus terrenos · cada persona: lo suyo y el de las personas a las que
+    ella les dio acceso (sus llaves, sus arrendatarios). Un intento sin persona conocida solo lo ve el
+    administrador del terreno.
+    """
+
+    def visibles(self, user, qs):
+        if es_staff(user):
+            return qs
+        persona = persona_de(user)
+        if persona is None:
+            return qs.none()
+        return qs.filter(Q(persona=persona) | Q(autorizacion__otorgada_por=persona)
+                         | Q(punto_acceso__terreno_id__in=ids_terrenos_administrados(user)))
+
+    def puede_ver(self, user, obj):
+        if es_staff(user):
+            return True
+        persona = persona_de(user)
+        if persona is None:
+            return False
+        return (obj.persona_id == persona.pk
+                or (obj.autorizacion is not None and obj.autorizacion.otorgada_por_id == persona.pk)
+                or obj.punto_acceso.terreno_id in ids_terrenos_administrados(user))
 
 
 # ---------------------------------------------------------------- piezas para los ViewSet
