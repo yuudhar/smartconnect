@@ -175,7 +175,7 @@ class RegistroAcceso(models.Model):
     class Meta:
         verbose_name = "registro de acceso"
         verbose_name_plural = "registros de acceso"
-        ordering = ["-fecha_hora"]
+        ordering = ["-fecha_hora", "-id"]   # historial: más reciente primero; el id desempata
 
     def __str__(self):
         quien = self.persona or self.uid_recibido or "desconocido"

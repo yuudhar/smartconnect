@@ -336,12 +336,16 @@ class LlavePolitica(Politica):
 
 
 class RegistroAccesoPolitica(Politica):
-    """Historial de entradas y salidas (solo lectura).
+    """Intentos de acceso: cualquiera autenticado registra los suyos; nadie los edita ni los borra.
 
-    personal: todo · administrador: lo de sus terrenos · cada persona: lo suyo y el de las personas a las que
-    ella les dio acceso (sus llaves, sus arrendatarios). Un intento sin persona conocida solo lo ve el
-    administrador del terreno.
+    Quién ve el historial: personal, todo · administrador del terreno, lo de sus terrenos · cada persona,
+    lo suyo y el de quienes recibieron acceso de ella (sus llaves, sus arrendatarios). Ser propietario
+    administrador NO da acceso a todo el historial del terreno. Un intento sin persona conocida solo lo ve
+    el administrador del terreno.
     """
+
+    def puede_crear(self, user, datos=None):
+        return True     # la persona sale del token: cada uno solo registra intentos propios
 
     def visibles(self, user, qs):
         if es_staff(user):

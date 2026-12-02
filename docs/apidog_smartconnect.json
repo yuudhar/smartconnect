@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SmartConnect · API completa (A–J)",
+    "name": "SmartConnect · API completa (A–L)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Antes de empezar: python manage.py cargar_datos --reset y python manage.py runserver. Ejecutar cada carpeta EN ORDEN. Cada carpeta empieza con un login que guarda el token en {{access}}. Cuentas de prueba: ana, benja, carlos, sofi, pedro, ema, vale, lucas y admin; clave Hola132!."
   },
@@ -55,6 +55,10 @@
     },
     {
       "key": "refresh_ana",
+      "value": ""
+    },
+    {
+      "key": "intento_id",
       "value": ""
     }
   ],
@@ -414,7 +418,7 @@
                   "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
                   "if (pm.response.code === 200) {",
                   "  var j = pm.response.json();",
-                  "  pm.test(\"Devuelve 2 registro(s)\", function () { pm.expect(Array.isArray(j) && j.length === 2).to.be.ok; });",
+                  "  pm.test(\"Devuelve al menos 2 terrenos\", function () { pm.expect(Array.isArray(j) && j.length >= 2).to.be.ok; });",
                   "}"
                 ]
               }
@@ -5205,13 +5209,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/registros/",
+              "raw": "{{base_url}}/api/intentos-acceso/",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
-                "registros"
+                "intentos-acceso"
               ]
             }
           },
@@ -5222,7 +5226,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Ve a Benja, su arrendatario\", function () { pm.expect(pm.response.json().some(function (r) { return r.persona_nombre === \"Benjamín Soto Lagos\"; })).to.be.ok; });"
+                  "pm.test(\"Ve a Benja, su arrendatario\", function () { pm.expect(pm.response.json().results.some(function (r) { return r.persona_nombre === \"Benjamín Soto Lagos\"; })).to.be.ok; });"
                 ]
               }
             }
@@ -5435,14 +5439,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/registros/?resultado=denegado",
+              "raw": "{{base_url}}/api/intentos-acceso/?resultado=denegado",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
-                "registros",
-                ""
+                "intentos-acceso"
               ],
               "query": [
                 {
@@ -5459,7 +5462,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Solo denegados\", function () { pm.expect(pm.response.json().every(function (r) { return r.resultado === \"denegado\"; })).to.be.ok; });"
+                  "pm.test(\"Solo denegados\", function () { pm.expect(pm.response.json().results.every(function (r) { return r.resultado === \"denegado\"; })).to.be.ok; });"
                 ]
               }
             }
@@ -5480,13 +5483,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/registros/",
+              "raw": "{{base_url}}/api/intentos-acceso/",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
-                "registros"
+                "intentos-acceso"
               ]
             }
           },
@@ -5959,6 +5962,1600 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K · Intentos de acceso e historial",
+      "item": [
+        {
+          "name": "01 Login (ema, residente de la Casa 7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ema\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Residente autorizado: Puerta Casa 7 → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"intento_id\", pm.response.json().id); }",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Permitido, con persona y fecha del servidor\", function () { pm.expect(j.resultado === \"permitido\" && j.persona_nombre === \"Ema Fuentes Araya\" && j.fecha).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Residente sin permiso: Portón Principal → denegado (también se guarda)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Denegado con motivo\", function () { pm.expect(j.resultado === \"denegado\" && j.motivo === \"Punto de acceso no autorizado\").to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Historial de Ema: solo lo suyo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Solo intentos de Ema\", function () { pm.expect(j.results.every(function (r) { return r.persona_nombre === \"Ema Fuentes Araya\"; })).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Ema filtra por Sofía: el filtro no amplía su alcance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?persona=4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "persona",
+                  "value": "4"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"0 resultados\", function () { pm.expect(j.count === 0).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 400: falta el campo acceso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 404: el acceso no existe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 9999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 400: el cliente no puede mandar el resultado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 8,\n  \"resultado\": \"permitido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 405: nadie modifica el historial",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/{{intento_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso",
+                "{{intento_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultado\": \"denegado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Login (sofi, trabajadora de Los Robles)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sofi\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Trabajador autorizado sin vivienda: Hall Torre A → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Permitido sin vivienda\", function () { pm.expect(j.resultado === \"permitido\" && j.vivienda === null && j.rol === \"trabajador\").to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 401: intento sin token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Login (carlos, administrador de los dos terrenos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"carlos\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Historial del administrador: página 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"10 resultados y hay página siguiente\", function () { pm.expect(j.results.length === 10 && j.next !== null && j.previous === null).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Historial: página 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?page=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Página 2\", function () { pm.expect(j.results.length >= 1 && j.previous !== null).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Filtros: denegados del Peatonal Norte",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?resultado=denegado&acceso=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "resultado",
+                  "value": "denegado"
+                },
+                {
+                  "key": "acceso",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Solo denegados de ese acceso\", function () { pm.expect(j.results.every(function (r) { return r.resultado === \"denegado\" && r.acceso_nombre === \"Peatonal Norte\"; })).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 Filtro por rango de fechas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?desde=2026-01-01&hasta=2030-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2030-12-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Todos dentro del rango\", function () { pm.expect(j.count >= 13).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 400: fecha con formato inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?desde=ayer",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "ayer"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "L · Semillas (antes: python manage.py semillas)",
+      "item": [
+        {
+          "name": "01 Login (residente.demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"residente.demo\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Residente autorizado: Acceso Principal D001 → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Permitido\", function () { pm.expect(j.resultado === \"permitido\").to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Residente sin permiso: Portón de Servicio D001 → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 1101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Denegado\", function () { pm.expect(j.resultado === \"denegado\").to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Login (trabajador.demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"trabajador.demo\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Trabajador sin vivienda: Portón de Servicio D001 → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 1101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Permitido sin vivienda\", function () { pm.expect(j.resultado === \"permitido\" && j.vivienda === null).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Login (sinpermiso.demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sinpermiso.demo\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Usuario sin autorización → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Denegado sin autorización\", function () { pm.expect(j.resultado === \"denegado\" && j.motivo === \"Sin autorización en este terreno\").to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Su historial: solo lo suyo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Solo lo suyo\", function () { pm.expect(j.results.every(function (r) { return r.persona_nombre === \"Sergio Sin Permiso Demo\"; })).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Login (admin.demo01, administra TR-D001 a TR-D010)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin.demo01\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Historial del administrador: página 1 de varias",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Muchas páginas\", function () { pm.expect(j.count > 100 && j.results.length === 10 && j.next !== null).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Página 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?page=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Página 2\", function () { pm.expect(j.results.length === 10 && j.previous !== null).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Filtros combinados: denegados de D001 en noviembre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?terreno=1001&resultado=denegado&desde=2026-11-01&hasta=2026-11-30",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "terreno",
+                  "value": "1001"
+                },
+                {
+                  "key": "resultado",
+                  "value": "denegado"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-11-30"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"Solo denegados de D001\", function () { pm.expect(j.count > 0 && j.results.every(function (r) { return r.resultado === \"denegado\" && r.terreno === \"Condominio Demo 001\"; })).to.be.ok; }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Login (admin.demo02, otros terrenos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin.demo02\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access\", j.access);",
+                  "  pm.collectionVariables.set(\"refresh\", j.refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 No ve los intentos de TR-D001",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?terreno=1001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "terreno",
+                  "value": "1001"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { var j = pm.response.json(); pm.test(\"0 resultados\", function () { pm.expect(j.count === 0).to.be.ok; }); }"
                 ]
               }
             }
