@@ -5,13 +5,21 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
+from datetime import date
+
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from config.paginacion import PaginacionHistorial
 from config.permisos import (AlcanceMixin, AsignacionPolitica, LlavePolitica, PuntoAccesoPolitica,
-                             RegistroAccesoPolitica, es_staff, puede_otorgar_en)
+                             RegistroAccesoPolitica, es_staff, persona_de, puede_otorgar_en)
 from config.protegido import BorradoProtegidoMixin
 
+from .decision import decidir_acceso
 from .models import Autorizacion, PuntoAcceso, RegistroAcceso
-from .serializers import (AsignacionSerializer, LlaveSerializer, PuntoAccesoSerializer,
-                          RegistroAccesoSerializer)
+from .serializers import (AsignacionSerializer, IntentoAccesoSerializer, LlaveSerializer, PuntoAccesoSerializer,
+                          SolicitudAccesoSerializer)
 
 
 class PuntoAccesoViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
@@ -104,7 +112,7 @@ class LlaveViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelMixin,
     POST /api/llaves/        crea cuenta + persona (activas) + autorización con rol invitado
     GET  /api/llaves/        llaves que entregó (o las del terreno, si es administrador)
     GET  /api/llaves/{id}/   detalle
-    Para quitar una llave: POST /api/asignaciones/{id}/revocar/. Sus movimientos: GET /api/registros/.
+    Para quitar una llave: POST /api/asignaciones/{id}/revocar/. Sus movimientos: GET /api/intentos-acceso/.
     Filtros: ?vivienda=<id>, ?activa=true|false.
     """
 
@@ -134,27 +142,82 @@ class LlaveViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelMixin,
         return self.limitar_alcance(qs)
 
 
-class RegistroAccesoViewSet(AlcanceMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
-    """Historial de entradas y salidas (solo lectura): quién, por dónde, cuándo y con qué resultado.
+class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelMixin,
+                           mixins.RetrieveModelMixin, GenericViewSet):
+    """Intentos de acceso: la operación que autoriza y registra, y el historial.
 
-    Cada persona ve lo suyo y el de quienes recibieron acceso de ella (sus llaves y arrendatarios); el
-    administrador ve lo de su terreno. Filtros: ?persona=<id>, ?punto=<id>, ?autorizacion=<id>,
-    ?resultado=permitido|denegado, ?fecha=AAAA-MM-DD.
+    POST /api/intentos-acceso/        {"acceso": 12}  → 201 con el intento (permitido o denegado)
+    GET  /api/intentos-acceso/        historial paginado (10 por página), del más reciente al más antiguo
+    GET  /api/intentos-acceso/{id}/   detalle
+    No hay PUT, PATCH ni DELETE (405): el historial no se altera.
+
+    Filtros del historial (se aplican DESPUÉS de limitar a lo que el usuario puede ver, así que nunca amplían
+    su alcance): ?persona=<id>, ?acceso=<id>, ?resultado=permitido|denegado, ?desde=AAAA-MM-DD,
+    ?hasta=AAAA-MM-DD, ?terreno=<id>, ?autorizacion=<id>. Página: ?page=2, ?page_size=25.
     """
 
-    serializer_class = RegistroAccesoSerializer
+    serializer_class = IntentoAccesoSerializer
     politica = RegistroAccesoPolitica()
+    pagination_class = PaginacionHistorial
+    CAMPOS_DEL_SERVIDOR = {"persona", "resultado", "motivo", "fecha", "fecha_hora", "autorizacion"}
 
     def get_queryset(self):
         qs = RegistroAcceso.objects.select_related(
             "persona", "punto_acceso__terreno", "autorizacion__vivienda", "autorizacion__rol",
-            "autorizacion__otorgada_por").order_by("-fecha_hora", "-id")
+            "autorizacion__otorgada_por")
+        qs = self.limitar_alcance(qs)                    # 1) solo lo que este usuario puede ver
+        if self.action == "list":
+            qs = self.filtrar(qs)                        # 2) recién ahí los filtros pedidos
+        return qs.order_by("-fecha_hora", "-id")         # 3) más reciente primero; el id desempata
+
+    def filtrar(self, qs):
         p = self.request.query_params
-        for param, campo in (("persona", "persona_id"), ("punto", "punto_acceso_id"), ("autorizacion", "autorizacion_id")):
-            if p.get(param, "").isdigit():
+        for param, campo in (("persona", "persona_id"), ("acceso", "punto_acceso_id"),
+                             ("terreno", "punto_acceso__terreno_id"), ("autorizacion", "autorizacion_id")):
+            if p.get(param):
+                if not p[param].isdigit():
+                    raise ValidationError({param: "Debe ser un id numérico."})
                 qs = qs.filter(**{campo: int(p[param])})
-        if p.get("resultado") in RegistroAcceso.Resultado.values:
+        if p.get("resultado"):
+            if p["resultado"] not in RegistroAcceso.Resultado.values:
+                raise ValidationError({"resultado": "Usa permitido o denegado."})
             qs = qs.filter(resultado=p["resultado"])
-        if p.get("fecha"):
-            qs = qs.filter(fecha_hora__date=p["fecha"])
-        return self.limitar_alcance(qs)
+        desde, hasta = self.fecha("desde"), self.fecha("hasta")
+        if desde and hasta and desde > hasta:
+            raise ValidationError({"desde": "No puede ser posterior a 'hasta'."})
+        if desde:
+            qs = qs.filter(fecha_hora__date__gte=desde)
+        if hasta:
+            qs = qs.filter(fecha_hora__date__lte=hasta)
+        return qs
+
+    def fecha(self, param):
+        valor = self.request.query_params.get(param)
+        if not valor:
+            return None
+        try:
+            return date.fromisoformat(valor)
+        except ValueError:
+            raise ValidationError({param: "Usa el formato AAAA-MM-DD."})
+
+    def create(self, request, *args, **kwargs):
+        # 1) Cuenta autenticada (JWT, si no 401) y vinculada a una persona activa
+        persona = persona_de(request.user)
+        if persona is None:
+            raise PermissionDenied("Tu cuenta no está vinculada a una persona activa: no puede usar accesos.")
+        # 2) El cliente solo dice qué acceso quiere: quién, cuándo y el resultado los decide el servidor
+        enviados = sorted(self.CAMPOS_DEL_SERVIDOR & set(request.data))
+        if enviados:
+            raise ValidationError({c: "Lo decide el servidor: no se envía." for c in enviados})
+        solicitud = SolicitudAccesoSerializer(data=request.data)
+        solicitud.is_valid(raise_exception=True)
+        # 3) El acceso debe existir (404)
+        punto = get_object_or_404(PuntoAcceso.objects.select_related("terreno"), pk=solicitud.validated_data["acceso"])
+        # 4) Decidir y guardar SIEMPRE el intento, permitido o denegado
+        resultado, motivo, aut = decidir_acceso(persona, punto)
+        intento = RegistroAcceso(punto_acceso=punto, persona=persona, autorizacion=aut, resultado=resultado,
+                                 motivo=motivo, medio=RegistroAcceso.Medio.APP, fecha_hora=timezone.now(),
+                                 sentido=solicitud.validated_data["sentido"])
+        intento.full_clean()
+        intento.save()
+        return Response(self.get_serializer(intento).data, status=status.HTTP_201_CREATED)

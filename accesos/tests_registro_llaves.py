@@ -286,14 +286,21 @@ class LlaveTests(Base):
         self.assertEqual(self.client.get("/api/puntos-acceso/").json(), [])
 
 
-class RegistrosTests(Base):
-    def ids(self):
-        r = self.client.get("/api/registros/")
+class HistorialAlcanceTests(Base):
+    """Quién ve qué en GET /api/intentos-acceso/ (las pruebas de la operación están en tests_intentos.py)."""
+
+    URL = "/api/intentos-acceso/"
+
+    def todos(self, **params):
+        r = self.client.get(self.URL, {"page_size": 100, **params})
         self.assertEqual(r.status_code, 200, r.content)
-        return [x["id"] for x in r.json()]
+        return r.json()["results"]
+
+    def ids(self, **params):
+        return [x["id"] for x in self.todos(**params)]
 
     def test_sin_token_401(self):
-        self.assertEqual(APIClient().get("/api/registros/").status_code, 401)
+        self.assertEqual(APIClient().get(self.URL).status_code, 401)
 
     def test_cada_uno_ve_lo_que_le_corresponde(self):
         total = RegistroAcceso.objects.count()
@@ -302,41 +309,36 @@ class RegistrosTests(Base):
                 self.entrar(usuario)
                 self.assertEqual(len(self.ids()), esperado)
         self.entrar("pedro")                                    # lo suyo + lo de Ema, a quien él le dio acceso
-        personas = {x["persona_nombre"] for x in self.client.get("/api/registros/").json()}
-        self.assertEqual(personas, {"Pedro Fuentes Vidal", "Ema Fuentes Araya"})
+        self.assertEqual({x["persona_nombre"] for x in self.todos()}, {"Pedro Fuentes Vidal", "Ema Fuentes Araya"})
         self.entrar("ana")                                      # lo suyo + su arrendatario Benja en A-101
-        r = self.client.get("/api/registros/").json()
-        self.assertEqual({(x["persona_nombre"], x["vivienda"]) for x in r},
+        self.assertEqual({(x["persona_nombre"], x["vivienda"]) for x in self.todos()},
                          {("Ana Rojas Pinto", "LR-A-101"), ("Benjamín Soto Lagos", "LR-A-101")})
         ajeno = RegistroAcceso.objects.filter(persona=self.p["sofi"]).first()
-        self.assertEqual(self.client.get(f"/api/registros/{ajeno.pk}/").status_code, 403)
+        self.assertEqual(self.client.get(f"{self.URL}{ajeno.pk}/").status_code, 403)
         desconocido = RegistroAcceso.objects.get(uid_recibido="04FFFFFFFF")
         self.assertNotIn(desconocido.pk, self.ids())            # sin persona: solo el administrador
 
-    def test_filtros(self):
+    def test_filtros_del_administrador(self):
         self.entrar("carlos")
-        r = self.client.get("/api/registros/", {"resultado": "denegado"}).json()
+        r = self.todos(resultado="denegado")
         self.assertTrue(r and all(x["resultado"] == "denegado" for x in r))
-        r = self.client.get("/api/registros/", {"persona": self.p["sofi"].pk}).json()
-        self.assertEqual({x["persona_nombre"] for x in r}, {"Sofía Díaz Morales"})
+        self.assertEqual({x["persona_nombre"] for x in self.todos(persona=self.p["sofi"].pk)}, {"Sofía Díaz Morales"})
         ayer = str(timezone.localdate() - timedelta(days=1))
-        self.assertEqual(len(self.client.get("/api/registros/", {"fecha": ayer}).json()), RegistroAcceso.objects.count())
+        self.assertEqual(len(self.todos(desde=ayer, hasta=ayer)), RegistroAcceso.objects.count())
 
     def test_el_dueno_monitorea_los_movimientos_de_su_llave(self):
         self.entrar("ana")
         llave = self.client.post("/api/llaves/", LlaveTests.datos(self), format="json").json()
-        aut = Autorizacion.objects.get(pk=llave["id"])
-        rosa = aut.persona
-        RegistroAcceso.objects.create(punto_acceso=self.pa["Peatonal Norte"], medio="app", persona=rosa,
-                                      autorizacion=aut, resultado="permitido")
-        RegistroAcceso.objects.create(punto_acceso=self.pa["Puerta A-101"], medio="app", persona=rosa,
-                                      autorizacion=aut, resultado="permitido", sentido="salida")
-        r = self.client.get("/api/registros/", {"autorizacion": aut.pk}).json()
-        self.assertEqual([(x["punto_nombre"], x["sentido"], x["rol"], x["otorgada_por"]) for x in r],
+        self.entrar("rosa", CLAVE_NUEVA)                        # Rosa usa su llave: entra y sale
+        self.client.post(self.URL, {"acceso": self.pa["Peatonal Norte"].pk}, format="json")
+        self.client.post(self.URL, {"acceso": self.pa["Puerta A-101"].pk, "sentido": "salida"}, format="json")
+        self.entrar("ana")
+        r = self.todos(autorizacion=llave["id"])
+        self.assertEqual([(x["acceso_nombre"], x["sentido"], x["rol"], x["otorgada_por"]) for x in r],
                          [("Puerta A-101", "salida", "invitado", "Ana Rojas Pinto"),
                           ("Peatonal Norte", "entrada", "invitado", "Ana Rojas Pinto")])
         self.entrar("vale")                                     # otra propietaria no los ve
-        self.assertEqual(self.client.get("/api/registros/", {"autorizacion": aut.pk}).json(), [])
+        self.assertEqual(self.todos(autorizacion=llave["id"]), [])
 
 
 class BloqueoConTokenTests(Base):

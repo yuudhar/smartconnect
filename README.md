@@ -15,6 +15,7 @@ API REST con **Django** y **Django REST Framework**, probada en Apidog.
 | Operación: asignar persona a vivienda | `feature/asignaciones` | Matias Cavieres |
 | Documentación, ER v4 y colección Apidog | `feature/documentacion` | Matias Cavieres |
 | Registro con aprobación, llaves e historial | `feature/registro-llaves` | Matias Cavieres |
+| Semillas, intentos de acceso e historial paginado | `feature/intentos-acceso` | Matias Cavieres |
 
 ---
 
@@ -81,19 +82,23 @@ Si tiene **vivienda**, es la puerta privada de esa casa o departamento.
 18. **Registro con aprobación**: cualquiera puede crear su cuenta pidiendo una vivienda y un rol, pero queda **desactivada** hasta que el administrador de ese terreno verifique su documento (`documento_verificado`) y la active. Por ahora el documento no se sube: el administrador solo deja constancia de que lo revisó.
 19. `activo` de la persona y de su cuenta van juntos. Una persona desactivada no puede hacer login ni pasar por ningún punto, pero sus asignaciones se conservan. El administrador de un terreno no puede desactivar a alguien que también tiene vínculos en otro terreno.
 20. **Llaves**: el propietario administrador puede crear la cuenta de otra persona (rol `invitado`) para **su** vivienda sin aprobación del administrador, con a lo más sus mismos puntos y con vencimiento opcional. Ve sus movimientos en el historial y la puede revocar.
+21. **Intentos de acceso**: la persona sale del token; el cliente solo dice qué acceso quiere. El servidor decide el resultado, pone la fecha y **siempre** guarda el intento (permitido o denegado, con su motivo). Responde 201 en ambos casos.
+22. La app se **simula** desde Apidog: los intentos de la API quedan con `medio = app`. Un `permitido` no confirma que se abrió una puerta física.
+23. El historial **no se edita ni se borra** por la API (405), ni siquiera el personal. El propietario administrador ve sus intentos y los de quienes recibió acceso de él, no todo el terreno.
 
 ---
 
 ## 2. Diagrama Entidad–Relación
 
-![Diagrama ER](docs/diagrama_er_v5.png)
+![Diagrama ER](docs/diagrama_er_v6.png)
 
-Fuente editable: [`docs/diagrama_er_v5.svg`](docs/diagrama_er_v5.svg).
+Fuente editable: [`docs/diagrama_er_v6.svg`](docs/diagrama_er_v6.svg).
 
+- **v6** (sobre la v5): `RegistroAcceso` es cada **intento de acceso** que registra `POST /api/intentos-acceso/`, con persona, punto, fecha, resultado, motivo y la autorización que lo justificó. El historial se ordena por `fecha_hora` y luego `id` (migración `accesos/0002`). No hay tablas nuevas: el modelo ya tenía las relaciones que pide la clase 4 (persona ↔ cuenta de Django, punto ↔ terreno, autorización ↔ persona y punto, intento ↔ persona, punto, fecha y resultado).
 - **v5** (sobre la v4): `Persona.documento_verificado` (el administrador del terreno revisó el documento de quien se registró; por ahora no se sube ningún archivo) y el rol `invitado` para las llaves. No hay tablas nuevas.
 - **v4** (sobre la v3): `Persona.usuario_id` → `auth_user` (cuenta de login, 1 : 0..1). Los permisos se calculan con `Autorizacion` y `Terreno.administrador`.
 
-Las versiones anteriores quedan en `docs/diagrama_er_v4.*` y `docs/diagrama_er_v3.*`.
+Las versiones anteriores quedan en `docs/diagrama_er_v5.*`, `docs/diagrama_er_v4.*` y `docs/diagrama_er_v3.*`.
 
 ### Entidades
 
@@ -108,7 +113,7 @@ Las versiones anteriores quedan en `docs/diagrama_er_v4.*` y `docs/diagrama_er_v
 | Autorizacion | Vínculo de una persona con un terreno y, si corresponde, con una vivienda |
 | AutorizacionPunto | Puntos de acceso que permite cada autorización (N:M) |
 | PuntoAcceso | Entradas del terreno, accesos de edificio y puertas de vivienda |
-| RegistroAcceso | Historial de intentos: quién, por dónde, cuándo, medio y resultado |
+| RegistroAcceso | Cada **intento de acceso** (`POST /api/intentos-acceso/`): quién, por dónde, cuándo, medio, resultado y motivo |
 | AperturaDispositivo | Confirmación de que el dispositivo abrió (prevista, para la integración) |
 
 ### Roles
@@ -187,6 +192,7 @@ source .venv/bin/activate          # PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python manage.py migrate           # crea la BD desde las migraciones (incluye 0003_persona_documento_verificado)
 python manage.py cargar_datos      # carga los datos ficticios y las cuentas de login
+python manage.py semillas          # opcional: ~100 registros demo por tabla maestra (repetible, no duplica)
 python manage.py runserver
 ```
 
@@ -428,23 +434,81 @@ Crea la cuenta y la persona **activas** (sin pasar por el administrador) y una a
 
 `GET /api/llaves/` lista las llaves que entregó. Para quitarla: `POST /api/asignaciones/{id}/revocar/`; la cuenta sigue, pero ya no abre nada. Para dar acceso a una persona que **ya existe** se usa la operación de la sección 6 con `"rol": "invitado"`.
 
-### Historial: quién entró, por dónde y cuándo
+### Historial
 
-`GET /api/registros/` (solo lectura). Filtros: `?persona=`, `?punto=`, `?autorizacion=`, `?resultado=permitido|denegado`, `?fecha=AAAA-MM-DD`.
-
-- Cada persona ve **sus** movimientos y los de quienes recibieron acceso de ella (sus llaves y sus arrendatarios).
-- El administrador ve todo lo de **su** terreno, incluidos los intentos con credenciales desconocidas.
-- El personal ve todo.
-
-Los registros los genera el sistema de acceso cuando alguien pasa por un punto (RFID o app); por ahora vienen de `cargar_datos`.
+Los movimientos de las llaves se ven en `GET /api/intentos-acceso/` (sección 8), con `?autorizacion=<id de la llave>`.
 
 ---
 
-## 8. Colección de Apidog y pruebas
+## 8. Semillas, intentos de acceso e historial
 
-Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a I**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
+### Semillas: `python manage.py semillas`
 
-1. `python manage.py cargar_datos --reset` (deja los id siempre iguales) y `python manage.py runserver`
+Comando propio (`accesos/management/commands/semillas.py`) que agrega datos demo **sobre** los datos base:
+
+| Tabla | Registros demo | Cómo se reconocen |
+|---|---|---|
+| Terreno | 100 | `TR-D001` … `TR-D100`, "Condominio Demo 001" … (id 1001–1100) |
+| Vivienda | 100 | Una por terreno: departamento en "Torre 1" (impares) o casa (pares) |
+| PuntoAcceso | 101 | "Acceso Principal D001" … y el "Portón de Servicio D001" (id 1101) |
+| Persona | 113 | 100 propietarios administradores, 10 administradores de terreno y 3 de escenario |
+| RegistroAcceso | 120 | Intentos de noviembre 2026 en TR-D001 a TR-D010 |
+
+- **Relaciones válidas**: cada objeto pasa por `full_clean()` (las mismas reglas que la API): casas sin edificio, departamentos con edificio, puntos del mismo terreno, autorizaciones vigentes.
+- **Escenarios de prueba** (clave `Hola132!`): `residente.demo` (solo el acceso principal de TR-D001), `trabajador.demo` (sin vivienda, principal y portón de servicio), `sinpermiso.demo` (sin ninguna autorización) y `admin.demo01` … `admin.demo10` (10 terrenos cada uno).
+- **Se puede repetir**: cada registro tiene un identificador estable (id fijo desde 1001, código, RUT, usuario o fecha fija del intento). La segunda ejecución responde *"Las semillas ya estaban cargadas: no se duplicó nada."*
+- Los datos demo no cambian lo que ven las cuentas base (Carlos, Ana…): están en otros terrenos.
+
+### Operación: registrar un intento de acceso
+
+`POST /api/intentos-acceso/` con token:
+
+```json
+{"acceso": 10}
+```
+
+Opcional `"sentido": "salida"`. Responde **201** con el intento guardado:
+
+```json
+{"id": 14, "acceso": 10, "acceso_nombre": "Puerta Casa 7", "fecha": "2026-12-01T18:30:12-03:00",
+ "resultado": "permitido", "motivo": "Autorización vigente: residente", "persona_nombre": "Ema Fuentes Araya",
+ "vivienda": "EB-C-07", "rol": "residente", "medio": "app", "sentido": "entrada"}
+```
+
+| Paso | Regla | Si no se cumple |
+|---|---|---|
+| 1 | Token válido | **401** |
+| 2 | La cuenta está vinculada a una persona activa (la persona **sale del token**, no del body) | **403** |
+| 3 | El body trae `acceso` (número) y **no** trae `persona`, `resultado`, `motivo` ni `fecha`: eso lo decide el servidor | **400** |
+| 4 | El punto de acceso existe | **404** |
+| 5 | Decisión (`accesos/decision.py`): punto habilitado y autorización **vigente** de esa persona que incluya **ese** punto | **201** con `denegado` y su motivo |
+
+Motivos de rechazo: *Punto de acceso deshabilitado* · *Punto de acceso no autorizado* (tiene vínculo con el terreno, pero no ese punto) · *Autorización vencida o revocada* · *Sin autorización en este terreno*.
+
+**201 no significa "puede pasar"**: significa que el intento quedó registrado. Permitido o denegado se lee en `resultado`. Un `permitido` tampoco confirma que un dispositivo físico abrió (eso es `AperturaDispositivo`, previsto para la integración).
+
+El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para todos, incluido el personal.
+
+### Historial: `GET /api/intentos-acceso/`
+
+1. **Primero** se limita a lo que el usuario puede ver: cada persona, sus intentos y los de quienes recibieron acceso de ella (sus llaves, sus arrendatarios); el administrador de terreno, todo lo de sus terrenos; el personal, todo. **Ser propietario administrador no da acceso a todo el historial del terreno.**
+2. **Después** se aplican los filtros pedidos, así que nunca amplían el alcance: `?persona=`, `?acceso=`, `?resultado=permitido|denegado`, `?desde=AAAA-MM-DD`, `?hasta=AAAA-MM-DD`, `?terreno=`, `?autorizacion=`. Un filtro mal escrito responde **400**.
+3. Orden: **más reciente primero** (`-fecha_hora`) y el `id` desempata.
+4. **Paginación** de 10 por página (`config/paginacion.py`): `?page=2`, `?page_size=25` (máximo 100).
+
+```json
+{"count": 16, "next": "http://127.0.0.1:8000/api/intentos-acceso/?page=2", "previous": null, "results": [ ... ]}
+```
+
+`GET /api/intentos-acceso/{id}/`: detalle (**403** si no es de su alcance).
+
+---
+
+## 9. Colección de Apidog y pruebas
+
+Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a L**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
+
+1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
 3. Ejecutar cada carpeta **en orden**. La primera petición de cada carpeta es un login que guarda el token en `{{access}}`; las demás lo envían en `Authorization: Bearer`.
 
@@ -458,13 +522,16 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | F · CRUD Personas · G · CRUD Viviendas | Las peticiones de la Entrega 1, ahora con token |
 | H · Registro y aprobación | Registro sin token, rechazos, login pendiente 401, el administrador verifica y activa, desactivar y reactivar |
 | I · Llaves y monitoreo | La propietaria entrega una llave, rechazos 400/403, la invitada entra y solo ve su vivienda, historial, revocar |
+| J · Bloquear y permitir | Carlos bloquea a Ana: su mismo token pasa a 401, no puede renovarlo ni entrar; al permitirla vuelve |
+| K · Intentos e historial | Residente autorizado (permitido), residente sin permiso (denegado), trabajador sin vivienda (permitido), 400/404/405, sin token 401, historial propio, administrador con filtros y 2 páginas |
+| L · Semillas | Los escenarios de `semillas`: `residente.demo`, `trabajador.demo`, `sinpermiso.demo` y `admin.demo01` con más de 100 intentos en varias páginas |
 
-Verificado: las 116 peticiones de la colección responden con el código esperado (también al repetirla después de `cargar_datos --reset`).
+Verificado: las 158 peticiones responden con el código esperado con las semillas cargadas, y las 144 de A a K también sin semillas. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 92 pruebas
+python manage.py test        # 112 pruebas
 ```
 
 | Archivo | Qué prueba |
@@ -474,4 +541,6 @@ python manage.py test        # 92 pruebas
 | `accesos/tests.py` | CRUD de puntos de acceso |
 | `accesos/tests_seguridad.py` | Login, refresh, 401, listados filtrados y 403 por alcance |
 | `accesos/tests_asignaciones.py` | La operación: caso válido, rechazos, autoridad, revocación |
-| `accesos/tests_registro_llaves.py` | Registro pendiente, verificar y activar, desactivar, llaves, historial por alcance |
+| `accesos/tests_registro_llaves.py` | Registro pendiente, verificar y activar, desactivar, llaves, bloqueo con token, historial por alcance |
+| `accesos/tests_intentos.py` | La operación de intento (permitido, denegado, trabajador, motivos, 400/401/403/404/405) e historial (alcance, filtros, orden, 2 páginas) |
+| `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar, relaciones válidas, escenarios y administrador demo |

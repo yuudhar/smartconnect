@@ -278,9 +278,13 @@ class LlaveSerializer(CuentaNuevaSerializer):
 # ---------------------------------------------------------------- historial de accesos (solo lectura)
 
 
-class RegistroAccesoSerializer(serializers.ModelSerializer):
+class IntentoAccesoSerializer(serializers.ModelSerializer):
+    """Un intento de acceso del historial (lo que responde POST y GET /api/intentos-acceso/)."""
+
+    acceso = serializers.IntegerField(source="punto_acceso_id", read_only=True)
+    acceso_nombre = serializers.CharField(source="punto_acceso.nombre", read_only=True)
+    fecha = serializers.DateTimeField(source="fecha_hora", read_only=True)
     persona_nombre = serializers.StringRelatedField(source="persona", read_only=True)
-    punto_nombre = serializers.CharField(source="punto_acceso.nombre", read_only=True)
     terreno = serializers.CharField(source="punto_acceso.terreno.nombre", read_only=True)
     vivienda = serializers.CharField(source="autorizacion.vivienda.codigo", read_only=True, default=None)
     rol = serializers.CharField(source="autorizacion.rol.nombre", read_only=True, default=None)
@@ -288,7 +292,14 @@ class RegistroAccesoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RegistroAcceso
-        fields = ("id", "fecha_hora", "sentido", "medio", "resultado", "motivo", "persona", "persona_nombre",
-                  "punto_acceso", "punto_nombre", "terreno", "vivienda", "rol", "otorgada_por", "uid_recibido",
-                  "distancia_m")
+        fields = ("id", "acceso", "acceso_nombre", "fecha", "resultado", "motivo", "sentido", "medio", "persona",
+                  "persona_nombre", "terreno", "vivienda", "rol", "otorgada_por", "uid_recibido", "distancia_m")
         read_only_fields = fields
+
+
+class SolicitudAccesoSerializer(serializers.Serializer):
+    """Lo único que manda el cliente: qué acceso quiere usar (y, opcional, si entra o sale)."""
+
+    acceso = serializers.IntegerField(min_value=1, help_text="id del punto de acceso, ej. 12")
+    sentido = serializers.ChoiceField(choices=RegistroAcceso.Sentido.choices, required=False,
+                                      default=RegistroAcceso.Sentido.ENTRADA)
