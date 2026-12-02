@@ -314,8 +314,6 @@ El `access` dura 30 minutos y el `refresh` 1 día (`SIMPLE_JWT` en `config/setti
 
 ### Cuentas de prueba (contraseña `Hola132!`)
 
-Qué probar con cada cuenta (método, URL, body y respuesta esperada): [`docs/guia_pruebas.md`](docs/guia_pruebas.md).
-
 | Cuenta | Quién es | Qué puede hacer |
 |---|---|---|
 | `admin` | Personal de SmartConnect (`is_staff`) | Todo |
