@@ -135,7 +135,7 @@ MAILERS = {
 # Django REST Framework + login con JWT (Unidad 3 · Clase 3)
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",   # solo token: Authorization: Bearer <access>
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",

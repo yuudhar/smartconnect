@@ -21,7 +21,7 @@ class TerrenoCrudTests(APITestCase):
 
     def setUp(self):
         # Estas pruebas revisan el CRUD, no la seguridad: entran como personal de SmartConnect
-        self.client.force_authenticate(get_user_model().objects.get(username="soporte"))
+        self.client.force_authenticate(get_user_model().objects.get(username="admin"))
 
     def datos(self, **extra):
         base = {"codigo": "tr-lagos", "nombre": "Condominio Los Lagos", "direccion": "Av. Los Lagos 45, Macul",
@@ -115,7 +115,7 @@ class ViviendaCodigoRepetidoTests(APITestCase):
 
     def setUp(self):
         # Estas pruebas revisan el CRUD, no la seguridad: entran como personal de SmartConnect
-        self.client.force_authenticate(get_user_model().objects.get(username="soporte"))
+        self.client.force_authenticate(get_user_model().objects.get(username="admin"))
 
     def test_codigo_repetido_da_400(self):
         robles = Terreno.objects.get(codigo="TR-ROBLES")

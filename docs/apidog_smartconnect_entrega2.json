@@ -2,7 +2,7 @@
   "info": {
     "name": "SmartConnect · Entrega 2 (4 CRUD, operación del negocio y JWT)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Antes de empezar: python manage.py cargar_datos --reset y python manage.py runserver. Ejecutar cada carpeta EN ORDEN. Cada carpeta empieza con un login que guarda el token en {{access}}. Cuentas de prueba: ana, benja, carlos, sofi, pedro, ema, vale, lucas y soporte; clave smart1234."
+    "description": "Antes de empezar: python manage.py cargar_datos --reset y python manage.py runserver. Ejecutar cada carpeta EN ORDEN. Cada carpeta empieza con un login que guarda el token en {{access}}. Cuentas de prueba: ana, benja, carlos, sofi, pedro, ema, vale, lucas y admin; clave Hola132!."
   },
   "variable": [
     {
@@ -72,7 +72,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -313,7 +313,7 @@
       "name": "B · CRUD Terrenos (personal)",
       "item": [
         {
-          "name": "01 Login (soporte)",
+          "name": "01 Login (admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -338,7 +338,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"soporte\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -896,7 +896,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"carlos\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"carlos\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1450,7 +1450,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1936,7 +1936,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"benja\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"benja\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2038,7 +2038,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2177,7 +2177,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"pedro\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"pedro\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2346,7 +2346,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2499,7 +2499,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"sofi\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"sofi\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2628,7 +2628,7 @@
       "name": "F · CRUD Personas (Matias Cavieres, con token)",
       "item": [
         {
-          "name": "00 Login (soporte)",
+          "name": "00 Login (admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -2653,7 +2653,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"soporte\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3170,7 +3170,7 @@
       "name": "G · CRUD Viviendas (Matias Quiroz, con token)",
       "item": [
         {
-          "name": "00 Login (soporte)",
+          "name": "00 Login (admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -3195,7 +3195,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"soporte\",\n  \"password\": \"smart1234\"\n}",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Hola132!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -14,6 +14,7 @@ API REST con **Django** y **Django REST Framework**, probada en Apidog.
 | Login JWT y permisos | `feature/jwt-permisos` | Matias Quiroz |
 | Operación: asignar persona a vivienda | `feature/asignaciones` | Matias Cavieres |
 | Documentación, ER v4 y colección Apidog | `feature/documentacion` | Matias Cavieres |
+| Registro con aprobación, llaves e historial | `feature/registro-llaves` | Matias Cavieres |
 
 ---
 
@@ -71,20 +72,28 @@ Si tiene **vivienda**, es la puerta privada de esa casa o departamento.
 13. **Login con JWT (Entrega 2)**: cada cuenta de Django (`User`) se vincula con **una** persona (`Persona.usuario`, 1 : 0..1). Las cuentas se crean en Django Admin o con `cargar_datos`. Una cuenta sin persona (o con la persona desactivada) puede iniciar sesión pero no ve ni cambia nada.
 14. **El JWT identifica; los permisos deciden.** Alcance de cada actor:
     - *Personal de SmartConnect* (`is_staff`): ve y administra todo. Es el único que crea o borra terrenos, borra personas y cambia el administrador de un terreno.
-    - *Administrador del terreno* (`Terreno.administrador`): administra el terreno, sus viviendas y sus puntos de acceso, y ve a las personas vinculadas a su terreno. **No** asigna personas a las viviendas (supuesto 9).
+    - *Administrador del terreno* (`Terreno.administrador`): administra el terreno, sus viviendas y sus puntos de acceso, y ve a las personas vinculadas a su terreno. **No** asigna personas a las viviendas (supuesto 9), pero **aprueba** a quien se registra pidiendo una vivienda de su terreno y puede desactivarlo (supuestos 18 y 19).
     - *Propietario administrador* (rol `propietario_admin`): asigna y revoca personas **solo en las viviendas que administra**.
     - *Cualquier otra persona*: ve únicamente lo que la vincula (sus viviendas, su terreno, los puntos que tiene permitidos) y edita sus propios datos de contacto.
 15. Solo cuentan las autorizaciones **vigentes** (activas y con fecha de hoy dentro del rango): un arriendo vencido o revocado no da alcance.
-16. Cada vivienda tiene un solo propietario administrador. El primero lo asigna el personal de SmartConnect; después él incorpora a los demás.
+16. Cada vivienda tiene un solo propietario administrador. Lo asigna el personal de SmartConnect o el administrador del terreno al aprobar su registro; después él incorpora a los demás.
 17. Un propietario administrador no puede dar acceso por puntos que él mismo no tiene en esa vivienda.
+18. **Registro con aprobación**: cualquiera puede crear su cuenta pidiendo una vivienda y un rol, pero queda **desactivada** hasta que el administrador de ese terreno verifique su documento (`documento_verificado`) y la active. Por ahora el documento no se sube: el administrador solo deja constancia de que lo revisó.
+19. `activo` de la persona y de su cuenta van juntos. Una persona desactivada no puede hacer login ni pasar por ningún punto, pero sus asignaciones se conservan. El administrador de un terreno no puede desactivar a alguien que también tiene vínculos en otro terreno.
+20. **Llaves**: el propietario administrador puede crear la cuenta de otra persona (rol `invitado`) para **su** vivienda sin aprobación del administrador, con a lo más sus mismos puntos y con vencimiento opcional. Ve sus movimientos en el historial y la puede revocar.
 
 ---
 
 ## 2. Diagrama Entidad–Relación
 
-![Diagrama ER](docs/diagrama_er_v4.png)
+![Diagrama ER](docs/diagrama_er_v5.png)
 
-Fuente editable: [`docs/diagrama_er_v4.svg`](docs/diagrama_er_v4.svg). Cambio de la v4 respecto de la v3: `Persona.usuario_id` → `auth_user` (cuenta de login, 1 : 0..1). No hay tablas nuevas: los permisos se calculan con `Autorizacion` y `Terreno.administrador`. La v3 queda en `docs/diagrama_er_v3.*`.
+Fuente editable: [`docs/diagrama_er_v5.svg`](docs/diagrama_er_v5.svg).
+
+- **v5** (sobre la v4): `Persona.documento_verificado` (el administrador del terreno revisó el documento de quien se registró; por ahora no se sube ningún archivo) y el rol `invitado` para las llaves. No hay tablas nuevas.
+- **v4** (sobre la v3): `Persona.usuario_id` → `auth_user` (cuenta de login, 1 : 0..1). Los permisos se calculan con `Autorizacion` y `Terreno.administrador`.
+
+Las versiones anteriores quedan en `docs/diagrama_er_v4.*` y `docs/diagrama_er_v3.*`.
 
 ### Entidades
 
@@ -111,6 +120,7 @@ Fuente editable: [`docs/diagrama_er_v4.svg`](docs/diagrama_er_v4.svg). Cambio de
 | `arrendatario` | vivienda | no | Arrienda la vivienda |
 | `residente` | vivienda | no | Convive sin ser dueño ni arrendatario |
 | `trabajador` | terreno | no | Conserje, guardia, jardinero… sin vivienda |
+| `invitado` | vivienda | no | Llave que entrega el propietario administrador (visita, nana, familiar), sin aprobación del administrador |
 
 ### Relaciones y cardinalidades
 
@@ -175,14 +185,14 @@ Implementa el **diagrama entidad–relación** con Django 6.1 + Django REST Fram
 python3 -m venv .venv
 source .venv/bin/activate          # PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python manage.py migrate           # crea la BD desde las migraciones (incluye 0002_persona_usuario)
+python manage.py migrate           # crea la BD desde las migraciones (incluye 0003_persona_documento_verificado)
 python manage.py cargar_datos      # carga los datos ficticios y las cuentas de login
 python manage.py runserver
 ```
 
 `requirements.txt` ahora incluye `djangorestframework-simplejwt` (JWT). Si ya tenías el entorno armado, ejecuta de nuevo `python -m pip install -r requirements.txt`.
 
-Para borrar todo y volver a cargar: `python manage.py cargar_datos --reset`.
+Para borrar todo y volver a cargar: `python manage.py cargar_datos --reset` (también borra las cuentas creadas al probar el registro y las llaves; los superusuarios y el personal se conservan).
 Para ver los datos en el admin de Django: `python manage.py createsuperuser` y después entrar a `http://127.0.0.1:8000/admin/`.
 
 ### Apps y tablas
@@ -227,7 +237,7 @@ Para ver los datos en el admin de Django: `python manage.py createsuperuser` y d
 | Credencial | 9 | Tarjetas y llaveros (la de Lucas, bloqueada) |
 | RegistroAcceso | 13 | Permitidos, denegados, credencial desconocida, por app con distancia |
 | AperturaDispositivo | 7 | `abrio` y un `sin_respuesta` |
-| Cuentas de login | 9 | Una por persona (`carlos`, `ana`, `benja`, `sofi`, `pedro`, `ema`, `vale`, `lucas`) y `soporte` (personal de SmartConnect). Contraseña de todas: `smart1234` |
+| Cuentas de login | 9 | Una por persona (`carlos`, `ana`, `benja`, `sofi`, `pedro`, `ema`, `vale`, `lucas`) y `admin` (personal de SmartConnect). Contraseña de todas: `Hola132!` |
 
 ### Situaciones del documento en los datos
 
@@ -289,18 +299,20 @@ Todas las rutas **exigen token JWT** (sección 5). Cada recurso permite listar, 
 ### Obtener y usar el token (Apidog)
 
 ```
-POST /api/token/            {"username": "ana", "password": "smart1234"}   ->  200 {"access": "...", "refresh": "..."}
+POST /api/token/            {"username": "ana", "password": "Hola132!"}   ->  200 {"access": "...", "refresh": "..."}
 GET  /api/viviendas/        Authorization: Bearer <access>                 ->  200
 POST /api/token/refresh/    {"refresh": "<refresh>"}                       ->  200 {"access": "..."}
 ```
 
 El `access` dura 30 minutos y el `refresh` 1 día (`SIMPLE_JWT` en `config/settings.py`). Sin token, con un token inválido o con el `refresh` usado como `access`, la API responde **401**.
 
-### Cuentas de prueba (contraseña `smart1234`)
+### Cuentas de prueba (contraseña `Hola132!`)
+
+Qué probar con cada cuenta (método, URL, body y respuesta esperada): [`docs/guia_pruebas.md`](docs/guia_pruebas.md).
 
 | Cuenta | Quién es | Qué puede hacer |
 |---|---|---|
-| `soporte` | Personal de SmartConnect (`is_staff`) | Todo |
+| `admin` | Personal de SmartConnect (`is_staff`) | Todo |
 | `carlos` | Administrador de Los Robles y El Bosque | Gestiona terrenos, viviendas y puntos de **sus** terrenos |
 | `ana` | Propietaria admin de A-101 y A-102 | Asigna y revoca personas en **esas** viviendas |
 | `benja` | Arrendatario de A-101 y propietario admin de la Casa 3 | Asigna solo en la Casa 3 |
@@ -326,7 +338,9 @@ Para crear otra cuenta: `python manage.py createsuperuser` o Django Admin (`/adm
 | Terreno | Personal, su administrador y quien tenga autorización vigente en él | Personal | Personal o su administrador (solo el personal cambia el administrador) | Personal |
 | Vivienda | Personal, administrador del terreno y personas con autorización vigente en ella | Personal o administrador del terreno | Personal o administrador del terreno | Personal o administrador del terreno |
 | Punto de acceso | Personal, administrador del terreno y personas que lo tienen permitido | Personal o administrador del terreno | Personal o administrador del terreno | Personal o administrador del terreno |
-| Persona | Personal, ella misma y quienes administra (terreno o vivienda) | Personal, administradores de terreno y propietarios administradores | Personal o ella misma (RUT y `activo` solo el personal) | Personal |
+| Persona | Personal, ella misma y quienes administra (terreno o vivienda) | Personal, administradores de terreno y propietarios administradores · cualquiera con `/api/registro/` (queda pendiente) | Personal, ella misma o el administrador de su terreno (RUT y `documento_verificado`: personal o administrador; `activo`: con `/activar/` y `/desactivar/`) | Personal |
+| Llave | Quien la entregó, la persona invitada, el administrador del terreno y el personal | Propietario administrador de **esa** vivienda (o personal) | Se revoca en `/api/asignaciones/{id}/revocar/` | No se borra |
+| Registro de acceso | Lo suyo, lo de quienes recibieron acceso de ella (llaves, arrendatarios) y, para el administrador, todo su terreno | Lo genera el sistema de acceso | Nadie | Nadie |
 
 Las reglas están en `config/permisos.py`; cada ViewSet declara su política.
 
@@ -357,9 +371,78 @@ Otras rutas: `GET /api/asignaciones/` (filtros `?vivienda=&persona=&rol=&activa=
 
 ---
 
-## 7. Colección de Apidog y pruebas
+## 7. Registro con aprobación, llaves e historial
 
-Archivo: [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (formato Postman v2.1, que Apidog importa directamente). Reemplaza a la de la Entrega 1, que se conserva en [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json) y ya no funciona sola porque todas las rutas piden token.
+### Registro: la persona crea su cuenta y queda pendiente
+
+`POST /api/registro/` **sin token**:
+
+```json
+{"username": "marta", "password": "Hola132!", "rut": "18765432-7", "nombres": "Marta",
+ "apellidos": "Lillo Rojas", "email": "marta@smartconnect.test", "telefono": "+56 9 8888 8888",
+ "vivienda": "LR-A-102", "rol": "arrendatario"}
+```
+
+Crea la cuenta y la persona **desactivadas** (no puede hacer login) y una **solicitud** para esa vivienda: una `Autorizacion` con `activa = false` que nadie ha otorgado. `vivienda` es el código (quien se registra todavía no puede ver los id). `rol`: `propietario_admin`, `propietario`, `arrendatario` o `residente`.
+
+| Regla | Si no se cumple |
+|---|---|
+| RUT con dígito verificador válido y no repetido; usuario y email no repetidos | 400 |
+| Clave segura (validadores de Django: 8 caracteres, no solo números, no común, no parecida al usuario) | 400 |
+| La vivienda existe y está activa; el rol es de vivienda (no `trabajador` ni `invitado`) | 400 |
+| Si pide `propietario_admin`, la vivienda todavía no tiene uno | 400 |
+
+### Aprobación: el administrador del terreno verifica y activa
+
+1. `GET /api/personas/?activo=false`: el administrador ve a quienes pidieron una vivienda de **su** terreno.
+2. `PATCH /api/personas/{id}/` con `{"documento_verificado": true}`: deja constancia de que revisó su documento.
+3. `POST /api/personas/{id}/activar/`: activa la persona y su cuenta y aprueba la solicitud (`otorgada_por` = el administrador). Por defecto le da las **entradas comunes del terreno, el hall de su edificio y la puerta de su vivienda**; con `{"puntos_acceso": [1, 7]}` se eligen.
+4. `POST /api/personas/{id}/desactivar/`: la desactiva. No puede hacer login ni pasar por ningún punto, pero sus asignaciones quedan guardadas. Se reactiva con `/activar/`, que no revive asignaciones revocadas.
+
+| Regla | Si no se cumple |
+|---|---|
+| Solo el administrador de un terreno donde la persona pidió vivienda (o el personal) verifica y activa | 403 |
+| No se activa sin `documento_verificado = true` | 400 |
+| Al activar, la vivienda no tiene ya otro `propietario_admin` | 400 |
+| Los puntos elegidos son del terreno y no son la puerta de otra vivienda (si uno falla, no se guarda nada) | 400 |
+| Nadie se desactiva a sí mismo; a un administrador de terreno solo lo desactiva el personal | 403 |
+| Si la persona tiene vínculos vigentes en **otro** terreno, el administrador no puede desactivarla (le quitaría esos accesos): revoca solo lo de su terreno | 403 |
+
+### Llaves: el propietario administrador da acceso a su vivienda
+
+`POST /api/llaves/` (con token de `ana`):
+
+```json
+{"vivienda": 1, "username": "rosa", "password": "Hola132!", "rut": "15111222-6", "nombres": "Rosa",
+ "apellidos": "Campos Neira", "email": "rosa@smartconnect.test", "fecha_fin": null}
+```
+
+Crea la cuenta y la persona **activas** (sin pasar por el administrador) y una autorización con rol `invitado`, `otorgada_por` = quien entrega la llave. Es como pasarle una copia de las llaves, que se puede revocar y cuyos movimientos se ven en el historial.
+
+| Regla | Si no se cumple |
+|---|---|
+| Solo el **propietario administrador de esa vivienda** (o el personal); se revisa antes que los datos, para no revelar si un RUT o email existe | 403 |
+| Puntos: por defecto, los mismos que tiene quien la entrega en esa vivienda; si se eligen, deben ser **suyos**, del terreno y no la puerta de otra vivienda | 400 |
+| `fecha_fin` es opcional (vacía = sin vencimiento) y no puede ser pasada | 400 |
+| Mismos datos de cuenta que el registro (RUT, usuario, email, clave) | 400 |
+
+`GET /api/llaves/` lista las llaves que entregó. Para quitarla: `POST /api/asignaciones/{id}/revocar/`; la cuenta sigue, pero ya no abre nada. Para dar acceso a una persona que **ya existe** se usa la operación de la sección 6 con `"rol": "invitado"`.
+
+### Historial: quién entró, por dónde y cuándo
+
+`GET /api/registros/` (solo lectura). Filtros: `?persona=`, `?punto=`, `?autorizacion=`, `?resultado=permitido|denegado`, `?fecha=AAAA-MM-DD`.
+
+- Cada persona ve **sus** movimientos y los de quienes recibieron acceso de ella (sus llaves y sus arrendatarios).
+- El administrador ve todo lo de **su** terreno, incluidos los intentos con credenciales desconocidas.
+- El personal ve todo.
+
+Los registros los genera el sistema de acceso cuando alguien pasa por un punto (RFID o app); por ahora vienen de `cargar_datos`.
+
+---
+
+## 8. Colección de Apidog y pruebas
+
+Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a I**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
 
 1. `python manage.py cargar_datos --reset` (deja los id siempre iguales) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
@@ -373,13 +456,15 @@ Archivo: [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_ent
 | D · Asignar persona a vivienda | Caso válido guardado, 5 rechazos 400 que no cambian la base, 403 por falta de autoridad, revocar |
 | E · Permisos 401 y 403 | Listados filtrados, 403 en detalle ajeno, 403 al crear o modificar sin permiso, 401 sin token |
 | F · CRUD Personas · G · CRUD Viviendas | Las peticiones de la Entrega 1, ahora con token |
+| H · Registro y aprobación | Registro sin token, rechazos, login pendiente 401, el administrador verifica y activa, desactivar y reactivar |
+| I · Llaves y monitoreo | La propietaria entrega una llave, rechazos 400/403, la invitada entra y solo ve su vivienda, historial, revocar |
 
-Verificado: las 81 peticiones de la colección responden con el código esperado.
+Verificado: las 116 peticiones de la colección responden con el código esperado (también al repetirla después de `cargar_datos --reset`).
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 74 pruebas
+python manage.py test        # 92 pruebas
 ```
 
 | Archivo | Qué prueba |
@@ -389,3 +474,4 @@ python manage.py test        # 74 pruebas
 | `accesos/tests.py` | CRUD de puntos de acceso |
 | `accesos/tests_seguridad.py` | Login, refresh, 401, listados filtrados y 403 por alcance |
 | `accesos/tests_asignaciones.py` | La operación: caso válido, rechazos, autoridad, revocación |
+| `accesos/tests_registro_llaves.py` | Registro pendiente, verificar y activar, desactivar, llaves, historial por alcance |
