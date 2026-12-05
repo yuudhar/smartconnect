@@ -21,7 +21,7 @@ class PersonaCrudTests(APITestCase):
     def test_listar(self):
         r = self.client.get(URL)
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(len(r.json()), 8)
+        self.assertEqual(r.json()["count"], 8)
 
     def test_crear_formatea_rut(self):
         r = self.client.post(URL, {"rut": "18765432-7", "nombres": "Marta", "apellidos": "Lillo",
@@ -68,4 +68,4 @@ class PersonaCrudTests(APITestCase):
 
     def test_buscar(self):
         r = self.client.get(URL, {"buscar": "fuentes"})
-        self.assertEqual(len(r.json()), 2)
+        self.assertEqual(r.json()["count"], 2)

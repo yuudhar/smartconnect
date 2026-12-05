@@ -1,6 +1,7 @@
 from datetime import date
 
 from django.conf import settings
+from django.core.validators import MinLengthValidator
 from django.db import models
 
 
@@ -8,8 +9,8 @@ class Persona(models.Model):
     """Persona que participa en el sistema (datos ficticios)."""
 
     rut = models.CharField(max_length=12, unique=True, help_text="Ej. 12.345.678-5")
-    nombres = models.CharField(max_length=80)
-    apellidos = models.CharField(max_length=80)
+    nombres = models.CharField(max_length=80, validators=[MinLengthValidator(3)])
+    apellidos = models.CharField(max_length=80, validators=[MinLengthValidator(3)])
     email = models.EmailField(max_length=254, unique=True)
     telefono = models.CharField(max_length=20, null=True, blank=True)
     activo = models.BooleanField(default=True)

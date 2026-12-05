@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied
 from config.permisos import (autorizaciones_vigentes, es_staff, persona_de, puede_otorgar_en)
 from viviendas.models import Vivienda
 
-from personas.serializers import CuentaNuevaSerializer
+from personas.serializers import CuentaNuevaSerializer, texto_obligatorio
 
 from .models import Autorizacion, AutorizacionPunto, PuntoAcceso, RegistroAcceso, Rol
 
@@ -55,9 +55,7 @@ class PuntoAccesoSerializer(serializers.ModelSerializer):
         ]
 
     def validate_nombre(self, value):
-        if not value.strip():
-            raise serializers.ValidationError("No puede estar vacío.")
-        return value.strip()
+        return texto_obligatorio(value)     # sin espacios sobrantes y de al menos 3 caracteres
 
     def validate_latitud(self, value):
         if value is not None and not -90 <= value <= 90:

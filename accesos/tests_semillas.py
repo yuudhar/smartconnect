@@ -78,4 +78,4 @@ class SemillasTests(APITestCase):
     def test_las_cuentas_base_no_cambian_lo_que_ven(self):
         self.entrar("carlos")
         self.assertEqual(self.client.get(URL).json()["count"], 13)
-        self.assertEqual(len(self.client.get("/api/viviendas/").json()), 5)
+        self.assertEqual(self.client.get("/api/viviendas/").json()["count"], 5)

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from personas.serializers import texto_obligatorio
+
 from .models import Edificio, Terreno, Vivienda
 
 
@@ -33,9 +35,7 @@ class TerrenoSerializer(serializers.ModelSerializer):
         return value
 
     def validate_nombre(self, value):
-        if not value.strip():
-            raise serializers.ValidationError("No puede estar vacío.")
-        return value.strip()
+        return texto_obligatorio(value)     # sin espacios sobrantes y de al menos 3 caracteres
 
     def validate_administrador(self, value):
         if not value.activo:

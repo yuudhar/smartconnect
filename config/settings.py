@@ -13,20 +13,19 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from datetime import timedelta
 from pathlib import Path
 
+from .entorno import booleano, cargar_env, lista, texto
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Configuración desde variables de entorno: en local se leen del archivo .env (copia de .env.example);
+# en AWS, del archivo de entorno del servicio. Ningún secreto queda escrito en el repositorio.
+cargar_env(BASE_DIR / ".env")
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-zifdtlepshgonpi8(kgth$j#&qx_ien_p&o=a1^uc$gf88p@og'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+SECRET_KEY = texto("SECRET_KEY")
+DEBUG = booleano("DEBUG", False)            # en AWS siempre False
+ALLOWED_HOSTS = lista("ALLOWED_HOSTS", "127.0.0.1,localhost")
+CSRF_TRUSTED_ORIGINS = lista("CSRF_TRUSTED_ORIGINS")   # ej. https://54-12-34-56.sslip.io
 
 
 # Application definition
@@ -46,6 +45,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',     # sirve los estáticos de /admin/ con DEBUG=False
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -77,12 +77,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Base de datos: SQLite en local (por defecto) y MariaDB en AWS (DB_ENGINE=mysql)
+if texto("DB_ENGINE", "sqlite") == "mysql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": texto("DB_NAME"),
+            "USER": texto("DB_USER"),
+            "PASSWORD": texto("DB_PASSWORD"),
+            "HOST": texto("DB_HOST", "127.0.0.1"),
+            "PORT": texto("DB_PORT", "3306"),
+            "OPTIONS": {"charset": "utf8mb4"},
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -120,6 +134,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'      # python manage.py collectstatic (en AWS)
 
 
 # Email
@@ -140,9 +155,21 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Todos los listados: paginados (10 por página) y ordenables con ?ordering= (desempate por id)
+    "DEFAULT_PAGINATION_CLASS": "config.paginacion.Paginacion",
+    "DEFAULT_FILTER_BACKENDS": ["config.orden.OrdenConDesempate"],
 }
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),   # el access dura poco
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),      # con el refresh se pide un access nuevo
 }
+
+
+# Producción (DEBUG=False detrás de nginx con HTTPS)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # nginx avisa que la petición llegó por HTTPS
+USE_X_FORWARDED_HOST = True
+if not DEBUG:
+    SESSION_COOKIE_SECURE = booleano("COOKIES_SEGURAS", True)
+    CSRF_COOKIE_SECURE = booleano("COOKIES_SEGURAS", True)
+    SECURE_CONTENT_TYPE_NOSNIFF = True

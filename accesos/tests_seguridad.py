@@ -37,7 +37,7 @@ class Base(APITestCase):
     def ids(self, url, **params):
         r = self.client.get(url, params)
         self.assertEqual(r.status_code, 200, r.content)
-        return sorted(x["id"] for x in r.json())
+        return sorted(x["id"] for x in r.json()["results"])
 
 
 class LoginJwtTests(Base):
@@ -94,7 +94,7 @@ class SinTokenTests(Base):
 
 class ListadosFiltradosTests(Base):
     def codigos(self, url):
-        return sorted(x["codigo"] for x in self.client.get(url).json())
+        return sorted(x["codigo"] for x in self.client.get(url).json()["results"])
 
     def test_personal_ve_todo(self):
         self.entrar("admin")
@@ -115,7 +115,7 @@ class ListadosFiltradosTests(Base):
         self.entrar("ana")         # propietaria admin de A-101 y A-102
         self.assertEqual(self.codigos("/api/viviendas/"), ["LR-A-101", "LR-A-102"])
         self.assertEqual(self.codigos("/api/terrenos/"), ["TR-ROBLES"])
-        nombres = sorted(x["email"] for x in self.client.get("/api/personas/").json())
+        nombres = sorted(x["email"] for x in self.client.get("/api/personas/").json()["results"])
         self.assertEqual(nombres, ["ana@smartconnect.test", "benja@smartconnect.test"])
         self.assertEqual(len(self.ids("/api/puntos-acceso/")), 6)   # solo los permitidos a Ana
 
@@ -127,7 +127,7 @@ class ListadosFiltradosTests(Base):
     def test_residente_solo_ve_lo_suyo(self):
         self.entrar("ema")
         self.assertEqual(self.codigos("/api/viviendas/"), ["EB-C-07"])
-        self.assertEqual([x["email"] for x in self.client.get("/api/personas/").json()], ["ema@smartconnect.test"])
+        self.assertEqual([x["email"] for x in self.client.get("/api/personas/").json()["results"]], ["ema@smartconnect.test"])
         self.assertEqual(len(self.ids("/api/puntos-acceso/")), 2)
 
     def test_trabajador_ve_el_terreno_pero_no_viviendas(self):
@@ -168,7 +168,7 @@ class Alcance403Tests(Base):
     def test_propietario_no_administra_terrenos_ni_viviendas_ajenas(self):
         self.entrar("ana")
         antes = (Terreno.objects.count(), Vivienda.objects.count())
-        r = self.client.post("/api/terrenos/", {"codigo": "TR-X", "nombre": "X", "direccion": "Y",
+        r = self.client.post("/api/terrenos/", {"codigo": "TR-X", "nombre": "Terreno X", "direccion": "Calle Y",
                                                 "administrador": self.persona["ana"].pk}, format="json")
         self.assertEqual(r.status_code, 403)
         r = self.client.post("/api/viviendas/", {"codigo": "LR-A-103", "tipo": "departamento", "numero": "103",
@@ -220,7 +220,7 @@ class Alcance403Tests(Base):
 
     def test_solo_el_personal_crea_borra_y_reasigna_terrenos(self):
         self.entrar("carlos")
-        r = self.client.post("/api/terrenos/", {"codigo": "TR-X", "nombre": "X", "direccion": "Y",
+        r = self.client.post("/api/terrenos/", {"codigo": "TR-X", "nombre": "Terreno X", "direccion": "Calle Y",
                                                 "administrador": self.persona["carlos"].pk}, format="json")
         self.assertEqual(r.status_code, 403)
         self.assertEqual(self.client.delete(f"/api/terrenos/{self.robles.pk}/").status_code, 403)
@@ -229,7 +229,7 @@ class Alcance403Tests(Base):
         self.robles.refresh_from_db()
         self.assertEqual(self.robles.administrador_id, self.persona["carlos"].pk)
         self.entrar("admin")
-        r = self.client.post("/api/terrenos/", {"codigo": "TR-X", "nombre": "X", "direccion": "Y",
+        r = self.client.post("/api/terrenos/", {"codigo": "TR-X", "nombre": "Terreno X", "direccion": "Calle Y",
                                                 "administrador": self.persona["carlos"].pk}, format="json")
         self.assertEqual(r.status_code, 201, r.content)
         self.assertEqual(self.client.delete(f"/api/terrenos/{r.json()['id']}/").status_code, 204)

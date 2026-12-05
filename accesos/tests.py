@@ -25,13 +25,13 @@ class PuntoAccesoCrudTests(APITestCase):
         self.client.force_authenticate(get_user_model().objects.get(username="admin"))
 
     def test_listar_y_filtrar(self):
-        self.assertEqual(len(self.client.get(URL).json()), 10)
-        self.assertEqual(len(self.client.get(URL, {"terreno": self.robles.pk}).json()), 7)
-        self.assertEqual(len(self.client.get(URL, {"tipo": "vehicular"}).json()), 3)
-        self.assertEqual(len(self.client.get(URL, {"ambito": "vivienda"}).json()), 3)
-        self.assertEqual(len(self.client.get(URL, {"ambito": "edificio"}).json()), 2)
-        self.assertEqual(len(self.client.get(URL, {"ambito": "terreno"}).json()), 5)
-        self.assertEqual(len(self.client.get(URL, {"buscar": "hall"}).json()), 2)
+        self.assertEqual(self.client.get(URL).json()["count"], 10)
+        self.assertEqual(self.client.get(URL, {"terreno": self.robles.pk}).json()["count"], 7)
+        self.assertEqual(self.client.get(URL, {"tipo": "vehicular"}).json()["count"], 3)
+        self.assertEqual(self.client.get(URL, {"ambito": "vivienda"}).json()["count"], 3)
+        self.assertEqual(self.client.get(URL, {"ambito": "edificio"}).json()["count"], 2)
+        self.assertEqual(self.client.get(URL, {"ambito": "terreno"}).json()["count"], 5)
+        self.assertEqual(self.client.get(URL, {"buscar": "hall"}).json()["count"], 2)
 
     def test_detalle_muestra_ambito_y_personas(self):
         puerta = PuntoAcceso.objects.get(nombre="Puerta A-101")
@@ -59,13 +59,13 @@ class PuntoAccesoCrudTests(APITestCase):
     def test_reglas_de_ubicacion(self):
         casos = [
             # edificio y vivienda a la vez
-            ("vivienda", {"nombre": "X1", "tipo": "puerta", "terreno": self.robles.pk,
+            ("vivienda", {"nombre": "Prueba 1", "tipo": "puerta", "terreno": self.robles.pk,
                           "edificio": self.torre_a.pk, "vivienda": self.a101.pk}),
             # edificio de otro terreno
-            ("edificio", {"nombre": "X2", "tipo": "puerta", "terreno": self.bosque.pk,
+            ("edificio", {"nombre": "Prueba 2", "tipo": "puerta", "terreno": self.bosque.pk,
                           "edificio": self.torre_a.pk}),
             # vivienda de otro terreno
-            ("vivienda", {"nombre": "X3", "tipo": "puerta", "terreno": self.bosque.pk,
+            ("vivienda", {"nombre": "Prueba 3", "tipo": "puerta", "terreno": self.bosque.pk,
                           "vivienda": self.a101.pk}),
         ]
         antes = PuntoAcceso.objects.count()

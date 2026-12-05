@@ -30,11 +30,11 @@ class TerrenoCrudTests(APITestCase):
         return base
 
     def test_listar_y_filtrar(self):
-        self.assertEqual(len(self.client.get(URL).json()), 2)
-        self.assertEqual(len(self.client.get(URL, {"buscar": "bosque"}).json()), 1)
-        self.assertEqual(len(self.client.get(URL, {"administrador": self.carlos.pk}).json()), 2)
-        self.assertEqual(len(self.client.get(URL, {"administrador": self.ana.pk}).json()), 0)
-        self.assertEqual(len(self.client.get(URL, {"activo": "false"}).json()), 0)
+        self.assertEqual(self.client.get(URL).json()["count"], 2)
+        self.assertEqual(self.client.get(URL, {"buscar": "bosque"}).json()["count"], 1)
+        self.assertEqual(self.client.get(URL, {"administrador": self.carlos.pk}).json()["count"], 2)
+        self.assertEqual(self.client.get(URL, {"administrador": self.ana.pk}).json()["count"], 0)
+        self.assertEqual(self.client.get(URL, {"activo": "false"}).json()["count"], 0)
 
     def test_detalle_muestra_resumen(self):
         r = self.client.get(f"{URL}{self.robles.pk}/")

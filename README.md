@@ -190,13 +190,16 @@ Implementa el **diagrama entidad–relación** con Django 6.1 + Django REST Fram
 python3 -m venv .venv
 source .venv/bin/activate          # PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python manage.py migrate           # crea la BD desde las migraciones (incluye 0003_persona_documento_verificado)
+cp .env.example .env               # PowerShell: copy .env.example .env  → luego escribe tu SECRET_KEY en .env
+python manage.py migrate           # crea la BD desde las migraciones
 python manage.py cargar_datos      # carga los datos ficticios y las cuentas de login
 python manage.py semillas          # opcional: ~100 registros demo por tabla maestra (repetible, no duplica)
 python manage.py runserver
 ```
 
-`requirements.txt` ahora incluye `djangorestframework-simplejwt` (JWT). Si ya tenías el entorno armado, ejecuta de nuevo `python -m pip install -r requirements.txt`.
+`requirements.txt` incluye `djangorestframework-simplejwt` (JWT) y `whitenoise` (archivos estáticos con `DEBUG=False`). Si ya tenías el entorno armado, ejecuta de nuevo `python -m pip install -r requirements.txt`.
+
+**Configuración (`.env`)**: la clave secreta, `DEBUG`, los hosts permitidos y la base de datos se leen de variables de entorno (`config/entorno.py`). En local se escriben en `.env` (copia de [`.env.example`](.env.example)); ese archivo **no** se sube a GitHub. Para generar una `SECRET_KEY`: `python -c "import secrets; print(secrets.token_urlsafe(50))"`. En local puedes usar `DEBUG=True`; en AWS siempre `DEBUG=False`.
 
 Para borrar todo y volver a cargar: `python manage.py cargar_datos --reset` (también borra las cuentas creadas al probar el registro y las llaves; los superusuarios y el personal se conservan).
 Para ver los datos en el admin de Django: `python manage.py createsuperuser` y después entrar a `http://127.0.0.1:8000/admin/`.
@@ -504,7 +507,7 @@ El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para 
 
 ## 9. Colección de Apidog y pruebas
 
-Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a L**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
+Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a M**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
 
 1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
@@ -523,13 +526,14 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | J · Bloquear y permitir | Carlos bloquea a Ana: su mismo token pasa a 401, no puede renovarlo ni entrar; al permitirla vuelve |
 | K · Intentos e historial | Residente autorizado (permitido), residente sin permiso (denegado), trabajador sin vivienda (permitido), 400/404/405, sin token 401, historial propio, administrador con filtros y 2 páginas |
 | L · Semillas | Los escenarios de `semillas`: `residente.demo`, `trabajador.demo`, `sinpermiso.demo` y `admin.demo01` con más de 100 intentos en varias páginas |
+| M · Cierre | `/api/info/` sin token, dos páginas, orden ascendente y descendente, desempate por id, atributo no permitido 400, objeto y ruta inexistentes 404, nombre corto 400 |
 
-Verificado: las 158 peticiones responden con el código esperado con las semillas cargadas, y las 144 de A a K también sin semillas. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
+Verificado: las 170 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 112 pruebas
+python manage.py test        # 127 pruebas
 ```
 
 | Archivo | Qué prueba |
@@ -542,3 +546,80 @@ python manage.py test        # 112 pruebas
 | `accesos/tests_registro_llaves.py` | Registro pendiente, verificar y activar, desactivar, llaves, bloqueo con token, historial por alcance |
 | `accesos/tests_intentos.py` | La operación de intento (permitido, denegado, trabajador, motivos, 400/401/403/404/405) e historial (alcance, filtros, orden, 2 páginas) |
 | `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar, relaciones válidas, escenarios y administrador demo |
+| `config/tests.py` | `/api/info/` pública, todos los listados paginados, dos páginas, orden asc/desc con desempate, 400 por atributo no permitido, 404 JSON de ruta y objeto (con `DEBUG=False`), nombres de al menos 3 caracteres |
+
+## 10. Cierre: información, paginación, ordenamiento y errores
+
+### Información del proyecto: `GET /api/info/`
+
+Pública (sin token), responde **200** con un objeto (sin paginación):
+
+```json
+{
+  "autor": ["Matias Cavieres", "Matias Quiroz"],
+  "asignatura": "Programación Back End",
+  "proyecto": "SmartConnect",
+  "descripcion": "API REST para administrar terrenos residenciales, viviendas, personas y puntos de acceso, ...",
+  "version": "1.0"
+}
+```
+
+### Paginación (todos los listados)
+
+`config/paginacion.py` · `DEFAULT_PAGINATION_CLASS` en `config/settings.py`. Todo `GET` de una colección responde:
+
+```json
+{"count": 113, "next": "https://.../api/personas/?page=2", "previous": null, "results": [ ... ]}
+```
+
+| Parámetro | Qué hace | Por defecto |
+|---|---|---|
+| `?page=N` | Número de página (una página que no existe responde 404) | 1 |
+| `?page_size=N` | Registros por página | **10** (máximo 100) |
+
+El detalle (`/api/<recurso>/{id}/`), `/api/info/` y las respuestas de las operaciones devuelven **un objeto**, sin paginación.
+
+### Ordenamiento
+
+`?ordering=<atributo>` ordena de menor a mayor; `?ordering=-<atributo>` de mayor a menor. Se pueden combinar con coma (`?ordering=tipo,-nombre`). Siempre se agrega el **id como desempate** (en la misma dirección que el primer atributo), así ninguna fila se repite ni se salta entre páginas. Un atributo no permitido responde **400** con la lista de los válidos (`config/orden.py`).
+
+| Listado | Atributos para ordenar | Orden predeterminado |
+|---|---|---|
+| `/api/personas/` | `id`, `apellidos`, `nombres`, `rut`, `email`, `creado_en` | `id` |
+| `/api/terrenos/` | `id`, `codigo`, `nombre`, `creado_en` | `id` |
+| `/api/edificios/` | `id`, `nombre`, `pisos`, `terreno` | `id` |
+| `/api/viviendas/` | `id`, `codigo`, `numero`, `tipo`, `terreno` | `id` |
+| `/api/puntos-acceso/` | `id`, `nombre`, `tipo`, `terreno` | `id` |
+| `/api/asignaciones/` · `/api/llaves/` | `id`, `fecha_inicio`, `fecha_fin`, `persona`, `vivienda` | `id` |
+| `/api/intentos-acceso/` | `fecha`, `id`, `resultado`, `acceso` | `-fecha` (más reciente primero) |
+
+Ejemplos: `/api/terrenos/?ordering=nombre`, `/api/terrenos/?ordering=-nombre`, `/api/intentos-acceso/?ordering=fecha&page=2`.
+
+**Orden de aplicación**: primero los permisos (cada `get_queryset` limita al alcance del usuario), después los filtros, después el orden y al final la paginación. Así un filtro u orden nunca muestra registros ajenos.
+
+### Filtros elegidos
+
+| Listado | Filtros | Para qué |
+|---|---|---|
+| Personas | `?buscar=` (nombre, apellido, RUT o email), `?activo=true\|false` | Encontrar a alguien y ver los registros pendientes de aprobación |
+| Terrenos | `?buscar=`, `?administrador=<id>`, `?activo=` | Ver los terrenos de un administrador |
+| Viviendas | `?tipo=casa\|departamento`, `?terreno=<id>` | Separar casas de departamentos por terreno |
+| Puntos de acceso | `?terreno=`, `?tipo=`, `?ambito=terreno\|edificio\|vivienda`, `?buscar=` | Distinguir entradas comunes, halls y puertas privadas |
+| Asignaciones | `?vivienda=`, `?persona=`, `?rol=`, `?activa=` | Revisar quién vive dónde y con qué rol |
+| Historial | `?persona=`, `?acceso=`, `?terreno=`, `?resultado=`, `?desde=AAAA-MM-DD`, `?hasta=AAAA-MM-DD` | Auditar intentos por persona, puerta, resultado y fechas (un valor mal escrito responde 400) |
+
+### Errores en JSON
+
+Dentro de la API, DRF responde los errores en JSON. Para lo demás (rutas que no existen) `config/errores.py` define `handler404`, `handler400`, `handler403` y `handler500`, que con `DEBUG=False` también responden JSON:
+
+| Código | Cuándo | Ejemplo |
+|---|---|---|
+| 400 | Datos inválidos | `{"nombre": ["Debe tener al menos 3 caracteres."]}` |
+| 401 | Sin token o token inválido | `{"detail": "Las credenciales de autenticación no se proveyeron."}` |
+| 403 | Autenticado pero sin permiso | `{"detail": "No tienes permiso para realizar esta acción sobre este recurso."}` |
+| 404 objeto | `/api/terrenos/99999/` | `{"detail": "No encontrado."}` |
+| 404 ruta | `/api/no-existe/` (con `DEBUG=False`) | `{"detail": "La ruta /api/no-existe/ no existe."}` |
+
+### Validaciones de nombres
+
+Nombres de personas (`nombres`, `apellidos`), terrenos, edificios, puntos de acceso y roles: **al menos 3 caracteres** sin contar espacios. Se valida en el modelo (`MinLengthValidator`, así también lo cumplen las semillas con `full_clean()`) y en los serializers (`texto_obligatorio`).

@@ -11,7 +11,6 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from config.paginacion import PaginacionHistorial
 from config.permisos import (AlcanceMixin, AsignacionPolitica, LlavePolitica, PuntoAccesoPolitica,
                              RegistroAccesoPolitica, es_staff, persona_de, puede_otorgar_en)
 from config.protegido import BorradoProtegidoMixin
@@ -30,6 +29,10 @@ class PuntoAccesoViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
     """
 
     serializer_class = PuntoAccesoSerializer
+
+    # Orden: ?ordering=<campo> o ?ordering=-<campo>. Sin parámetro: por id. El id desempata.
+    ordering_fields = ["id", "nombre", "tipo", "terreno"]
+    ordering = ["id"]
     politica = PuntoAccesoPolitica()
 
     def get_queryset(self):
@@ -79,6 +82,10 @@ class AsignacionViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelM
     """
 
     serializer_class = AsignacionSerializer
+
+    # Orden: ?ordering=<campo> o ?ordering=-<campo>. Sin parámetro: por id. El id desempata.
+    ordering_fields = ["id", "fecha_inicio", "fecha_fin", "persona", "vivienda"]
+    ordering = ["id"]
     politica = AsignacionPolitica()
 
     def get_queryset(self):
@@ -117,6 +124,10 @@ class LlaveViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelMixin,
     """
 
     politica = LlavePolitica()
+
+    # Orden: ?ordering=<campo> o ?ordering=-<campo>. Sin parámetro: por id. El id desempata.
+    ordering_fields = ["id", "fecha_inicio", "fecha_fin", "persona", "vivienda"]
+    ordering = ["id"]
 
     def create(self, request, *args, **kwargs):
         """La autoridad se revisa antes que los datos: a quien no es dueño no se le dice si un RUT o email existe."""
@@ -158,7 +169,10 @@ class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListMod
 
     serializer_class = IntentoAccesoSerializer
     politica = RegistroAccesoPolitica()
-    pagination_class = PaginacionHistorial
+    # Orden: sin parámetro, del más reciente al más antiguo. ?ordering=fecha para el más antiguo primero.
+    ordering_fields = ["id", "fecha_hora", "resultado"]
+    alias_orden = {"fecha": "fecha_hora", "acceso": "punto_acceso"}   # nombres que ve el cliente
+    ordering = ["-fecha_hora", "-id"]
     CAMPOS_DEL_SERVIDOR = {"persona", "resultado", "motivo", "fecha", "fecha_hora", "autorizacion"}
 
     def get_queryset(self):
@@ -168,7 +182,7 @@ class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListMod
         qs = self.limitar_alcance(qs)                    # 1) solo lo que este usuario puede ver
         if self.action == "list":
             qs = self.filtrar(qs)                        # 2) recién ahí los filtros pedidos
-        return qs.order_by("-fecha_hora", "-id")         # 3) más reciente primero; el id desempata
+        return qs                                        # 3) el orden lo aplica ?ordering= (ver `ordering`)
 
     def filtrar(self, qs):
         p = self.request.query_params
