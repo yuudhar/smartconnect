@@ -12,6 +12,10 @@ class ViviendaViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
     """CRUD de viviendas (requiere token JWT). Filtros: ?terreno=<id>, ?edificio=<id>, ?tipo=casa|departamento, ?activa=true|false."""
 
     serializer_class = ViviendaSerializer
+
+    # Orden: ?ordering=<campo> o ?ordering=-<campo>. Sin parámetro: por id. El id desempata.
+    ordering_fields = ["id", "codigo", "numero", "tipo", "terreno"]
+    ordering = ["id"]
     politica = ViviendaPolitica()
 
     def get_queryset(self):
@@ -32,6 +36,10 @@ class TerrenoViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
     """CRUD de terrenos (requiere token JWT). Filtros: ?buscar=texto (código, nombre o dirección), ?administrador=<id>, ?activo=true|false."""
 
     serializer_class = TerrenoSerializer
+
+    # Orden: ?ordering=<campo> o ?ordering=-<campo>. Sin parámetro: por id. El id desempata.
+    ordering_fields = ["id", "codigo", "nombre", "creado_en"]
+    ordering = ["id"]
     politica = TerrenoPolitica()
 
     def get_queryset(self):
@@ -51,6 +59,10 @@ class EdificioViewSet(AlcanceMixin, ReadOnlyModelViewSet):
     """Solo lectura (requiere token JWT): para consultar los id de edificio al crear departamentos."""
 
     serializer_class = EdificioSerializer
+
+    # Orden: ?ordering=<campo> o ?ordering=-<campo>. Sin parámetro: por id. El id desempata.
+    ordering_fields = ["id", "nombre", "pisos", "terreno"]
+    ordering = ["id"]
     politica = EdificioPolitica()
 
     def get_queryset(self):

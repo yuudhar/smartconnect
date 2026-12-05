@@ -33,6 +33,10 @@ class PersonaViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
     """
 
     serializer_class = PersonaSerializer
+
+    # Orden: ?ordering=<campo> o ?ordering=-<campo>. Sin parámetro: por id. El id desempata.
+    ordering_fields = ["id", "apellidos", "nombres", "rut", "email", "creado_en"]
+    ordering = ["id"]
     politica = PersonaPolitica()
 
     def get_queryset(self):

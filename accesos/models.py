@@ -1,6 +1,7 @@
 from datetime import date
 
 from django.core.exceptions import ValidationError
+from django.core.validators import MinLengthValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -16,7 +17,7 @@ class Rol(models.Model):
         VIVIENDA = "vivienda", "Vivienda"
         TERRENO = "terreno", "Terreno"
 
-    nombre = models.CharField(max_length=30, unique=True)
+    nombre = models.CharField(max_length=30, unique=True, validators=[MinLengthValidator(3)])
     descripcion = models.CharField(max_length=120, blank=True)
     ambito = models.CharField(max_length=10, choices=Ambito.choices)
     puede_otorgar = models.BooleanField(default=False)
@@ -36,7 +37,7 @@ class PuntoAcceso(models.Model):
         VEHICULAR = "vehicular", "Vehicular"
         PUERTA = "puerta", "Puerta"
 
-    nombre = models.CharField(max_length=80)
+    nombre = models.CharField(max_length=80, validators=[MinLengthValidator(3)])
     tipo = models.CharField(max_length=10, choices=Tipo.choices)
     terreno = models.ForeignKey(Terreno, on_delete=models.PROTECT, related_name="puntos_acceso")
     edificio = models.ForeignKey(

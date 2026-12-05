@@ -21,9 +21,9 @@ class ViviendaCrudTests(APITestCase):
         self.client.force_authenticate(get_user_model().objects.get(username="admin"))
 
     def test_listar_y_filtrar(self):
-        self.assertEqual(len(self.client.get(URL).json()), 5)
-        self.assertEqual(len(self.client.get(URL, {"tipo": "casa"}).json()), 2)
-        self.assertEqual(len(self.client.get(URL, {"terreno": self.robles.pk}).json()), 3)
+        self.assertEqual(self.client.get(URL).json()["count"], 5)
+        self.assertEqual(self.client.get(URL, {"tipo": "casa"}).json()["count"], 2)
+        self.assertEqual(self.client.get(URL, {"terreno": self.robles.pk}).json()["count"], 3)
 
     def test_crear_depto_y_casa(self):
         r = self.client.post(URL, {"codigo": "lr-a-103", "tipo": "departamento", "numero": "103",

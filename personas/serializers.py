@@ -42,10 +42,16 @@ def normalizar_rut(value, excluir_pk=None):
     return formateado
 
 
+MINIMO_NOMBRE = 3   # nombres de al menos 3 caracteres (también lo exige el modelo)
+
+
 def texto_obligatorio(value):
-    if not value.strip():
+    value = value.strip()
+    if not value:
         raise serializers.ValidationError("No puede estar vacío.")
-    return value.strip()
+    if len(value) < MINIMO_NOMBRE:
+        raise serializers.ValidationError(f"Debe tener al menos {MINIMO_NOMBRE} caracteres.")
+    return value
 
 
 class PersonaSerializer(serializers.ModelSerializer):

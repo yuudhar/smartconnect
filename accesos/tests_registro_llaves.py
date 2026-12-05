@@ -97,7 +97,7 @@ class RegistroTests(Base):
     def test_administrador_verifica_documento_y_activa(self):
         marta = self.registrar()
         self.entrar("carlos")                                   # administra Los Robles
-        self.assertIn(marta.pk, [x["id"] for x in self.client.get("/api/personas/", {"activo": "false"}).json()])
+        self.assertIn(marta.pk, [x["id"] for x in self.client.get("/api/personas/", {"activo": "false"}).json()["results"]])
         url = f"/api/personas/{marta.pk}/"
         r = self.client.post(url + "activar/")
         self.assertEqual(r.status_code, 400)                    # sin documento verificado no se activa
@@ -229,7 +229,7 @@ class LlaveTests(Base):
         self.assertEqual((rosa.activo, rosa.documento_verificado, rosa.usuario.is_active), (True, False, True))
         self.assertEqual(self.login("rosa"), 200)               # entra altiro, sin el administrador
         self.entrar("rosa", CLAVE_NUEVA)
-        self.assertEqual([x["codigo"] for x in self.client.get("/api/viviendas/").json()], ["LR-A-101"])
+        self.assertEqual([x["codigo"] for x in self.client.get("/api/viviendas/").json()["results"]], ["LR-A-101"])
         self.assertEqual(self.client.post("/api/llaves/", self.datos(username="otra"), format="json").status_code, 403)
 
     def test_llave_con_puntos_elegidos_y_vencimiento(self):
@@ -272,9 +272,9 @@ class LlaveTests(Base):
     def test_revocar_llave_y_listados(self):
         self.entrar("ana")
         llave = self.client.post("/api/llaves/", self.datos(), format="json").json()
-        self.assertEqual([x["id"] for x in self.client.get("/api/llaves/").json()], [llave["id"]])
+        self.assertEqual([x["id"] for x in self.client.get("/api/llaves/").json()["results"]], [llave["id"]])
         self.entrar("vale")
-        self.assertEqual(self.client.get("/api/llaves/").json(), [])
+        self.assertEqual(self.client.get("/api/llaves/").json()["results"], [])
         self.assertEqual(self.client.get(f"/api/llaves/{llave['id']}/").status_code, 403)
         self.entrar("carlos")                                   # administrador del terreno: la ve
         self.assertEqual(self.client.get(f"/api/llaves/{llave['id']}/").status_code, 200)
@@ -282,8 +282,8 @@ class LlaveTests(Base):
         r = self.client.post(f"/api/asignaciones/{llave['id']}/revocar/")
         self.assertEqual((r.status_code, r.json()["activa"]), (200, False))
         self.entrar("rosa", CLAVE_NUEVA)                        # la cuenta sigue, pero ya no abre nada
-        self.assertEqual(self.client.get("/api/viviendas/").json(), [])
-        self.assertEqual(self.client.get("/api/puntos-acceso/").json(), [])
+        self.assertEqual(self.client.get("/api/viviendas/").json()["results"], [])
+        self.assertEqual(self.client.get("/api/puntos-acceso/").json()["results"], [])
 
 
 class HistorialAlcanceTests(Base):

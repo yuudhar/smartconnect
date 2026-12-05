@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.core.validators import MinLengthValidator
 from django.db import models
 from django.db.models import Q
 
@@ -9,7 +10,7 @@ class Terreno(models.Model):
     """Terreno cercado (conjunto residencial) con un administrador responsable."""
 
     codigo = models.CharField(max_length=20, unique=True)
-    nombre = models.CharField(max_length=80)
+    nombre = models.CharField(max_length=80, validators=[MinLengthValidator(3)])
     direccion = models.CharField(max_length=150)
     administrador = models.ForeignKey(
         Persona, on_delete=models.PROTECT, related_name="terrenos_administrados"
@@ -27,7 +28,7 @@ class Edificio(models.Model):
     """Edificio (torre o block) dentro de un terreno. Solo existe para departamentos."""
 
     terreno = models.ForeignKey(Terreno, on_delete=models.PROTECT, related_name="edificios")
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=50, validators=[MinLengthValidator(3)])
     pisos = models.PositiveSmallIntegerField(default=1)
     activo = models.BooleanField(default=True)
 

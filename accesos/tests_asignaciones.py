@@ -58,7 +58,7 @@ class AsignacionTests(APITestCase):
         self.assertEqual(sorted(p.nombre for p in aut.puntos.all()), ["Peatonal Norte", "Puerta A-102"])
         # y el detalle y el listado la muestran
         self.assertEqual(self.client.get(f"{URL}{aut.pk}/").status_code, 200)
-        self.assertIn(aut.pk, [x["id"] for x in self.client.get(URL, {"vivienda": self.viv["LR-A-102"].pk}).json()])
+        self.assertIn(aut.pk, [x["id"] for x in self.client.get(URL, {"vivienda": self.viv["LR-A-102"].pk}).json()["results"]])
 
     def test_sin_puntos_queda_vinculada_sin_accesos(self):
         self.entrar("ana")
@@ -70,7 +70,7 @@ class AsignacionTests(APITestCase):
         self.entrar("ana")
         self.client.post(URL, self.datos(), format="json")
         self.entrar("lucas")
-        codigos = [v["codigo"] for v in self.client.get("/api/viviendas/").json()]
+        codigos = [v["codigo"] for v in self.client.get("/api/viviendas/").json()["results"]]
         self.assertEqual(codigos, ["LR-A-102"])
 
     def test_contrato_vencido_permite_una_nueva_asignacion(self):
@@ -173,9 +173,9 @@ class AsignacionTests(APITestCase):
             self.entrar(quien)
             r = self.client.get(URL)
             self.assertEqual(r.status_code, 200)
-            self.assertEqual(len(r.json()), n, quien)
+            self.assertEqual(r.json()["count"], n, quien)
         # Lucas ve su propia asignación, pero está vencida
-        self.assertFalse(r.json()[0]["vigente"])
+        self.assertFalse(r.json()["results"][0]["vigente"])
 
     def test_detalle_ajeno_da_403(self):
         ana_a101 = Autorizacion.objects.get(persona=self.persona["ana"], vivienda=self.viv["LR-A-101"])
@@ -186,10 +186,10 @@ class AsignacionTests(APITestCase):
 
     def test_filtros(self):
         self.entrar("admin")
-        self.assertEqual(len(self.client.get(URL, {"rol": "residente"}).json()), 1)
-        self.assertEqual(len(self.client.get(URL, {"vivienda": self.viv["LR-A-101"].pk}).json()), 2)
-        self.assertEqual(len(self.client.get(URL, {"persona": self.persona["benja"].pk}).json()), 2)
-        self.assertEqual(len(self.client.get(URL, {"activa": "false"}).json()), 0)
+        self.assertEqual(self.client.get(URL, {"rol": "residente"}).json()["count"], 1)
+        self.assertEqual(self.client.get(URL, {"vivienda": self.viv["LR-A-101"].pk}).json()["count"], 2)
+        self.assertEqual(self.client.get(URL, {"persona": self.persona["benja"].pk}).json()["count"], 2)
+        self.assertEqual(self.client.get(URL, {"activa": "false"}).json()["count"], 0)
 
     def test_revocar(self):
         benja_a101 = Autorizacion.objects.get(persona=self.persona["benja"], vivienda=self.viv["LR-A-101"])

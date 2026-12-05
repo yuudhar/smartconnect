@@ -1,4 +1,7 @@
 from django.http import JsonResponse
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 from django.urls import URLResolver, get_resolver
 
 
@@ -20,3 +23,19 @@ def inicio(request):
         },
         json_dumps_params={"ensure_ascii": False, "indent": 2},
     )
+
+
+@api_view(["GET"])
+@authentication_classes([])          # público: ni siquiera revisa el token (un token vencido no da 401 aquí)
+@permission_classes([AllowAny])
+def info(request):
+    """GET /api/info/: datos del proyecto. Público, 200, un objeto (sin paginación)."""
+    return Response({
+        "autor": ["Matias Cavieres", "Matias Quiroz"],
+        "asignatura": "Programación Back End",
+        "proyecto": "SmartConnect",
+        "descripcion": ("API REST para administrar terrenos residenciales, viviendas, personas y puntos de acceso, "
+                        "con login JWT, permisos por terreno y vivienda, ingreso por UID, móvil o invitación QR "
+                        "e historial de intentos de acceso. La apertura física es simulada."),
+        "version": "1.0",
+    })
