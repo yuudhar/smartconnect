@@ -41,7 +41,7 @@ class OperacionTests(Base):
                          (self.pa["Puerta Casa 7"].pk, "permitido", "Ema Fuentes Araya", "EB-C-07", "residente"))
         self.assertEqual(j["motivo"], "Autorización vigente: residente")
         guardado = RegistroAcceso.objects.get(pk=j["id"])           # quedó en la base
-        self.assertEqual((guardado.persona, guardado.medio, guardado.resultado), (self.p["ema"], "app", "permitido"))
+        self.assertEqual((guardado.persona, guardado.medio, guardado.resultado), (self.p["ema"], "movil", "permitido"))
         self.assertGreaterEqual(guardado.fecha_hora, antes)          # la fecha la puso el servidor
 
     def test_residente_sin_permiso_para_ese_acceso_queda_denegado_y_guardado(self):

@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SmartConnect · API completa (A–M)",
+    "name": "SmartConnect · API completa (A–N)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Antes de empezar: python manage.py cargar_datos --reset y python manage.py runserver. Ejecutar cada carpeta EN ORDEN. Cada carpeta empieza con un login que guarda el token en {{access}}. Cuentas de prueba: ana, benja, carlos, sofi, pedro, ema, vale, lucas y admin; clave Hola132!."
   },
@@ -59,6 +59,10 @@
     },
     {
       "key": "intento_id",
+      "value": ""
+    },
+    {
+      "key": "intento_movil",
       "value": ""
     }
   ],
@@ -8095,6 +8099,613 @@
                 "exec": [
                   "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
                   "pm.test(\"El error indica el campo nombre\", function () { pm.expect(!!pm.response.json().nombre).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "N · Acceso móvil (JWT)",
+      "item": [
+        {
+          "name": "01 Login (ema, residente de la Casa 7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ema\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Móvil PERMITIDO: Ema en la Puerta Casa 7",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado permitido por móvil\", function () { pm.expect(j.resultado === \"permitido\" && j.medio === \"movil\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (tiene id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Motivo: Autorización vigente: residente\", function () { pm.expect(j.motivo).to.eql(\"Autorización vigente: residente\"); });",
+                  "pm.collectionVariables.set(\"intento_movil\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 El registro persistido (detalle del intento)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/{{intento_movil}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso",
+                "{{intento_movil}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Es el mismo intento, de Ema, por móvil\", function () { pm.expect(j.persona_nombre === \"Ema Fuentes Araya\" && j.medio === \"movil\" && j.acceso === 10).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Móvil DENEGADO: Ema en el Portón Principal (no es suyo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado por móvil\", function () { pm.expect(j.resultado === \"denegado\" && j.medio === \"movil\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (tiene id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Motivo: Punto de acceso no autorizado\", function () { pm.expect(j.motivo).to.eql(\"Punto de acceso no autorizado\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Cercanía simulada fuera de rango → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 10,\n  \"distancia_m\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado por móvil\", function () { pm.expect(j.resultado === \"denegado\" && j.medio === \"movil\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (tiene id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Motivo: Fuera del rango de cercanía\", function () { pm.expect(j.motivo).to.eql(\"Fuera del rango de cercanía\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 El cliente intenta elegir el medio → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 10,\n  \"medio\": \"uid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Lo decide el servidor\", function () { pm.expect(!!pm.response.json().medio).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Acceso inexistente → 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 99999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Body sin acceso → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Indica el campo acceso\", function () { pm.expect(!!pm.response.json().acceso).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Sin token → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Historial de Ema solo por móvil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?medio=movil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "medio",
+                  "value": "movil"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var r = pm.response.json().results;",
+                  "pm.test(\"Todos por móvil\", function () { pm.expect(r.length > 0 && r.every(function (x) { return x.medio === \"movil\"; })).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Login (sofi, trabajadora sin vivienda)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sofi\",\n  \"password\": \"Hola132!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Trabajador sin vivienda: Hall Torre A → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/movil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "movil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado permitido por móvil\", function () { pm.expect(j.resultado === \"permitido\" && j.medio === \"movil\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (tiene id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Sin vivienda, rol trabajador\", function () { pm.expect(j.vivienda === null && j.rol === \"trabajador\").to.be.ok; });"
                 ]
               }
             }

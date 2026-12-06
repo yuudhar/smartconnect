@@ -170,5 +170,5 @@ class Command(BaseCommand):
                 persona, punto, aut, resultado, motivo = (self.residentes[n], self.principal[n], self.aut_residente[n],
                                                           "permitido", "Autorización vigente: propietario_admin")
             self.obtener(RegistroAcceso, fecha_hora=fecha, punto_acceso=punto, persona=persona, defaults={
-                "medio": "app", "sentido": "entrada" if k % 2 == 0 else "salida",
+                "medio": "movil", "sentido": "entrada" if k % 2 == 0 else "salida",
                 "resultado": resultado, "motivo": motivo, "autorizacion": aut})

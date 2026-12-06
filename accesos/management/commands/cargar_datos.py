@@ -195,24 +195,24 @@ class Command(BaseCommand):
                 crear(AperturaDispositivo, registro=reg, fecha_hora=cuando(h, m) + timedelta(seconds=2), estado=apertura)
             return reg
 
-        intento(7, 55, "peatonal_norte", "rfid", "permitido", "sofi", "sofi_t", aut="sofi", apertura="abrio")
-        intento(8, 2, "hall_b", "rfid", "permitido", "sofi", "sofi_t", aut="sofi", apertura="abrio")
+        intento(7, 55, "peatonal_norte", "uid", "permitido", "sofi", "sofi_t", aut="sofi", apertura="abrio")
+        intento(8, 2, "hall_b", "uid", "permitido", "sofi", "sofi_t", aut="sofi", apertura="abrio")
         # Situación: entra por un acceso y la deniegan en otro
-        intento(8, 30, "reja_vehicular", "rfid", "denegado", "sofi", "sofi_t", motivo="Punto de acceso no autorizado")
-        intento(8, 45, "puerta_a101", "rfid", "permitido", "ana", "ana_t", aut="ana_a101", sentido="salida", apertura="abrio")
-        intento(9, 10, "reja_vehicular", "app", "permitido", "benja", aut="benja_a101", distancia=Decimal("12.50"),
+        intento(8, 30, "reja_vehicular", "uid", "denegado", "sofi", "sofi_t", motivo="Punto de acceso no autorizado")
+        intento(8, 45, "puerta_a101", "uid", "permitido", "ana", "ana_t", aut="ana_a101", sentido="salida", apertura="abrio")
+        intento(9, 10, "reja_vehicular", "movil", "permitido", "benja", aut="benja_a101", distancia=Decimal("12.50"),
                 apertura="sin_respuesta")
         # Credencial desconocida: se guarda el UID recibido y el motivo
-        intento(13, 20, "peatonal_norte", "rfid", "denegado", uid="04FFFFFFFF", motivo="Credencial desconocida")
-        intento(14, 5, "peatonal_norte", "rfid", "denegado", "lucas", "lucas_t", motivo="Credencial bloqueada")
-        intento(14, 7, "peatonal_norte", "app", "denegado", "lucas", motivo="Autorización vencida", distancia=Decimal("8.00"))
-        intento(18, 40, "peatonal_bosque", "rfid", "permitido", "ema", "ema_l", aut="ema", apertura="abrio")
-        intento(18, 41, "puerta_casa7", "rfid", "permitido", "ema", "ema_l", aut="ema", apertura="abrio")
-        intento(19, 15, "porton_bosque", "app", "denegado", "ema", motivo="Punto de acceso no autorizado",
+        intento(13, 20, "peatonal_norte", "uid", "denegado", uid="04FFFFFFFF", motivo="Credencial desconocida")
+        intento(14, 5, "peatonal_norte", "uid", "denegado", "lucas", "lucas_t", motivo="Credencial bloqueada")
+        intento(14, 7, "peatonal_norte", "movil", "denegado", "lucas", motivo="Autorización vencida", distancia=Decimal("8.00"))
+        intento(18, 40, "peatonal_bosque", "uid", "permitido", "ema", "ema_l", aut="ema", apertura="abrio")
+        intento(18, 41, "puerta_casa7", "uid", "permitido", "ema", "ema_l", aut="ema", apertura="abrio")
+        intento(19, 15, "porton_bosque", "movil", "denegado", "ema", motivo="Punto de acceso no autorizado",
                 distancia=Decimal("5.20"))
-        intento(20, 0, "porton_bosque", "app", "permitido", "benja", aut="benja_casa3", distancia=Decimal("30.00"),
+        intento(20, 0, "porton_bosque", "movil", "permitido", "benja", aut="benja_casa3", distancia=Decimal("30.00"),
                 apertura="abrio")
-        intento(21, 30, "peatonal_bosque", "app", "denegado", "pedro", motivo="Fuera del rango de cercanía",
+        intento(21, 30, "peatonal_bosque", "movil", "denegado", "pedro", motivo="Fuera del rango de cercanía",
                 distancia=Decimal("850.00"))
 
         # ---------- Cuentas de login (JWT) ----------
