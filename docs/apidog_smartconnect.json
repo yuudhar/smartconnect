@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SmartConnect · API completa (A–N)",
+    "name": "SmartConnect · API completa (A–O)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Antes de empezar: python manage.py cargar_datos --reset y python manage.py runserver. Ejecutar cada carpeta EN ORDEN. Cada carpeta empieza con un login que guarda el token en {{access}}. Cuentas de prueba: ana, benja, carlos, sofi, pedro, ema, vale, lucas y admin; clave Hola132!."
   },
@@ -63,6 +63,26 @@
     },
     {
       "key": "intento_movil",
+      "value": ""
+    },
+    {
+      "key": "clave_prueba",
+      "value": ""
+    },
+    {
+      "key": "clave_lector_peatonal_norte",
+      "value": ""
+    },
+    {
+      "key": "clave_lector_hall_a",
+      "value": ""
+    },
+    {
+      "key": "clave_lector_puerta_casa7",
+      "value": ""
+    },
+    {
+      "key": "intento_uid",
       "value": ""
     }
   ],
@@ -8706,6 +8726,815 @@
                   "pm.test(\"Resultado permitido por móvil\", function () { pm.expect(j.resultado === \"permitido\" && j.medio === \"movil\").to.be.ok; });",
                   "pm.test(\"Quedó guardado (tiene id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
                   "pm.test(\"Sin vivienda, rol trabajador\", function () { pm.expect(j.vivienda === null && j.rol === \"trabajador\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "O · Lector UID y credenciales",
+      "item": [
+        {
+          "name": "01 UID PERMITIDO: tarjeta activa de Ana en Peatonal Norte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_peatonal_norte}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04A1B2C3D4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado permitido por UID\", function () { pm.expect(j.resultado === \"permitido\" && j.medio === \"uid\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Titular: Ana\", function () { pm.expect(j.persona_nombre).to.eql(\"Ana Rojas Pinto\"); });",
+                  "pm.collectionVariables.set(\"intento_uid\", j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 UID DENEGADO: tarjeta bloqueada de Lucas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_peatonal_norte}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04A7B8C9D0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado por UID\", function () { pm.expect(j.resultado === \"denegado\" && j.medio === \"uid\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Motivo: Credencial bloqueada\", function () { pm.expect(j.motivo).to.eql(\"Credencial bloqueada\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 UID DENEGADO: titular sin permiso (Sofi en la Casa 7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_puerta_casa7}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04C1D2E3F4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado por UID\", function () { pm.expect(j.resultado === \"denegado\" && j.medio === \"uid\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Motivo: Sin autorización en este terreno\", function () { pm.expect(j.motivo).to.eql(\"Sin autorización en este terreno\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 UID trabajador sin vivienda: Sofi en Hall Torre A → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_hall_a}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04C1D2E3F4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado permitido por UID\", function () { pm.expect(j.resultado === \"permitido\" && j.medio === \"uid\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Rol trabajador, sin vivienda\", function () { pm.expect(j.rol === \"trabajador\" && j.vivienda === null).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 UID desconocido → denegado sin persona",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_peatonal_norte}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04FFFFFFEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado por UID\", function () { pm.expect(j.resultado === \"denegado\" && j.medio === \"uid\").to.be.ok; });",
+                  "pm.test(\"Quedó guardado (id y fecha del servidor)\", function () { pm.expect(j.id > 0 && !!j.fecha).to.be.ok; });",
+                  "pm.test(\"Motivo: Credencial desconocida\", function () { pm.expect(j.motivo).to.eql(\"Credencial desconocida\"); });",
+                  "pm.test(\"Sin persona, con el UID recibido\", function () { pm.expect(j.persona === null && j.uid_recibido === \"04FFFFFFEE\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Sin clave de lector → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04A1B2C3D4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Clave de lector incorrecta → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector clave-inventada"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04A1B2C3D4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Login (benja)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"benja\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 JWT de Benja con la tarjeta de Ana → 401 (no suplanta)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04A1B2C3D4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 UID con formato inválido → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_peatonal_norte}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"no-es-hex\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Indica el campo uid\", function () { pm.expect(!!pm.response.json().uid).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Acceso distinto al del lector → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_peatonal_norte}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04A1B2C3D4\",\n  \"acceso\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Login (carlos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"carlos\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 El registro persistido (detalle, como administrador)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/{{intento_uid}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso",
+                "{{intento_uid}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Es el intento UID de Ana\", function () { pm.expect(j.medio === \"uid\" && j.uid_recibido === \"04A1B2C3D4\" && j.persona_nombre === \"Ana Rojas Pinto\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Credenciales: UID repetido → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/credenciales/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "credenciales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"04a1b2c3d4\",\n  \"persona\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"UID único\", function () { pm.expect(!!pm.response.json().uid).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Credenciales bloqueadas de sus terrenos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/credenciales/?estado=bloqueada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "credenciales"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "bloqueada"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var r = pm.response.json().results;",
+                  "pm.test(\"Solo bloqueadas\", function () { pm.expect(r.length >= 1 && r.every(function (c) { return c.estado === \"bloqueada\"; })).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Historial solo por UID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?medio=uid",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "medio",
+                  "value": "uid"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var r = pm.response.json().results;",
+                  "pm.test(\"Todos por UID\", function () { pm.expect(r.length > 0 && r.every(function (x) { return x.medio === \"uid\"; })).to.be.ok; });"
                 ]
               }
             }

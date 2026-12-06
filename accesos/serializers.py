@@ -295,6 +295,20 @@ class IntentoAccesoSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class LecturaUidSerializer(serializers.Serializer):
+    """Lo que envía el lector: el UID leído de la tarjeta o llavero (y, opcional, el sentido)."""
+
+    uid = serializers.RegexField(r"^[0-9A-Fa-f]{4,32}$", help_text="UID en hexadecimal, ej. 04A1B2C3D4",
+                                 error_messages={"invalid": "El UID debe ser hexadecimal (4 a 32 caracteres)."})
+    acceso = serializers.IntegerField(min_value=1, required=False,
+                                      help_text="Opcional: si se envía, debe ser el acceso donde está el lector")
+    sentido = serializers.ChoiceField(choices=RegistroAcceso.Sentido.choices, required=False,
+                                      default=RegistroAcceso.Sentido.ENTRADA)
+
+    def validate_uid(self, value):
+        return value.upper()
+
+
 class SolicitudAccesoSerializer(serializers.Serializer):
     """Lo único que manda el cliente: qué acceso quiere usar (y, opcional, si entra o sale)."""
 

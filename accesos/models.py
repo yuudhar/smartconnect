@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from datetime import date
 
 from django.core.exceptions import ValidationError
@@ -202,3 +204,36 @@ class AperturaDispositivo(models.Model):
 
     def __str__(self):
         return f"{self.registro_id} · {self.estado}"
+
+
+class Dispositivo(models.Model):
+    """Lector UID simulado, instalado en un punto de acceso.
+
+    Se autentica con su propia clave (no con el JWT de una persona): Authorization: Lector <clave>.
+    En la base solo se guarda el hash SHA-256 de la clave; la clave se muestra una sola vez al crearlo
+    (python manage.py crear_lector).
+    """
+
+    nombre = models.CharField(max_length=80, validators=[MinLengthValidator(3)])
+    punto_acceso = models.ForeignKey(PuntoAcceso, on_delete=models.PROTECT, related_name="dispositivos")
+    clave_hash = models.CharField(max_length=64, unique=True, editable=False)
+    activo = models.BooleanField(default=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "dispositivo lector"
+        verbose_name_plural = "dispositivos lectores"
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.nombre} ({self.punto_acceso.nombre})"
+
+    @staticmethod
+    def hash_de(clave: str) -> str:
+        return hashlib.sha256(clave.encode()).hexdigest()
+
+    def asignar_clave(self, clave: str | None = None) -> str:
+        """Genera (o usa) una clave, guarda solo su hash y devuelve la clave en texto (para mostrarla una vez)."""
+        clave = clave or secrets.token_hex(32)
+        self.clave_hash = self.hash_de(clave)
+        return clave

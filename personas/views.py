@@ -8,11 +8,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from config.permisos import AlcanceMixin, PersonaPolitica, es_staff, ids_terrenos_administrados, persona_de
+from config.permisos import (AlcanceMixin, CredencialPolitica, PersonaPolitica, es_staff, ids_terrenos_administrados,
+                             persona_de)
 from config.protegido import BorradoProtegidoMixin
 
-from .models import Persona
-from .serializers import PersonaSerializer, RegistroSerializer, hay_propietario_admin
+from .models import Credencial, Persona
+from .serializers import CredencialSerializer, PersonaSerializer, RegistroSerializer, hay_propietario_admin
 
 
 def puntos_por_defecto(vivienda):
@@ -146,3 +147,33 @@ class RegistroView(generics.CreateAPIView):
     serializer_class = RegistroSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
+
+
+class CredencialViewSet(AlcanceMixin, ModelViewSet):
+    """Credenciales RFID (requiere token JWT). Sin DELETE: una credencial con historial se bloquea, no se borra.
+
+    Emite y bloquea el administrador del terreno del titular (o el personal); el titular y el operador consultan.
+    Filtros: ?persona=<id>, ?estado=activa|bloqueada|perdida, ?uid=texto. Orden: ?ordering=uid|estado|fecha_emision|id.
+    """
+
+    serializer_class = CredencialSerializer
+    politica = CredencialPolitica()
+    http_method_names = ["get", "post", "put", "patch", "head", "options"]
+    ordering_fields = ["id", "uid", "estado", "fecha_emision"]
+    ordering = ["id"]
+
+    def get_queryset(self):
+        qs = Credencial.objects.select_related("persona")
+        p = self.request.query_params
+        if self.action == "list":
+            if p.get("persona"):
+                if not p["persona"].isdigit():
+                    raise serializers.ValidationError({"persona": "Debe ser un id numérico."})
+                qs = qs.filter(persona_id=int(p["persona"]))
+            if p.get("estado"):
+                if p["estado"] not in Credencial.Estado.values:
+                    raise serializers.ValidationError({"estado": "Usa activa, bloqueada o perdida."})
+                qs = qs.filter(estado=p["estado"])
+            if p.get("uid"):
+                qs = qs.filter(uid__icontains=p["uid"])
+        return self.limitar_alcance(qs)

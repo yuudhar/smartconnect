@@ -12,7 +12,7 @@ from rest_framework import serializers
 from accesos.models import Autorizacion, Rol
 from viviendas.models import Vivienda
 
-from .models import Persona
+from .models import Credencial, Persona
 
 
 def dv_rut(numero: str) -> str:
@@ -202,3 +202,35 @@ class RegistroSerializer(CuentaNuevaSerializer):
             "mensaje": (f"Cuenta creada y pendiente. El administrador de {s.terreno.nombre} debe verificar "
                         "tu documento y activarla; mientras tanto no puedes iniciar sesión."),
         }
+
+
+class CredencialSerializer(serializers.ModelSerializer):
+    """Credencial RFID: UID único (hexadecimal, se guarda en mayúsculas), titular, tipo y estado.
+
+    Al modificar solo cambian el estado y el tipo: el UID y el titular no se reasignan (se emite otra).
+    """
+
+    persona_nombre = serializers.StringRelatedField(source="persona", read_only=True)
+    uid = serializers.RegexField(r"^[0-9A-Fa-f]{4,32}$",
+                                 error_messages={"invalid": "El UID debe ser hexadecimal (4 a 32 caracteres)."})
+
+    class Meta:
+        model = Credencial
+        fields = ("id", "uid", "persona", "persona_nombre", "tipo", "estado", "fecha_emision")
+        read_only_fields = ("fecha_emision",)
+
+    def validate_uid(self, value):
+        value = value.upper()
+        repetida = Credencial.objects.filter(uid=value)
+        if self.instance is not None:
+            repetida = repetida.exclude(pk=self.instance.pk)
+        if repetida.exists():
+            raise serializers.ValidationError("Ya existe una credencial con este UID.")
+        return value
+
+    def validate(self, attrs):
+        if self.instance is not None:
+            for campo in ("uid", "persona"):
+                if campo in attrs and attrs[campo] != getattr(self.instance, campo):
+                    raise serializers.ValidationError({campo: "No se cambia: emite una credencial nueva."})
+        return attrs

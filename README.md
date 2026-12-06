@@ -507,7 +507,7 @@ El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para 
 
 ## 9. Colección de Apidog y pruebas
 
-Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a N**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
+Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a O**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
 
 1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
@@ -526,15 +526,16 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | J · Bloquear y permitir | Carlos bloquea a Ana: su mismo token pasa a 401, no puede renovarlo ni entrar; al permitirla vuelve |
 | K · Intentos e historial | Residente autorizado (permitido), residente sin permiso (denegado), trabajador sin vivienda (permitido), 400/404/405, sin token 401, historial propio, administrador con filtros y 2 páginas |
 | L · Semillas | Los escenarios de `semillas`: `residente.demo`, `trabajador.demo`, `sinpermiso.demo` y `admin.demo01` con más de 100 intentos en varias páginas |
+| O · Lector UID y credenciales | Tarjeta activa → permitido, bloqueada → denegado, titular sin permiso → denegado, trabajador sin vivienda, UID desconocido sin persona, 401 sin clave / clave mala / JWT de otra persona, 400, registro persistido, UID único y credenciales |
 | N · Acceso móvil | Con permiso → permitido, sin permiso para esa puerta → denegado (ambos 201 y guardados), trabajador sin vivienda, fuera de rango, `medio` enviado por el cliente 400, sin token 401, acceso inexistente 404, historial `?medio=movil` |
 | M · Cierre | `/api/info/` sin token, dos páginas, orden ascendente y descendente, desempate por id, atributo no permitido 400, objeto y ruta inexistentes 404, nombre corto 400 |
 
-Verificado: las 182 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
+Verificado: las 198 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 140 pruebas
+python manage.py test        # 165 pruebas
 ```
 
 | Archivo | Qué prueba |
@@ -548,6 +549,7 @@ python manage.py test        # 140 pruebas
 | `accesos/tests_intentos.py` | La operación de intento (permitido, denegado, trabajador, motivos, 400/401/403/404/405) e historial (alcance, filtros, orden, 2 páginas) |
 | `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar, relaciones válidas, escenarios y administrador demo |
 | `accesos/tests_movil.py` | Acceso móvil: las dos pruebas obligatorias con registro persistido, trabajador, cercanía simulada, 400/401/404/405, el cliente no elige `medio`, filtro `?medio=` |
+| `accesos/tests_uid.py` | Lector UID (pruebas obligatorias, autenticación del lector, JWT no suplanta, contrato), credenciales (UID único, emitir y bloquear, permisos) y perfil operador |
 | `config/tests.py` | `/api/info/` pública, todos los listados paginados, dos páginas, orden asc/desc con desempate, 400 por atributo no permitido, 404 JSON de ruta y objeto (con `DEBUG=False`), nombres de al menos 3 caracteres |
 
 ## 10. Cierre: información, paginación, ordenamiento y errores
@@ -653,3 +655,54 @@ Opcionales: `"sentido": "entrada" | "salida"` y `"distancia_m": 12.5`.
 | Trabajador sin vivienda | `sofi` | Hall Torre A | 201 · `permitido` · rol trabajador, sin vivienda |
 
 `POST /api/intentos-acceso/` (de la entrega anterior) sigue funcionando y hace exactamente lo mismo.
+
+## 12. Lector UID, credenciales RFID y perfil operador
+
+### El lector se autentica con su propia clave
+
+El lector de tarjetas se **simula** desde Apidog. Cada lector es un `Dispositivo` (`accesos/models.py`) instalado en **un** punto de acceso y tiene su propia clave. En la base solo se guarda el **hash SHA-256** de la clave.
+
+```bash
+python manage.py crear_lector --acceso 1 --nombre "Lector Peatonal Norte"   # muestra la clave UNA vez
+python manage.py crear_lector --rotar 1                                      # clave nueva (la anterior deja de servir)
+```
+
+`cargar_datos` crea 4 lectores de prueba con clave `lector-<punto>-local` (en un servidor público se cambia el sufijo con `CLAVE_LECTORES` en el `.env`):
+
+| Lector | Acceso | Clave local |
+|---|---|---|
+| Lector Peatonal Norte | Peatonal Norte (Los Robles) | `lector-peatonal-norte-local` |
+| Lector Hall Torre A | Hall Torre A (Los Robles) | `lector-hall-a-local` |
+| Lector Portón Principal | Portón Principal (El Bosque) | `lector-porton-bosque-local` |
+| Lector Puerta Casa 7 | Puerta Casa 7 (El Bosque) | `lector-puerta-casa7-local` |
+
+### `POST /api/accesos/uid/`
+
+```http
+POST /api/accesos/uid/
+Authorization: Lector lector-peatonal-norte-local
+
+{"uid": "04A1B2C3D4"}
+```
+
+- **Autenticación** (`accesos/autenticacion.py`): solo `Authorization: Lector <clave>`. Sin clave, con clave mala o con el lector desactivado → **401**. Un **JWT de una persona no sirve** en esta ruta (401): así nadie puede enviar el UID de otro titular para entrar por él. A la vez, la clave del lector no sirve en el resto de la API.
+- **El acceso es el del lector**: no hace falta enviarlo; si se envía otro → **400**.
+- **Decisión** (`decidir_acceso_uid` en `accesos/decision.py`): UID desconocido → denegado *Credencial desconocida* (se guarda el UID, sin persona) · credencial bloqueada o perdida → denegado · titular desactivado → denegado · después la regla de siempre (autorización vigente que incluya ese punto).
+- Responde **201** con el intento guardado (`medio = uid`, persona, credencial y UID recibido). UID que no es hexadecimal → **400**.
+
+| Prueba | Lector | UID | Resultado |
+|---|---|---|---|
+| UID permitido | Peatonal Norte | `04A1B2C3D4` (Ana, activa) | 201 · `permitido` |
+| UID denegado (bloqueada) | Peatonal Norte | `04A7B8C9D0` (Lucas, bloqueada) | 201 · `denegado` · *Credencial bloqueada* |
+| UID denegado (sin permiso) | Puerta Casa 7 | `04C1D2E3F4` (Sofi, trabaja en otro terreno) | 201 · `denegado` · *Sin autorización en este terreno* |
+| Trabajador sin vivienda | Hall Torre A | `04C1D2E3F4` (Sofi) | 201 · `permitido` · rol trabajador |
+
+### Credenciales RFID: `/api/credenciales/`
+
+`GET` lista y detalle, `POST` emitir, `PUT`/`PATCH` cambiar `estado` (`activa`, `bloqueada`, `perdida`) o `tipo`. **Sin DELETE** (405): una credencial con historial se bloquea, no se borra. El **UID es único** (se guarda en mayúsculas; repetido → 400) y no se reasigna a otra persona.
+
+Emite y bloquea el administrador del terreno donde el titular tiene un vínculo (o el personal). El titular y el operador solo consultan. Filtros `?persona=`, `?estado=`, `?uid=`; orden `?ordering=id|uid|estado|fecha_emision`.
+
+### Perfil operador
+
+Rol `operador` (ámbito terreno), asignado con una autorización del terreno. **Consulta** los maestros de ese terreno (personas, viviendas, edificios, puntos de acceso, credenciales), pero **no crea ni modifica nada** (403) y no ve otros terrenos. Las operaciones de ingreso se siguen decidiendo con las reglas del dominio. Se define en `config/permisos.py` (`ids_terrenos_operados`, `ids_terrenos_consulta`).
