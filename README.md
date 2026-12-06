@@ -83,7 +83,7 @@ Si tiene **vivienda**, es la puerta privada de esa casa o departamento.
 19. `activo` de la persona y de su cuenta van juntos. Una persona desactivada no puede hacer login ni pasar por ningún punto, pero sus asignaciones se conservan. El administrador de un terreno no puede desactivar a alguien que también tiene vínculos en otro terreno.
 20. **Llaves**: el propietario administrador puede crear la cuenta de otra persona (rol `invitado`) para **su** vivienda sin aprobación del administrador, con a lo más sus mismos puntos y con vencimiento opcional. Ve sus movimientos en el historial y la puede revocar.
 21. **Intentos de acceso**: la persona sale del token; el cliente solo dice qué acceso quiere. El servidor decide el resultado, pone la fecha y **siempre** guarda el intento (permitido o denegado, con su motivo). Responde 201 en ambos casos.
-22. La app se **simula** desde Apidog: los intentos de la API quedan con `medio = app`. Un `permitido` no confirma que se abrió una puerta física.
+22. La app se **simula** desde Apidog: los intentos por `POST /api/accesos/movil/` quedan con `medio = movil` (los medios son `uid`, `movil` y `qr`; el servidor lo decide según la ruta, nunca el cliente). Un `permitido` no confirma que se abrió una puerta física.
 23. El historial **no se edita ni se borra** por la API (405), ni siquiera el personal. El propietario administrador ve sus intentos y los de quienes recibió acceso de él, no todo el terreno.
 
 ---
@@ -462,7 +462,7 @@ Comando propio (`accesos/management/commands/semillas.py`) que agrega datos demo
 
 ### Operación: registrar un intento de acceso
 
-`POST /api/intentos-acceso/` con token:
+`POST /api/intentos-acceso/` con token (desde el cierre, hace lo mismo que `POST /api/accesos/movil/`, ver sección 11):
 
 ```json
 {"acceso": 10}
@@ -473,7 +473,7 @@ Opcional `"sentido": "salida"`. Responde **201** con el intento guardado:
 ```json
 {"id": 14, "acceso": 10, "acceso_nombre": "Puerta Casa 7", "fecha": "2026-12-01T18:30:12-03:00",
  "resultado": "permitido", "motivo": "Autorización vigente: residente", "persona_nombre": "Ema Fuentes Araya",
- "vivienda": "EB-C-07", "rol": "residente", "medio": "app", "sentido": "entrada"}
+ "vivienda": "EB-C-07", "rol": "residente", "medio": "movil", "sentido": "entrada"}
 ```
 
 | Paso | Regla | Si no se cumple |
@@ -493,7 +493,7 @@ El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para 
 ### Historial: `GET /api/intentos-acceso/`
 
 1. **Primero** se limita a lo que el usuario puede ver: cada persona, sus intentos y los de quienes recibieron acceso de ella (sus llaves, sus arrendatarios); el administrador de terreno, todo lo de sus terrenos; el personal, todo. **Ser propietario administrador no da acceso a todo el historial del terreno.**
-2. **Después** se aplican los filtros pedidos, así que nunca amplían el alcance: `?persona=`, `?acceso=`, `?resultado=permitido|denegado`, `?desde=AAAA-MM-DD`, `?hasta=AAAA-MM-DD`, `?terreno=`, `?autorizacion=`. Un filtro mal escrito responde **400**.
+2. **Después** se aplican los filtros pedidos, así que nunca amplían el alcance: `?persona=`, `?acceso=`, `?resultado=permitido|denegado`, `?desde=AAAA-MM-DD`, `?hasta=AAAA-MM-DD`, `?terreno=`, `?autorizacion=`, `?medio=uid|movil|qr`. Un filtro mal escrito responde **400**.
 3. Orden: **más reciente primero** (`-fecha_hora`) y el `id` desempata.
 4. **Paginación** de 10 por página (`config/paginacion.py`): `?page=2`, `?page_size=25` (máximo 100).
 
@@ -507,7 +507,7 @@ El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para 
 
 ## 9. Colección de Apidog y pruebas
 
-Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a M**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
+Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a N**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
 
 1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
@@ -526,14 +526,15 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | J · Bloquear y permitir | Carlos bloquea a Ana: su mismo token pasa a 401, no puede renovarlo ni entrar; al permitirla vuelve |
 | K · Intentos e historial | Residente autorizado (permitido), residente sin permiso (denegado), trabajador sin vivienda (permitido), 400/404/405, sin token 401, historial propio, administrador con filtros y 2 páginas |
 | L · Semillas | Los escenarios de `semillas`: `residente.demo`, `trabajador.demo`, `sinpermiso.demo` y `admin.demo01` con más de 100 intentos en varias páginas |
+| N · Acceso móvil | Con permiso → permitido, sin permiso para esa puerta → denegado (ambos 201 y guardados), trabajador sin vivienda, fuera de rango, `medio` enviado por el cliente 400, sin token 401, acceso inexistente 404, historial `?medio=movil` |
 | M · Cierre | `/api/info/` sin token, dos páginas, orden ascendente y descendente, desempate por id, atributo no permitido 400, objeto y ruta inexistentes 404, nombre corto 400 |
 
-Verificado: las 170 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
+Verificado: las 182 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 127 pruebas
+python manage.py test        # 140 pruebas
 ```
 
 | Archivo | Qué prueba |
@@ -546,6 +547,7 @@ python manage.py test        # 127 pruebas
 | `accesos/tests_registro_llaves.py` | Registro pendiente, verificar y activar, desactivar, llaves, bloqueo con token, historial por alcance |
 | `accesos/tests_intentos.py` | La operación de intento (permitido, denegado, trabajador, motivos, 400/401/403/404/405) e historial (alcance, filtros, orden, 2 páginas) |
 | `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar, relaciones válidas, escenarios y administrador demo |
+| `accesos/tests_movil.py` | Acceso móvil: las dos pruebas obligatorias con registro persistido, trabajador, cercanía simulada, 400/401/404/405, el cliente no elige `medio`, filtro `?medio=` |
 | `config/tests.py` | `/api/info/` pública, todos los listados paginados, dos páginas, orden asc/desc con desempate, 400 por atributo no permitido, 404 JSON de ruta y objeto (con `DEBUG=False`), nombres de al menos 3 caracteres |
 
 ## 10. Cierre: información, paginación, ordenamiento y errores
@@ -606,7 +608,7 @@ Ejemplos: `/api/terrenos/?ordering=nombre`, `/api/terrenos/?ordering=-nombre`, `
 | Viviendas | `?tipo=casa\|departamento`, `?terreno=<id>` | Separar casas de departamentos por terreno |
 | Puntos de acceso | `?terreno=`, `?tipo=`, `?ambito=terreno\|edificio\|vivienda`, `?buscar=` | Distinguir entradas comunes, halls y puertas privadas |
 | Asignaciones | `?vivienda=`, `?persona=`, `?rol=`, `?activa=` | Revisar quién vive dónde y con qué rol |
-| Historial | `?persona=`, `?acceso=`, `?terreno=`, `?resultado=`, `?desde=AAAA-MM-DD`, `?hasta=AAAA-MM-DD` | Auditar intentos por persona, puerta, resultado y fechas (un valor mal escrito responde 400) |
+| Historial | `?persona=`, `?acceso=`, `?terreno=`, `?resultado=`, `?medio=`, `?desde=AAAA-MM-DD`, `?hasta=AAAA-MM-DD` | Auditar intentos por persona, puerta, resultado y fechas (un valor mal escrito responde 400) |
 
 ### Errores en JSON
 
@@ -623,3 +625,31 @@ Dentro de la API, DRF responde los errores en JSON. Para lo demás (rutas que no
 ### Validaciones de nombres
 
 Nombres de personas (`nombres`, `apellidos`), terrenos, edificios, puntos de acceso y roles: **al menos 3 caracteres** sin contar espacios. Se valida en el modelo (`MinLengthValidator`, así también lo cumplen las semillas con `full_clean()`) y en los serializers (`texto_obligatorio`).
+
+## 11. Medios de acceso y acceso móvil
+
+Cada intento guarda el **medio** con que se pidió: `uid` (tarjeta o llavero RFID leído por un lector), `movil` (la app con JWT) o `qr` (invitación). El medio lo pone el **servidor según la ruta** que se usó; si el cliente manda `medio`, `persona`, `resultado`, `motivo`, `fecha`, `credencial` o `uid_recibido`, responde **400** *"Lo decide el servidor: no se envía."*. Los intentos guardados antes del cierre (`rfid`, `app`) se convirtieron con la migración `accesos/0004_medio_uid_movil_qr` (`rfid` → `uid`, `app` → `movil`).
+
+### `POST /api/accesos/movil/` (requiere JWT)
+
+```http
+POST /api/accesos/movil/
+Authorization: Bearer <access>
+
+{"acceso": 12}
+```
+
+Opcionales: `"sentido": "entrada" | "salida"` y `"distancia_m": 12.5`.
+
+- **Identidad**: la persona sale del token (`request.user` → `Persona.usuario`), nunca del body.
+- **Permiso**: misma regla de `accesos/decision.py` (punto habilitado y autorización vigente que incluya ese punto).
+- **Cercanía simulada**: no hay GPS ni Bluetooth; la app informa `distancia_m`. Si es mayor a **50 m** (`RANGO_CERCANIA_M`) el intento queda **denegado** con *"Fuera del rango de cercanía"*. Sin `distancia_m` se asume que la persona está frente al acceso.
+- Responde **201** con el intento guardado (permitido o denegado), **401** sin token, **400** con un body inválido, **403** si la cuenta no tiene una persona activa, **404** si el acceso no existe y **405** con GET.
+
+| Prueba | Cuenta | Acceso | Resultado |
+|---|---|---|---|
+| Móvil permitido | `ema` | Puerta Casa 7 | 201 · `permitido` · *Autorización vigente: residente* |
+| Móvil denegado | `ema` | Portón Principal (de su terreno, pero no lo tiene) | 201 · `denegado` · *Punto de acceso no autorizado* |
+| Trabajador sin vivienda | `sofi` | Hall Torre A | 201 · `permitido` · rol trabajador, sin vivienda |
+
+`POST /api/intentos-acceso/` (de la entrega anterior) sigue funcionando y hace exactamente lo mismo.

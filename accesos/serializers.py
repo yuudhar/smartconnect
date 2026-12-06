@@ -301,3 +301,5 @@ class SolicitudAccesoSerializer(serializers.Serializer):
     acceso = serializers.IntegerField(min_value=1, help_text="id del punto de acceso, ej. 12")
     sentido = serializers.ChoiceField(choices=RegistroAcceso.Sentido.choices, required=False,
                                       default=RegistroAcceso.Sentido.ENTRADA)
+    distancia_m = serializers.DecimalField(max_digits=8, decimal_places=2, min_value=0, required=False,
+                                           help_text="Cercanía simulada en metros (opcional)")

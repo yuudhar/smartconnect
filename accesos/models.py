@@ -149,8 +149,9 @@ class RegistroAcceso(models.Model):
         SALIDA = "salida", "Salida"
 
     class Medio(models.TextChoices):
-        RFID = "rfid", "RFID"
-        APP = "app", "App"
+        UID = "uid", "UID (tarjeta o llavero RFID)"
+        MOVIL = "movil", "Móvil (JWT)"
+        QR = "qr", "QR (invitación)"
 
     class Resultado(models.TextChoices):
         PERMITIDO = "permitido", "Permitido"
@@ -171,7 +172,7 @@ class RegistroAcceso(models.Model):
     )
     resultado = models.CharField(max_length=10, choices=Resultado.choices)
     motivo = models.CharField(max_length=120, null=True, blank=True)
-    distancia_m = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, help_text="Solo app (simulado).")
+    distancia_m = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, help_text="Solo móvil (cercanía simulada).")
 
     class Meta:
         verbose_name = "registro de acceso"

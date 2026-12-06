@@ -3,6 +3,7 @@ from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
 from datetime import date
@@ -15,7 +16,7 @@ from config.permisos import (AlcanceMixin, AsignacionPolitica, LlavePolitica, Pu
                              RegistroAccesoPolitica, es_staff, persona_de, puede_otorgar_en)
 from config.protegido import BorradoProtegidoMixin
 
-from .decision import decidir_acceso
+from .decision import decidir_acceso_movil
 from .models import Autorizacion, PuntoAcceso, RegistroAcceso
 from .serializers import (AsignacionSerializer, IntentoAccesoSerializer, LlaveSerializer, PuntoAccesoSerializer,
                           SolicitudAccesoSerializer)
@@ -164,7 +165,7 @@ class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListMod
 
     Filtros del historial (se aplican DESPUÉS de limitar a lo que el usuario puede ver, así que nunca amplían
     su alcance): ?persona=<id>, ?acceso=<id>, ?resultado=permitido|denegado, ?desde=AAAA-MM-DD,
-    ?hasta=AAAA-MM-DD, ?terreno=<id>, ?autorizacion=<id>. Página: ?page=2, ?page_size=25.
+    ?hasta=AAAA-MM-DD, ?terreno=<id>, ?autorizacion=<id>, ?medio=uid|movil|qr. Página: ?page=2, ?page_size=25.
     """
 
     serializer_class = IntentoAccesoSerializer
@@ -173,7 +174,6 @@ class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListMod
     ordering_fields = ["id", "fecha_hora", "resultado"]
     alias_orden = {"fecha": "fecha_hora", "acceso": "punto_acceso"}   # nombres que ve el cliente
     ordering = ["-fecha_hora", "-id"]
-    CAMPOS_DEL_SERVIDOR = {"persona", "resultado", "motivo", "fecha", "fecha_hora", "autorizacion"}
 
     def get_queryset(self):
         qs = RegistroAcceso.objects.select_related(
@@ -192,6 +192,10 @@ class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListMod
                 if not p[param].isdigit():
                     raise ValidationError({param: "Debe ser un id numérico."})
                 qs = qs.filter(**{campo: int(p[param])})
+        if p.get("medio"):
+            if p["medio"] not in RegistroAcceso.Medio.values:
+                raise ValidationError({"medio": "Usa uid, movil o qr."})
+            qs = qs.filter(medio=p["medio"])
         if p.get("resultado"):
             if p["resultado"] not in RegistroAcceso.Resultado.values:
                 raise ValidationError({"resultado": "Usa permitido o denegado."})
@@ -215,23 +219,47 @@ class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListMod
             raise ValidationError({param: "Usa el formato AAAA-MM-DD."})
 
     def create(self, request, *args, **kwargs):
-        # 1) Cuenta autenticada (JWT, si no 401) y vinculada a una persona activa
-        persona = persona_de(request.user)
-        if persona is None:
-            raise PermissionDenied("Tu cuenta no está vinculada a una persona activa: no puede usar accesos.")
-        # 2) El cliente solo dice qué acceso quiere: quién, cuándo y el resultado los decide el servidor
-        enviados = sorted(self.CAMPOS_DEL_SERVIDOR & set(request.data))
-        if enviados:
-            raise ValidationError({c: "Lo decide el servidor: no se envía." for c in enviados})
-        solicitud = SolicitudAccesoSerializer(data=request.data)
-        solicitud.is_valid(raise_exception=True)
-        # 3) El acceso debe existir (404)
-        punto = get_object_or_404(PuntoAcceso.objects.select_related("terreno"), pk=solicitud.validated_data["acceso"])
-        # 4) Decidir y guardar SIEMPRE el intento, permitido o denegado
-        resultado, motivo, aut = decidir_acceso(persona, punto)
-        intento = RegistroAcceso(punto_acceso=punto, persona=persona, autorizacion=aut, resultado=resultado,
-                                 motivo=motivo, medio=RegistroAcceso.Medio.APP, fecha_hora=timezone.now(),
-                                 sentido=solicitud.validated_data["sentido"])
-        intento.full_clean()
-        intento.save()
-        return Response(self.get_serializer(intento).data, status=status.HTTP_201_CREATED)
+        # Ruta de la entrega anterior: hace lo mismo que POST /api/accesos/movil/
+        return registrar_intento_movil(request)
+
+
+# Campos que decide el servidor: si el cliente los manda, 400 (no se confía en ellos)
+CAMPOS_DEL_SERVIDOR = {"persona", "resultado", "motivo", "fecha", "fecha_hora", "autorizacion", "medio",
+                       "credencial", "uid_recibido"}
+
+
+def registrar_intento_movil(request):
+    """Acceso móvil: la persona sale del JWT, el cliente solo dice el acceso (y la cercanía simulada)."""
+    # 1) Cuenta autenticada (JWT, si no 401) y vinculada a una persona activa
+    persona = persona_de(request.user)
+    if persona is None:
+        raise PermissionDenied("Tu cuenta no está vinculada a una persona activa: no puede usar accesos.")
+    # 2) El cliente solo dice qué acceso quiere: quién, cómo, cuándo y el resultado los decide el servidor
+    enviados = sorted(CAMPOS_DEL_SERVIDOR & set(request.data))
+    if enviados:
+        raise ValidationError({c: "Lo decide el servidor: no se envía." for c in enviados})
+    solicitud = SolicitudAccesoSerializer(data=request.data)
+    solicitud.is_valid(raise_exception=True)
+    datos = solicitud.validated_data
+    # 3) El acceso debe existir (404)
+    punto = get_object_or_404(PuntoAcceso.objects.select_related("terreno"), pk=datos["acceso"])
+    # 4) Decidir y guardar SIEMPRE el intento, permitido o denegado
+    resultado, motivo, aut = decidir_acceso_movil(persona, punto, datos.get("distancia_m"))
+    intento = RegistroAcceso(punto_acceso=punto, persona=persona, autorizacion=aut, resultado=resultado,
+                             motivo=motivo, medio=RegistroAcceso.Medio.MOVIL, fecha_hora=timezone.now(),
+                             sentido=datos["sentido"], distancia_m=datos.get("distancia_m"))
+    intento.full_clean()
+    intento.save()
+    return Response(IntentoAccesoSerializer(intento).data, status=status.HTTP_201_CREATED)
+
+
+class AccesoMovilView(APIView):
+    """POST /api/accesos/movil/  (requiere JWT)
+
+    Body: {"acceso": 12}  · opcionales: "sentido": "entrada"|"salida", "distancia_m": 12.5 (cercanía simulada).
+    Responde 201 con el intento guardado (permitido o denegado). Sin token 401, body inválido 400,
+    acceso inexistente 404. El medio siempre es "movil" y la persona siempre es la dueña del token.
+    """
+
+    def post(self, request):
+        return registrar_intento_movil(request)
