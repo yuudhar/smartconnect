@@ -5,10 +5,12 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from rest_framework.test import APIClient, APITestCase
 
-from personas.models import Persona
+from personas.models import Credencial, Persona
 from viviendas.models import Terreno, Vivienda
 
-from .models import Autorizacion, AutorizacionPunto, PuntoAcceso, RegistroAcceso
+from .management.commands.semillas import codigo_demo
+from .models import (AjusteDuracion, Autorizacion, AutorizacionPunto, Dispositivo, Invitacion, PuntoAcceso,
+                     RegistroAcceso)
 
 CLAVE = "Hola132!"
 URL = "/api/intentos-acceso/"
@@ -16,10 +18,13 @@ URL = "/api/intentos-acceso/"
 
 def conteo():
     return {m.__name__: m.objects.count() for m in
-            (Persona, Terreno, Vivienda, PuntoAcceso, Autorizacion, AutorizacionPunto, RegistroAcceso, get_user_model())}
+            (Persona, Terreno, Vivienda, PuntoAcceso, Autorizacion, AutorizacionPunto, RegistroAcceso, get_user_model(),
+             Credencial, Dispositivo, Invitacion, AjusteDuracion)}
 
 
-class SemillasTests(APITestCase):
+class ConSemillas(APITestCase):
+    """Datos base + semillas, cargados una vez por clase."""
+
     @classmethod
     def setUpTestData(cls):
         call_command("cargar_datos", stdout=io.StringIO())
@@ -32,6 +37,8 @@ class SemillasTests(APITestCase):
         self.assertEqual(r.status_code, 200, r.content)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {r.json()['access']}")
 
+
+class SemillasTests(ConSemillas):
     def test_unos_100_por_tabla_maestra(self):
         for tabla in ("Persona", "Terreno", "Vivienda", "PuntoAcceso"):
             with self.subTest(tabla=tabla):
@@ -79,3 +86,62 @@ class SemillasTests(APITestCase):
         self.entrar("carlos")
         self.assertEqual(self.client.get(URL).json()["count"], 13)
         self.assertEqual(self.client.get("/api/viviendas/").json()["count"], 5)
+
+
+class SemillasCierreTests(ConSemillas):
+    """Lo que agrega el cierre: credenciales, lectores, operador, invitaciones e intentos por UID y QR."""
+
+    def lector(self, clave):
+        c = APIClient()
+        c.credentials(HTTP_AUTHORIZATION=f"Lector lector-{clave}-local")
+        return c
+
+    def test_credenciales_y_uid_unico(self):
+        self.assertGreaterEqual(self.con_semillas["Credencial"] - self.base["Credencial"], 100)
+        uids = list(Credencial.objects.values_list("uid", flat=True))
+        self.assertEqual(len(uids), len(set(uids)))
+
+    def test_escenarios_uid(self):
+        casos = [("principal-d001", "05D0000001", "permitido", "Autorización vigente: residente"),
+                 ("servicio-d001", "05D0000002", "permitido", "Autorización vigente: trabajador"),
+                 ("principal-d001", "05D0000004", "denegado", "Credencial bloqueada"),
+                 ("principal-d001", "05D0000003", "denegado", "Sin autorización en este terreno")]
+        for lector, uid, resultado, motivo in casos:
+            with self.subTest(uid=uid):
+                r = self.lector(lector).post("/api/accesos/uid/", {"uid": uid}, format="json").json()
+                self.assertEqual((r["resultado"], r["motivo"]), (resultado, motivo))
+
+    def test_propietario_demo_invita_y_las_de_ejemplo_no_sirven(self):
+        self.entrar("propietario.demo")
+        r = self.client.post("/api/invitaciones/", {"nombre_invitado": "Amiga Demo", "acceso": 1001}, format="json")
+        self.assertEqual((r.status_code, r.json()["duracion_minutos"]), (201, 30))
+        self.assertEqual(self.client.get("/api/invitaciones/", {"page_size": 100}).json()["count"], 4)
+        for clave, motivo in (("utilizada", "Invitación ya utilizada"), ("revocada", "Invitación revocada"),
+                              ("vencida", "Invitación vencida")):
+            with self.subTest(clave=clave):
+                c = APIClient().post("/api/accesos/invitacion/", {"codigo_qr": codigo_demo(clave), "acceso": 1001},
+                                     format="json").json()
+                self.assertEqual((c["resultado"], c["motivo"]), ("denegado", motivo))
+        self.assertFalse(Invitacion.objects.filter(codigo__in=[codigo_demo(k) for k in ("utilizada", "revocada",
+                                                                                       "vencida")],
+                                                   estado="vigente", vence_en__gt="2026-12-01").exists())
+
+    def test_duracion_auditada_en_tr_d002(self):
+        self.assertEqual(Terreno.objects.get(pk=1002).duracion_invitacion_minutos, 45)
+        self.entrar("admin.demo01")
+        r = self.client.get("/api/ajustes-duracion/", {"terreno": 1002}).json()["results"]
+        self.assertEqual((r[0]["cambiado_por"], r[0]["anterior_minutos"], r[0]["nuevo_minutos"]),
+                         ("admin.demo01", 30, 45))
+
+    def test_operador_demo_solo_consulta_tr_d001(self):
+        self.entrar("operador.demo")
+        self.assertEqual([x["codigo"] for x in self.client.get("/api/terrenos/").json()["results"]], ["TR-D001"])
+        self.assertEqual(self.client.get("/api/puntos-acceso/").json()["count"], 2)
+        self.assertEqual(self.client.patch("/api/puntos-acceso/1001/", {"nombre": "Otro nombre"},
+                                           format="json").status_code, 403)
+
+    def test_historial_con_los_tres_medios(self):
+        self.entrar("admin.demo01")
+        for medio in ("uid", "movil", "qr"):
+            with self.subTest(medio=medio):
+                self.assertGreater(self.client.get(URL, {"medio": medio, "terreno": 1001}).json()["count"], 0)
