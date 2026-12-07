@@ -4,6 +4,7 @@ Uso:
     python manage.py cargar_datos          # solo si la BD está vacía
     python manage.py cargar_datos --reset  # borra todo y vuelve a cargar
 """
+import os
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -14,7 +15,8 @@ from django.core.management.color import no_style
 from django.db import connection, transaction
 from django.utils import timezone
 
-from accesos.models import AperturaDispositivo, Autorizacion, AutorizacionPunto, PuntoAcceso, RegistroAcceso, Rol
+from accesos.models import (AperturaDispositivo, Autorizacion, AutorizacionPunto, Dispositivo, PuntoAcceso,
+                            RegistroAcceso, Rol)
 from personas.models import Credencial, Persona
 from viviendas.models import Edificio, Terreno, Vivienda
 
@@ -31,6 +33,15 @@ def rut_con_dv(numero: int) -> str:
 
 
 CLAVE_PRUEBA = "Hola132!"   # contraseña de las cuentas ficticias (solo para desarrollo y pruebas)
+
+# Lectores UID de prueba: su clave es "lector-<punto>-<sufijo>". En local el sufijo es "local";
+# en un servidor público se define CLAVE_LECTORES en el .env para que nadie la adivine.
+LECTORES = [("Lector Peatonal Norte", "peatonal_norte"), ("Lector Hall Torre A", "hall_a"),
+            ("Lector Portón Principal", "porton_bosque"), ("Lector Puerta Casa 7", "puerta_casa7")]
+
+
+def clave_lector(punto: str) -> str:
+    return f"lector-{punto.replace('_', '-')}-{os.environ.get('CLAVE_LECTORES', 'local')}"
 
 
 def crear(modelo, **campos):
@@ -49,7 +60,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **opts):
-        modelos = (AperturaDispositivo, RegistroAcceso, AutorizacionPunto, Autorizacion, PuntoAcceso,
+        modelos = (AperturaDispositivo, RegistroAcceso, AutorizacionPunto, Autorizacion, Dispositivo, PuntoAcceso,
                    Rol, Vivienda, Edificio, Terreno, Credencial, Persona)
         if Persona.objects.exists() and not opts["reset"]:
             raise CommandError("La base ya tiene datos. Usa --reset para borrar y volver a cargar.")
@@ -123,6 +134,7 @@ class Command(BaseCommand):
             ("residente", "Convive en la vivienda sin ser dueño ni arrendatario", "vivienda", False),
             ("trabajador", "Trabaja en el terreno (conserje, guardia, jardinero)", "terreno", False),
             ("invitado", "Llave entregada por el propietario administrador (visita, nana, familiar)", "vivienda", False),
+            ("operador", "Opera la caseta: consulta los maestros del terreno, no modifica", "terreno", False),
         ]:
             r[nombre] = crear(Rol, nombre=nombre, descripcion=desc, ambito=ambito, puede_otorgar=otorga)
 
@@ -177,6 +189,13 @@ class Command(BaseCommand):
             ("carlos_t", "04B1C2D3E4", "carlos", "tarjeta", "activa"),
         ]:
             c[clave] = crear(Credencial, uid=uid, persona=p[persona], tipo=tipo, estado=estado)
+
+        # ---------- Lectores UID (uno por punto, con clave propia) ----------
+        for nombre, punto in LECTORES:
+            lector = Dispositivo(nombre=nombre, punto_acceso=pa[punto])
+            lector.asignar_clave(clave_lector(punto))
+            lector.full_clean()
+            lector.save()
 
         # ---------- Historial de intentos (ayer) ----------
         ayer = hoy - timedelta(days=1)
@@ -240,10 +259,12 @@ class Command(BaseCommand):
             "viviendas": Vivienda.objects.count(), "roles": Rol.objects.count(),
             "puntos de acceso": PuntoAcceso.objects.count(), "autorizaciones": Autorizacion.objects.count(),
             "puntos permitidos": AutorizacionPunto.objects.count(), "registros": RegistroAcceso.objects.count(),
-            "aperturas": AperturaDispositivo.objects.count(),
+            "aperturas": AperturaDispositivo.objects.count(), "lectores UID": Dispositivo.objects.count(),
             "cuentas (login)": len(p) + 1,
         }
         for k, n in resumen.items():
             self.stdout.write(f"  {k:<18} {n}")
         self.stdout.write(self.style.SUCCESS("Datos ficticios cargados."))
         self.stdout.write(f"Cuentas de prueba: {', '.join(p)} y admin (personal). Contraseña: {CLAVE_PRUEBA}")
+        self.stdout.write("Lectores UID (Authorization: Lector <clave>): "
+                          + ", ".join(f"{n} → {clave_lector(k)}" for n, k in LECTORES))

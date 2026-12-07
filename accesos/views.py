@@ -16,10 +16,11 @@ from config.permisos import (AlcanceMixin, AsignacionPolitica, LlavePolitica, Pu
                              RegistroAccesoPolitica, es_staff, persona_de, puede_otorgar_en)
 from config.protegido import BorradoProtegidoMixin
 
-from .decision import decidir_acceso_movil
+from .autenticacion import EsLector, LectorAuthentication
+from .decision import decidir_acceso_movil, decidir_acceso_uid
 from .models import Autorizacion, PuntoAcceso, RegistroAcceso
-from .serializers import (AsignacionSerializer, IntentoAccesoSerializer, LlaveSerializer, PuntoAccesoSerializer,
-                          SolicitudAccesoSerializer)
+from .serializers import (AsignacionSerializer, IntentoAccesoSerializer, LecturaUidSerializer, LlaveSerializer,
+                          PuntoAccesoSerializer, SolicitudAccesoSerializer)
 
 
 class PuntoAccesoViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
@@ -263,3 +264,35 @@ class AccesoMovilView(APIView):
 
     def post(self, request):
         return registrar_intento_movil(request)
+
+
+class AccesoUidView(APIView):
+    """POST /api/accesos/uid/  (solo lectores: Authorization: Lector <clave>)
+
+    Body: {"uid": "04A1B2C3D4"}  · opcional "sentido". El acceso es el del lector (Dispositivo.punto_acceso).
+    El UID identifica a la credencial y a su titular; se revisa el estado de la credencial y el permiso.
+    Un JWT de una persona NO sirve aquí (401): nadie puede suplantar a otro titular enviando su UID.
+    Responde 201 con el intento (permitido o denegado); sin clave de lector o clave mala 401; body inválido 400.
+    """
+
+    authentication_classes = [LectorAuthentication]
+    permission_classes = [EsLector]
+
+    def post(self, request):
+        enviados = sorted(CAMPOS_DEL_SERVIDOR & set(request.data))
+        if enviados:
+            raise ValidationError({c: "Lo decide el servidor: no se envía." for c in enviados})
+        lectura = LecturaUidSerializer(data=request.data)
+        lectura.is_valid(raise_exception=True)
+        datos = lectura.validated_data
+        lector = request.auth
+        punto = lector.punto_acceso
+        if datos.get("acceso") not in (None, punto.pk):
+            raise ValidationError({"acceso": f"Este lector está instalado en '{punto.nombre}' (acceso {punto.pk})."})
+        resultado, motivo, aut, persona, credencial = decidir_acceso_uid(datos["uid"], punto)
+        intento = RegistroAcceso(punto_acceso=punto, persona=persona, credencial=credencial, uid_recibido=datos["uid"],
+                                 autorizacion=aut, resultado=resultado, motivo=motivo, medio=RegistroAcceso.Medio.UID,
+                                 fecha_hora=timezone.now(), sentido=datos["sentido"])
+        intento.full_clean()
+        intento.save()
+        return Response(IntentoAccesoSerializer(intento).data, status=status.HTTP_201_CREATED)

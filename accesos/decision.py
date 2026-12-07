@@ -36,3 +36,25 @@ def decidir_acceso_movil(persona, punto, distancia_m=None):
     if distancia_m is not None and distancia_m > RANGO_CERCANIA_M:
         return DENEGADO, "Fuera del rango de cercanía", None
     return decidir_acceso(persona, punto)
+
+
+def decidir_acceso_uid(uid, punto):
+    """Lector UID: el UID identifica a la credencial y a su titular.
+
+    Devuelve (resultado, motivo, autorizacion, persona, credencial). Orden de revisión:
+    1. UID desconocido → denegado, sin persona (se guarda el UID recibido).
+    2. Credencial bloqueada o perdida → denegado.
+    3. Titular desactivado → denegado.
+    4. La regla de siempre (decidir_acceso): punto habilitado y autorización vigente para ese punto.
+    """
+    from personas.models import Credencial
+    credencial = Credencial.objects.select_related("persona").filter(uid=uid).first()
+    if credencial is None:
+        return DENEGADO, "Credencial desconocida", None, None, None
+    persona = credencial.persona
+    if credencial.estado != Credencial.Estado.ACTIVA:
+        return DENEGADO, f"Credencial {credencial.estado}", None, persona, credencial
+    if not persona.activo:
+        return DENEGADO, "Titular desactivado", None, persona, credencial
+    resultado, motivo, aut = decidir_acceso(persona, punto)
+    return resultado, motivo, aut, persona, credencial

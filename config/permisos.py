@@ -8,6 +8,8 @@ depende de su alcance:
                            sus puntos de acceso.
     propietario_admin      rol con puede_otorgar en una vivienda: administra las personas de esa vivienda
                            (la operación de asignar está en accesos/asignaciones) y entrega llaves.
+    operador               rol "operador" (ámbito terreno): CONSULTA los maestros de ese terreno (personas,
+                           viviendas, edificios, puntos de acceso, credenciales). No crea ni modifica nada.
     otras personas         solo ven lo que las vincula: sus viviendas, sus terrenos, sus puntos permitidos.
 
 Los listados se filtran a lo permitido. Si la persona consulta o cambia un registro concreto fuera de su
@@ -19,6 +21,8 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
 
 # ---------------------------------------------------------------- identidad y alcance
+
+ROL_OPERADOR = "operador"
 
 
 def es_staff(user):
@@ -47,6 +51,19 @@ def ids_terrenos_administrados(user):
         return set()
     from viviendas.models import Terreno
     return set(Terreno.objects.filter(administrador=persona).values_list("pk", flat=True))
+
+
+def ids_terrenos_operados(user):
+    """Terrenos donde la persona tiene el rol operador vigente (solo consulta)."""
+    persona = persona_de(user)
+    if not persona:
+        return set()
+    return set(autorizaciones_vigentes(persona).filter(rol__nombre=ROL_OPERADOR).values_list("terreno_id", flat=True))
+
+
+def ids_terrenos_consulta(user):
+    """Terrenos cuyos maestros puede consultar completos: los que administra y los que opera."""
+    return ids_terrenos_administrados(user) | ids_terrenos_operados(user)
 
 
 def ids_terrenos_vinculados(user):
@@ -175,11 +192,11 @@ class ViviendaPolitica(_PoliticaDeTerreno):
     def visibles(self, user, qs):
         if es_staff(user):
             return qs
-        return qs.filter(Q(terreno_id__in=ids_terrenos_administrados(user))
+        return qs.filter(Q(terreno_id__in=ids_terrenos_consulta(user))
                          | Q(pk__in=ids_viviendas_vinculadas(user)))
 
     def puede_ver(self, user, obj):
-        return (es_staff(user) or obj.terreno_id in ids_terrenos_administrados(user)
+        return (es_staff(user) or obj.terreno_id in ids_terrenos_consulta(user)
                 or obj.pk in ids_viviendas_vinculadas(user))
 
 
@@ -196,10 +213,10 @@ class PuntoAccesoPolitica(_PoliticaDeTerreno):
     def visibles(self, user, qs):
         if es_staff(user):
             return qs
-        return qs.filter(Q(terreno_id__in=ids_terrenos_administrados(user)) | Q(pk__in=self._ids_permitidos(user)))
+        return qs.filter(Q(terreno_id__in=ids_terrenos_consulta(user)) | Q(pk__in=self._ids_permitidos(user)))
 
     def puede_ver(self, user, obj):
-        return (es_staff(user) or obj.terreno_id in ids_terrenos_administrados(user)
+        return (es_staff(user) or obj.terreno_id in ids_terrenos_consulta(user)
                 or obj.pk in self._ids_permitidos(user))
 
 
@@ -211,7 +228,7 @@ class PersonaPolitica(Politica):
             return set()
         from personas.models import Persona
         gestionadas = Persona.objects.filter(
-            Q(autorizaciones__terreno_id__in=ids_terrenos_administrados(user))
+            Q(autorizaciones__terreno_id__in=ids_terrenos_consulta(user))
             | Q(autorizaciones__vivienda_id__in=ids_viviendas_que_administra(user))
         ).values_list("pk", flat=True)
         return {persona.pk} | set(gestionadas)
@@ -368,6 +385,45 @@ class RegistroAccesoPolitica(Politica):
 
 
 # ---------------------------------------------------------------- piezas para los ViewSet
+
+
+class CredencialPolitica(Politica):
+    """Credenciales RFID (tarjeta o llavero). Una por UID, un solo titular.
+
+    Las emite y bloquea el administrador del terreno donde el titular tiene un vínculo (o el personal).
+    El operador del terreno y el propio titular solo las consultan.
+    """
+
+    @staticmethod
+    def _ids_personas_consulta(user):
+        terrenos = ids_terrenos_consulta(user)
+        if not terrenos:
+            return set()
+        from personas.models import Persona
+        return set(Persona.objects.filter(autorizaciones__terreno_id__in=terrenos).values_list("pk", flat=True))
+
+    def visibles(self, user, qs):
+        if es_staff(user):
+            return qs
+        persona = persona_de(user)
+        if persona is None:
+            return qs.none()
+        return qs.filter(Q(persona=persona) | Q(persona_id__in=self._ids_personas_consulta(user)))
+
+    def puede_ver(self, user, obj):
+        persona = persona_de(user)
+        return (es_staff(user) or (persona is not None and obj.persona_id == persona.pk)
+                or obj.persona_id in self._ids_personas_consulta(user))
+
+    def puede_modificar(self, user, obj):
+        return es_staff(user) or obj.persona_id in ids_personas_de_mis_terrenos(user)
+
+    def puede_crear(self, user, datos=None):
+        if es_staff(user):
+            return True
+        if datos is None:
+            return bool(ids_terrenos_administrados(user))
+        return datos["persona"].pk in ids_personas_de_mis_terrenos(user)
 
 
 class PermisoDeAlcance(BasePermission):
