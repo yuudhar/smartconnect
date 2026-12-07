@@ -5,7 +5,9 @@ from django.core.management import call_command
 from django.test import override_settings
 from rest_framework.test import APIClient, APITestCase
 
-CLAVE = "Hola132!"
+from accesos.management.commands.cargar_datos import CLAVE_PRUEBA
+
+CLAVE = CLAVE_PRUEBA                 # la misma de cargar_datos (CLAVE_PRUEBA del .env o "Hola132!")
 
 LISTADOS = ["/api/personas/", "/api/terrenos/", "/api/edificios/", "/api/viviendas/", "/api/puntos-acceso/",
             "/api/asignaciones/", "/api/llaves/", "/api/intentos-acceso/"]

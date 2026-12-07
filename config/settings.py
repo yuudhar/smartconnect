@@ -142,12 +142,15 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'      # python manage.py collectstatic (en
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+# La API no envía correos. En local se muestran en la consola; en el servidor queda el backend SMTP por
+# defecto de Django (así `check --deploy` no lo marca como configuración de desarrollo).
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 
 # Django REST Framework + login con JWT (Unidad 3 · Clase 3)
@@ -163,7 +166,16 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ["config.orden.OrdenConDesempate"],
     # Límite de intentos del canje público de invitaciones (por IP): POST /api/accesos/invitacion/
     "DEFAULT_THROTTLE_RATES": {"canje_invitacion": texto("LIMITE_CANJE_QR", "30/min")},
+    # Cuántos proxies hay delante de Django. En AWS es 1 (nginx): la IP real del cliente es la última de
+    # X-Forwarded-For, que agrega nginx. En local es 0: se usa la IP de la conexión y se ignora la cabecera
+    # (si no, cualquiera podría inventarse una IP distinta en cada petición y saltarse el límite).
+    "NUM_PROXIES": int(texto("NUM_PROXIES", "0")),
 }
+
+# El contador del límite de canjes vive en la caché. Con MariaDB se guarda en una tabla de la base
+# (python manage.py createcachetable), así todos los procesos de gunicorn comparten el mismo contador.
+if DATABASES["default"]["ENGINE"] == "django.db.backends.mysql":
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "smartconnect_cache"}}
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),   # el access dura poco
@@ -178,3 +190,9 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = booleano("COOKIES_SEGURAS", True)
     CSRF_COOKIE_SECURE = booleano("COOKIES_SEGURAS", True)
     SECURE_CONTENT_TYPE_NOSNIFF = True
+if booleano("HTTPS", False):                # en AWS, con certificado: HTTPS=True en el .env
+    SECURE_SSL_REDIRECT = True              # si algo llega por http, Django también redirige a https
+    SECURE_HSTS_SECONDS = int(texto("HSTS_SEGUNDOS", "3600"))   # el navegador recuerda usar solo https
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # La lista de precarga HSTS de los navegadores es para dominios propios y permanentes, no para sslip.io.
+    SILENCED_SYSTEM_CHECKS = ["security.W021"]

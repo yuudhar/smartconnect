@@ -32,7 +32,10 @@ def rut_con_dv(numero: int) -> str:
     return f"{numero:,}".replace(",", ".") + f"-{dv}"
 
 
-CLAVE_PRUEBA = "Hola132!"   # contraseña de las cuentas ficticias (solo para desarrollo y pruebas)
+# Contraseña de las cuentas ficticias. En local es "Hola132!"; en un servidor público se define CLAVE_PRUEBA
+# en el .env (así la contraseña del servidor no queda escrita en el repositorio).
+CLAVE_PRUEBA = os.environ.get("CLAVE_PRUEBA") or "Hola132!"
+TEXTO_CLAVE = "la de CLAVE_PRUEBA en el .env" if os.environ.get("CLAVE_PRUEBA") else CLAVE_PRUEBA
 
 # Lectores UID de prueba: su clave es "lector-<punto>-<sufijo>". En local el sufijo es "local";
 # en un servidor público se define CLAVE_LECTORES en el .env para que nadie la adivine.
@@ -41,7 +44,7 @@ LECTORES = [("Lector Peatonal Norte", "peatonal_norte"), ("Lector Hall Torre A",
 
 
 def clave_lector(punto: str) -> str:
-    return f"lector-{punto.replace('_', '-')}-{os.environ.get('CLAVE_LECTORES', 'local')}"
+    return f"lector-{punto.replace('_', '-')}-{os.environ.get('CLAVE_LECTORES') or 'local'}"
 
 
 def crear(modelo, **campos):
@@ -266,6 +269,6 @@ class Command(BaseCommand):
         for k, n in resumen.items():
             self.stdout.write(f"  {k:<18} {n}")
         self.stdout.write(self.style.SUCCESS("Datos ficticios cargados."))
-        self.stdout.write(f"Cuentas de prueba: {', '.join(p)} y admin (personal). Contraseña: {CLAVE_PRUEBA}")
+        self.stdout.write(f"Cuentas de prueba: {', '.join(p)} y admin (personal). Contraseña: {TEXTO_CLAVE}")
         self.stdout.write("Lectores UID (Authorization: Lector <clave>): "
                           + ", ".join(f"{n} → {clave_lector(k)}" for n, k in LECTORES))
