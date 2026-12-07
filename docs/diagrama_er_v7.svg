@@ -1,0 +1,659 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1940" height="1760" viewBox="0 0 1940 1760" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60" y="32" font-size="22" font-weight="bold" fill="#111827">SmartConnect · Diagrama Entidad–Relación v7 (cierre)</text>
+<text x="1880" y="32" font-size="13" fill="#6b7280" text-anchor="end">Notación pata de gallo · ── 1 obligatorio · ─○ opcional · ⋔ muchos</text>
+<path d="M200 312 L200 400" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="208.0" y1="320.0" x2="192.0" y2="320.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="200.0" cy="332.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="192.0" y1="392.0" x2="208.0" y2="392.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="200.0" cy="380.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M420 430 L460 430 L460 100 L1620 100 L1620 140" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="428.0" y1="422.0" x2="428.0" y2="438.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="434.0" y1="422.0" x2="434.0" y2="438.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1620.0" y1="124.0" x2="1611.0" y2="140.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1620.0" y1="124.0" x2="1629.0" y2="140.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1620.0" cy="116.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1720 140 L1720 80 L700 80 L700 140" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1712.0" y1="132.0" x2="1728.0" y2="132.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1712.0" y1="126.0" x2="1728.0" y2="126.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="700.0" y1="124.0" x2="691.0" y2="140.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="700.0" y1="124.0" x2="709.0" y2="140.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="700.0" cy="116.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1440 200 L1340 200" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1432.0" y1="208.0" x2="1432.0" y2="192.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1426.0" y1="208.0" x2="1426.0" y2="192.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1356.0" y1="200.0" x2="1340.0" y2="191.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1356.0" y1="200.0" x2="1340.0" y2="209.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1364.0" cy="200.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M880 300 L980 300" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="896.0" y1="300.0" x2="880.0" y2="291.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="896.0" y1="300.0" x2="880.0" y2="309.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="904.0" cy="300.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="972.0" y1="308.0" x2="972.0" y2="292.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="960.0" cy="300.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1700 442 L1700 560" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1708.0" y1="450.0" x2="1692.0" y2="450.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1708.0" y1="456.0" x2="1692.0" y2="456.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1700.0" y1="544.0" x2="1691.0" y2="560.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1700.0" y1="544.0" x2="1709.0" y2="560.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1700.0" cy="536.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1340 310 L1400 310 L1400 640 L1440 640" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1348.0" y1="302.0" x2="1348.0" y2="318.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1360.0" cy="310.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="1424.0" y1="640.0" x2="1440.0" y2="649.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1424.0" y1="640.0" x2="1440.0" y2="631.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1416.0" cy="640.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M840 364 L840 390 L1380 390 L1380 666 L1440 666" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="848.0" y1="372.0" x2="832.0" y2="372.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="840.0" cy="384.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="1424.0" y1="666.0" x2="1440.0" y2="675.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1424.0" y1="666.0" x2="1440.0" y2="657.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1416.0" cy="666.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M640 364 L640 460" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="648.0" y1="372.0" x2="632.0" y2="372.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="640.0" cy="384.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="640.0" y1="444.0" x2="631.0" y2="460.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="640.0" y1="444.0" x2="649.0" y2="460.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="640.0" cy="436.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1440 420 L800 420 L800 460" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1432.0" y1="428.0" x2="1432.0" y2="412.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1426.0" y1="428.0" x2="1426.0" y2="412.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="800.0" y1="444.0" x2="791.0" y2="460.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="800.0" y1="444.0" x2="809.0" y2="460.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="800.0" cy="436.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M880 600 L980 600" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="896.0" y1="600.0" x2="880.0" y2="591.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="896.0" y1="600.0" x2="880.0" y2="609.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="904.0" cy="600.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="972.0" y1="608.0" x2="972.0" y2="592.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="966.0" y1="608.0" x2="966.0" y2="592.0" stroke="#334155" stroke-width="1.8"/>
+<path d="M880 720 L980 720" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="888.0" y1="712.0" x2="888.0" y2="728.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="894.0" y1="712.0" x2="894.0" y2="728.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="964.0" y1="720.0" x2="980.0" y2="729.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="964.0" y1="720.0" x2="980.0" y2="711.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="960.0" y1="728.0" x2="960.0" y2="712.0" stroke="#334155" stroke-width="1.8"/>
+<path d="M1340 790 L1440 790" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1356.0" y1="790.0" x2="1340.0" y2="781.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1356.0" y1="790.0" x2="1340.0" y2="799.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1364.0" cy="790.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="1432.0" y1="798.0" x2="1432.0" y2="782.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1426.0" y1="798.0" x2="1426.0" y2="782.0" stroke="#334155" stroke-width="1.8"/>
+<path d="M420 540 L520 540" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="428.0" y1="532.0" x2="428.0" y2="548.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="434.0" y1="532.0" x2="434.0" y2="548.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="540.0" x2="520.0" y2="549.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="540.0" x2="520.0" y2="531.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="496.0" cy="540.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M420 680 L520 680" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="428.0" y1="672.0" x2="428.0" y2="688.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="440.0" cy="680.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="680.0" x2="520.0" y2="689.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="680.0" x2="520.0" y2="671.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="496.0" cy="680.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M150 702 L150 1000" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="158.0" y1="710.0" x2="142.0" y2="710.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="158.0" y1="716.0" x2="142.0" y2="716.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="150.0" y1="984.0" x2="141.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="150.0" y1="984.0" x2="159.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="150.0" cy="976.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M380 702 L380 960 L480 960 L480 1080 L520 1080" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="388.0" y1="710.0" x2="372.0" y2="710.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="380.0" cy="722.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="1080.0" x2="520.0" y2="1089.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="1080.0" x2="520.0" y2="1071.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="496.0" cy="1080.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M420 1160 L520 1160" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="428.0" y1="1152.0" x2="428.0" y2="1168.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="440.0" cy="1160.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="1160.0" x2="520.0" y2="1169.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="504.0" y1="1160.0" x2="520.0" y2="1151.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="496.0" cy="1160.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M700 736 L700 1000" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="708.0" y1="744.0" x2="692.0" y2="744.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="700.0" cy="756.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="700.0" y1="984.0" x2="691.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="700.0" y1="984.0" x2="709.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="700.0" cy="976.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1500 836 L1500 940 L820 940 L820 1000" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1508.0" y1="844.0" x2="1492.0" y2="844.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1508.0" y1="850.0" x2="1492.0" y2="850.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="820.0" y1="984.0" x2="811.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="820.0" y1="984.0" x2="829.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="820.0" cy="976.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1720 836 L1720 1000" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1728.0" y1="844.0" x2="1712.0" y2="844.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1728.0" y1="850.0" x2="1712.0" y2="850.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1720.0" y1="984.0" x2="1711.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1720.0" y1="984.0" x2="1729.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1720.0" cy="976.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1600 836 L1600 970 L1260 970 L1260 1000" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1608.0" y1="844.0" x2="1592.0" y2="844.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1608.0" y1="850.0" x2="1592.0" y2="850.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1260.0" y1="984.0" x2="1251.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1260.0" y1="984.0" x2="1269.0" y2="1000.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1260.0" cy="976.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M60 500 L30 500 L30 1660 L1100 1660 L1100 1354" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="52.0" y1="508.0" x2="52.0" y2="492.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="46.0" y1="508.0" x2="46.0" y2="492.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1100.0" y1="1370.0" x2="1109.0" y2="1354.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1100.0" y1="1370.0" x2="1091.0" y2="1354.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1100.0" cy="1378.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M880 1300 L980 1300" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="896.0" y1="1300.0" x2="880.0" y2="1291.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="896.0" y1="1300.0" x2="880.0" y2="1309.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="904.0" cy="1300.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="972.0" y1="1308.0" x2="972.0" y2="1292.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="960.0" cy="1300.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M700 1380 L700 1460" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="708.0" y1="1388.0" x2="692.0" y2="1388.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="708.0" y1="1394.0" x2="692.0" y2="1394.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="692.0" y1="1452.0" x2="708.0" y2="1452.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="700.0" cy="1440.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1800 300 L1850 300 L1850 1360 L1800 1360" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1808.0" y1="292.0" x2="1808.0" y2="308.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1814.0" y1="292.0" x2="1814.0" y2="308.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1816.0" y1="1360.0" x2="1800.0" y2="1351.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1816.0" y1="1360.0" x2="1800.0" y2="1369.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1824.0" cy="1360.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M1340 1320 L1440 1320" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1348.0" y1="1312.0" x2="1348.0" y2="1328.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1360.0" cy="1320.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<line x1="1424.0" y1="1320.0" x2="1440.0" y2="1329.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1424.0" y1="1320.0" x2="1440.0" y2="1311.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1416.0" cy="1320.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<path d="M300 140 L300 50 L1880 50 L1880 1440 L1800 1440" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="292.0" y1="132.0" x2="308.0" y2="132.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="292.0" y1="126.0" x2="308.0" y2="126.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1816.0" y1="1440.0" x2="1800.0" y2="1431.0" stroke="#334155" stroke-width="1.8"/>
+<line x1="1816.0" y1="1440.0" x2="1800.0" y2="1449.0" stroke="#334155" stroke-width="1.8"/>
+<circle cx="1824.0" cy="1440.0" r="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+<rect x="60" y="140" width="360" height="172" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M60 146 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="74" y="167" font-size="16" font-weight="bold" fill="#ffffff">Cuenta</text>
+<text x="408" y="167" font-size="11" fill="#bfdbfe" text-anchor="end">login (Django) · JWT</text>
+<text x="72" y="200" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="102" y="200" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="408" y="200" font-size="11" fill="#6b7280" text-anchor="end">integer</text>
+<rect x="61" y="208" width="358" height="26" fill="#f1f5f9"/>
+<text x="72" y="226" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="102" y="226" font-size="13" fill="#111827">username</text>
+<text x="408" y="226" font-size="11" fill="#6b7280" text-anchor="end">varchar(150)</text>
+<text x="102" y="252" font-size="13" fill="#111827">password</text>
+<text x="408" y="252" font-size="11" fill="#6b7280" text-anchor="end">hash PBKDF2</text>
+<rect x="61" y="260" width="358" height="26" fill="#f1f5f9"/>
+<text x="102" y="278" font-size="13" fill="#111827">is_staff</text>
+<text x="408" y="278" font-size="11" fill="#6b7280" text-anchor="end">boolean · personal</text>
+<text x="102" y="304" font-size="13" fill="#111827">is_active</text>
+<text x="408" y="304" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="60" y="400" width="360" height="302" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M60 406 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="74" y="427" font-size="16" font-weight="bold" fill="#ffffff">Persona</text>
+<text x="408" y="427" font-size="11" fill="#bfdbfe" text-anchor="end">personas</text>
+<text x="72" y="460" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="102" y="460" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="408" y="460" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="61" y="468" width="358" height="26" fill="#f1f5f9"/>
+<text x="72" y="486" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="102" y="486" font-size="13" fill="#111827">rut</text>
+<text x="408" y="486" font-size="11" fill="#6b7280" text-anchor="end">varchar(12)</text>
+<text x="102" y="512" font-size="13" fill="#111827">nombres</text>
+<text x="408" y="512" font-size="11" fill="#6b7280" text-anchor="end">varchar(80) · mín. 3</text>
+<rect x="61" y="520" width="358" height="26" fill="#f1f5f9"/>
+<text x="102" y="538" font-size="13" fill="#111827">apellidos</text>
+<text x="408" y="538" font-size="11" fill="#6b7280" text-anchor="end">varchar(80) · mín. 3</text>
+<text x="72" y="564" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="102" y="564" font-size="13" fill="#111827">email</text>
+<text x="408" y="564" font-size="11" fill="#6b7280" text-anchor="end">varchar(254)</text>
+<rect x="61" y="572" width="358" height="26" fill="#f1f5f9"/>
+<text x="102" y="590" font-size="13" fill="#111827">telefono</text>
+<text x="408" y="590" font-size="11" fill="#6b7280" text-anchor="end">varchar(20) · null</text>
+<text x="102" y="616" font-size="13" fill="#111827">activo</text>
+<text x="408" y="616" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="61" y="624" width="358" height="26" fill="#f1f5f9"/>
+<text x="102" y="642" font-size="13" fill="#111827">documento_verificado</text>
+<text x="408" y="642" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<text x="102" y="668" font-size="13" fill="#111827">creado_en</text>
+<text x="408" y="668" font-size="11" fill="#6b7280" text-anchor="end">datetime</text>
+<rect x="61" y="676" width="358" height="26" fill="#f1f5f9"/>
+<text x="72" y="694" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="102" y="694" font-size="13" fill="#111827">usuario_id</text>
+<text x="408" y="694" font-size="11" fill="#6b7280" text-anchor="end">→ Cuenta · null · único</text>
+<rect x="60" y="1000" width="360" height="198" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M60 1006 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="74" y="1027" font-size="16" font-weight="bold" fill="#ffffff">Credencial</text>
+<text x="408" y="1027" font-size="11" fill="#bfdbfe" text-anchor="end">RFID · tarjeta o llavero</text>
+<text x="72" y="1060" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="102" y="1060" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="408" y="1060" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="61" y="1068" width="358" height="26" fill="#f1f5f9"/>
+<text x="72" y="1086" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="102" y="1086" font-size="13" fill="#111827">uid</text>
+<text x="408" y="1086" font-size="11" fill="#6b7280" text-anchor="end">varchar(32) · hexadecimal</text>
+<text x="72" y="1112" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="102" y="1112" font-size="13" fill="#111827">persona_id</text>
+<text x="408" y="1112" font-size="11" fill="#6b7280" text-anchor="end">→ Persona (titular)</text>
+<rect x="61" y="1120" width="358" height="26" fill="#f1f5f9"/>
+<text x="102" y="1138" font-size="13" fill="#111827">tipo</text>
+<text x="408" y="1138" font-size="11" fill="#6b7280" text-anchor="end">tarjeta | llavero</text>
+<text x="102" y="1164" font-size="13" fill="#111827">estado</text>
+<text x="408" y="1164" font-size="11" fill="#6b7280" text-anchor="end">activa | bloqueada | perdida</text>
+<rect x="61" y="1172" width="358" height="26" fill="#f1f5f9"/>
+<text x="102" y="1190" font-size="13" fill="#111827">fecha_emision</text>
+<text x="408" y="1190" font-size="11" fill="#6b7280" text-anchor="end">date</text>
+<rect x="520" y="140" width="360" height="224" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M520 146 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="534" y="167" font-size="16" font-weight="bold" fill="#ffffff">Vivienda</text>
+<text x="868" y="167" font-size="11" fill="#bfdbfe" text-anchor="end">casa o departamento</text>
+<text x="532" y="200" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="562" y="200" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="868" y="200" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="521" y="208" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="226" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="562" y="226" font-size="13" fill="#111827">codigo</text>
+<text x="868" y="226" font-size="11" fill="#6b7280" text-anchor="end">varchar(20)</text>
+<text x="562" y="252" font-size="13" fill="#111827">tipo</text>
+<text x="868" y="252" font-size="11" fill="#6b7280" text-anchor="end">casa | departamento</text>
+<rect x="521" y="260" width="358" height="26" fill="#f1f5f9"/>
+<text x="562" y="278" font-size="13" fill="#111827">numero</text>
+<text x="868" y="278" font-size="11" fill="#6b7280" text-anchor="end">varchar(20)</text>
+<text x="532" y="304" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="304" font-size="13" fill="#111827">terreno_id</text>
+<text x="868" y="304" font-size="11" fill="#6b7280" text-anchor="end">→ Terreno</text>
+<rect x="521" y="312" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="330" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="330" font-size="13" fill="#111827">edificio_id</text>
+<text x="868" y="330" font-size="11" fill="#6b7280" text-anchor="end">→ Edificio · null si es casa</text>
+<text x="562" y="356" font-size="13" fill="#111827">activa</text>
+<text x="868" y="356" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="520" y="460" width="360" height="276" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M520 466 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="534" y="487" font-size="16" font-weight="bold" fill="#ffffff">Autorizacion</text>
+<text x="868" y="487" font-size="11" fill="#bfdbfe" text-anchor="end">vínculo de la persona</text>
+<text x="532" y="520" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="562" y="520" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="868" y="520" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="521" y="528" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="546" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="546" font-size="13" fill="#111827">persona_id</text>
+<text x="868" y="546" font-size="11" fill="#6b7280" text-anchor="end">→ Persona (recibe)</text>
+<text x="532" y="572" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="572" font-size="13" fill="#111827">terreno_id</text>
+<text x="868" y="572" font-size="11" fill="#6b7280" text-anchor="end">→ Terreno</text>
+<rect x="521" y="580" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="598" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="598" font-size="13" fill="#111827">vivienda_id</text>
+<text x="868" y="598" font-size="11" fill="#6b7280" text-anchor="end">→ Vivienda · null = terreno</text>
+<text x="532" y="624" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="624" font-size="13" fill="#111827">rol_id</text>
+<text x="868" y="624" font-size="11" fill="#6b7280" text-anchor="end">→ Rol</text>
+<rect x="521" y="632" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="650" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="650" font-size="13" fill="#111827">otorgada_por_id</text>
+<text x="868" y="650" font-size="11" fill="#6b7280" text-anchor="end">→ Persona · null</text>
+<text x="562" y="676" font-size="13" fill="#111827">fecha_inicio</text>
+<text x="868" y="676" font-size="11" fill="#6b7280" text-anchor="end">date</text>
+<rect x="521" y="684" width="358" height="26" fill="#f1f5f9"/>
+<text x="562" y="702" font-size="13" fill="#111827">fecha_fin</text>
+<text x="868" y="702" font-size="11" fill="#6b7280" text-anchor="end">date · null = indefinida</text>
+<text x="562" y="728" font-size="13" fill="#111827">activa</text>
+<text x="868" y="728" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="520" y="1000" width="360" height="380" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M520 1006 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="534" y="1027" font-size="16" font-weight="bold" fill="#ffffff">RegistroAcceso</text>
+<text x="868" y="1027" font-size="11" fill="#bfdbfe" text-anchor="end">intento de acceso · historial</text>
+<text x="532" y="1060" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="562" y="1060" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="868" y="1060" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="521" y="1068" width="358" height="26" fill="#f1f5f9"/>
+<text x="562" y="1086" font-size="13" fill="#111827">fecha_hora</text>
+<text x="868" y="1086" font-size="11" fill="#6b7280" text-anchor="end">datetime (servidor)</text>
+<text x="532" y="1112" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="1112" font-size="13" fill="#111827">punto_acceso_id</text>
+<text x="868" y="1112" font-size="11" fill="#6b7280" text-anchor="end">→ PuntoAcceso</text>
+<rect x="521" y="1120" width="358" height="26" fill="#f1f5f9"/>
+<text x="562" y="1138" font-size="13" fill="#111827">sentido</text>
+<text x="868" y="1138" font-size="11" fill="#6b7280" text-anchor="end">entrada | salida</text>
+<text x="562" y="1164" font-size="13" fill="#111827">medio</text>
+<text x="868" y="1164" font-size="11" fill="#6b7280" text-anchor="end">uid | movil | qr</text>
+<rect x="521" y="1172" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="1190" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="1190" font-size="13" fill="#111827">persona_id</text>
+<text x="868" y="1190" font-size="11" fill="#6b7280" text-anchor="end">→ Persona · null</text>
+<text x="532" y="1216" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="1216" font-size="13" fill="#111827">credencial_id</text>
+<text x="868" y="1216" font-size="11" fill="#6b7280" text-anchor="end">→ Credencial · null (uid)</text>
+<rect x="521" y="1224" width="358" height="26" fill="#f1f5f9"/>
+<text x="562" y="1242" font-size="13" fill="#111827">uid_recibido</text>
+<text x="868" y="1242" font-size="11" fill="#6b7280" text-anchor="end">varchar(32) · null (uid)</text>
+<text x="532" y="1268" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="1268" font-size="13" fill="#111827">autorizacion_id</text>
+<text x="868" y="1268" font-size="11" fill="#6b7280" text-anchor="end">→ Autorizacion · null</text>
+<rect x="521" y="1276" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="1294" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="1294" font-size="13" fill="#111827">invitacion_id</text>
+<text x="868" y="1294" font-size="11" fill="#6b7280" text-anchor="end">→ Invitacion · null (qr)</text>
+<text x="562" y="1320" font-size="13" fill="#111827">resultado</text>
+<text x="868" y="1320" font-size="11" fill="#6b7280" text-anchor="end">permitido | denegado</text>
+<rect x="521" y="1328" width="358" height="26" fill="#f1f5f9"/>
+<text x="562" y="1346" font-size="13" fill="#111827">motivo</text>
+<text x="868" y="1346" font-size="11" fill="#6b7280" text-anchor="end">varchar(120) · null</text>
+<text x="562" y="1372" font-size="13" fill="#111827">distancia_m</text>
+<text x="868" y="1372" font-size="11" fill="#6b7280" text-anchor="end">decimal · null (movil)</text>
+<rect x="520" y="1460" width="360" height="146" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6" stroke-dasharray="7 5"/>
+<path d="M520 1466 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="534" y="1487" font-size="16" font-weight="bold" fill="#ffffff">AperturaDispositivo</text>
+<text x="868" y="1487" font-size="11" fill="#bfdbfe" text-anchor="end">prevista · integración</text>
+<text x="532" y="1520" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="562" y="1520" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="868" y="1520" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="521" y="1528" width="358" height="26" fill="#f1f5f9"/>
+<text x="532" y="1546" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="562" y="1546" font-size="13" fill="#111827">registro_id</text>
+<text x="868" y="1546" font-size="11" fill="#6b7280" text-anchor="end">→ RegistroAcceso · único</text>
+<text x="562" y="1572" font-size="13" fill="#111827">fecha_hora</text>
+<text x="868" y="1572" font-size="11" fill="#6b7280" text-anchor="end">datetime</text>
+<rect x="521" y="1580" width="358" height="26" fill="#f1f5f9"/>
+<text x="562" y="1598" font-size="13" fill="#111827">estado</text>
+<text x="868" y="1598" font-size="11" fill="#6b7280" text-anchor="end">abrio | no_abrio | sin_respuesta</text>
+<rect x="980" y="140" width="360" height="198" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M980 146 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="994" y="167" font-size="16" font-weight="bold" fill="#ffffff">Edificio</text>
+<text x="1328" y="167" font-size="11" fill="#bfdbfe" text-anchor="end">solo para departamentos</text>
+<text x="992" y="200" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1022" y="200" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1328" y="200" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="981" y="208" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="226" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1022" y="226" font-size="13" fill="#111827">terreno_id</text>
+<text x="1328" y="226" font-size="11" fill="#6b7280" text-anchor="end">→ Terreno</text>
+<text x="1022" y="252" font-size="13" fill="#111827">nombre</text>
+<text x="1328" y="252" font-size="11" fill="#6b7280" text-anchor="end">varchar(50) · mín. 3</text>
+<rect x="981" y="260" width="358" height="26" fill="#f1f5f9"/>
+<text x="1022" y="278" font-size="13" fill="#111827">pisos</text>
+<text x="1328" y="278" font-size="11" fill="#6b7280" text-anchor="end">integer</text>
+<text x="1022" y="304" font-size="13" fill="#111827">activo</text>
+<text x="1328" y="304" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="981" y="312" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="330" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="1022" y="330" font-size="13" fill="#111827">(terreno_id, nombre)</text>
+<text x="1328" y="330" font-size="11" fill="#6b7280" text-anchor="end">único</text>
+<rect x="980" y="470" width="360" height="172" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M980 476 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="994" y="497" font-size="16" font-weight="bold" fill="#ffffff">Rol</text>
+<text x="1328" y="497" font-size="11" fill="#bfdbfe" text-anchor="end">tipo de participación</text>
+<text x="992" y="530" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1022" y="530" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1328" y="530" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="981" y="538" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="556" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="1022" y="556" font-size="13" fill="#111827">nombre</text>
+<text x="1328" y="556" font-size="11" fill="#6b7280" text-anchor="end">propietario_admin | … | operador</text>
+<text x="1022" y="582" font-size="13" fill="#111827">descripcion</text>
+<text x="1328" y="582" font-size="11" fill="#6b7280" text-anchor="end">varchar(120)</text>
+<rect x="981" y="590" width="358" height="26" fill="#f1f5f9"/>
+<text x="1022" y="608" font-size="13" fill="#111827">ambito</text>
+<text x="1328" y="608" font-size="11" fill="#6b7280" text-anchor="end">vivienda | terreno</text>
+<text x="1022" y="634" font-size="13" fill="#111827">puede_otorgar</text>
+<text x="1328" y="634" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="980" y="700" width="360" height="146" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M980 706 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="994" y="727" font-size="16" font-weight="bold" fill="#ffffff">AutorizacionPunto</text>
+<text x="1328" y="727" font-size="11" fill="#bfdbfe" text-anchor="end">puntos permitidos · N:M</text>
+<text x="992" y="760" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1022" y="760" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1328" y="760" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="981" y="768" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="786" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1022" y="786" font-size="13" fill="#111827">autorizacion_id</text>
+<text x="1328" y="786" font-size="11" fill="#6b7280" text-anchor="end">→ Autorizacion</text>
+<text x="992" y="812" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1022" y="812" font-size="13" fill="#111827">punto_acceso_id</text>
+<text x="1328" y="812" font-size="11" fill="#6b7280" text-anchor="end">→ PuntoAcceso</text>
+<rect x="981" y="820" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="838" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="1022" y="838" font-size="12" fill="#111827">(autorizacion_id, punto_acceso_id)</text>
+<text x="1328" y="838" font-size="11" fill="#6b7280" text-anchor="end">único</text>
+<rect x="980" y="1000" width="360" height="354" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M980 1006 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="994" y="1027" font-size="16" font-weight="bold" fill="#ffffff">Invitacion</text>
+<text x="1328" y="1027" font-size="11" fill="#bfdbfe" text-anchor="end">QR · un solo uso</text>
+<text x="992" y="1060" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1022" y="1060" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1328" y="1060" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="981" y="1068" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="1086" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1022" y="1086" font-size="13" fill="#111827">solicitante_id</text>
+<text x="1328" y="1086" font-size="11" fill="#6b7280" text-anchor="end">→ Persona</text>
+<text x="1022" y="1112" font-size="13" fill="#111827">nombre_invitado</text>
+<text x="1328" y="1112" font-size="11" fill="#6b7280" text-anchor="end">varchar(80) · sin cuenta</text>
+<rect x="981" y="1120" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="1138" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1022" y="1138" font-size="13" fill="#111827">punto_acceso_id</text>
+<text x="1328" y="1138" font-size="11" fill="#6b7280" text-anchor="end">→ PuntoAcceso</text>
+<text x="992" y="1164" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="1022" y="1164" font-size="13" fill="#111827">codigo</text>
+<text x="1328" y="1164" font-size="11" fill="#6b7280" text-anchor="end">char(64) hex aleatorio</text>
+<rect x="981" y="1172" width="358" height="26" fill="#f1f5f9"/>
+<text x="1022" y="1190" font-size="13" fill="#111827">emitida_en</text>
+<text x="1328" y="1190" font-size="11" fill="#6b7280" text-anchor="end">datetime</text>
+<text x="1022" y="1216" font-size="13" fill="#111827">duracion_minutos</text>
+<text x="1328" y="1216" font-size="11" fill="#6b7280" text-anchor="end">1 … 1440</text>
+<rect x="981" y="1224" width="358" height="26" fill="#f1f5f9"/>
+<text x="1022" y="1242" font-size="13" fill="#111827">vence_en</text>
+<text x="1328" y="1242" font-size="11" fill="#6b7280" text-anchor="end">emitida + duración</text>
+<text x="1022" y="1268" font-size="13" fill="#111827">estado</text>
+<text x="1328" y="1268" font-size="11" fill="#6b7280" text-anchor="end">vigente | utilizada | revocada</text>
+<rect x="981" y="1276" width="358" height="26" fill="#f1f5f9"/>
+<text x="1022" y="1294" font-size="13" fill="#111827">usada_en</text>
+<text x="1328" y="1294" font-size="11" fill="#6b7280" text-anchor="end">datetime · null</text>
+<text x="1022" y="1320" font-size="13" fill="#111827">revocada_en</text>
+<text x="1328" y="1320" font-size="11" fill="#6b7280" text-anchor="end">datetime · null</text>
+<rect x="981" y="1328" width="358" height="26" fill="#f1f5f9"/>
+<text x="992" y="1346" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1022" y="1346" font-size="13" fill="#111827">revocada_por_id</text>
+<text x="1328" y="1346" font-size="11" fill="#6b7280" text-anchor="end">→ Cuenta · null</text>
+<rect x="1440" y="140" width="360" height="302" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M1440 146 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="1454" y="167" font-size="16" font-weight="bold" fill="#ffffff">Terreno</text>
+<text x="1788" y="167" font-size="11" fill="#bfdbfe" text-anchor="end">cercado · con administrador</text>
+<text x="1452" y="200" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1482" y="200" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1788" y="200" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="1441" y="208" width="358" height="26" fill="#f1f5f9"/>
+<text x="1452" y="226" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="1482" y="226" font-size="13" fill="#111827">codigo</text>
+<text x="1788" y="226" font-size="11" fill="#6b7280" text-anchor="end">varchar(20)</text>
+<text x="1482" y="252" font-size="13" fill="#111827">nombre</text>
+<text x="1788" y="252" font-size="11" fill="#6b7280" text-anchor="end">varchar(80) · mín. 3</text>
+<rect x="1441" y="260" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="278" font-size="13" fill="#111827">direccion</text>
+<text x="1788" y="278" font-size="11" fill="#6b7280" text-anchor="end">varchar(150)</text>
+<text x="1452" y="304" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="304" font-size="13" fill="#111827">administrador_id</text>
+<text x="1788" y="304" font-size="11" fill="#6b7280" text-anchor="end">→ Persona</text>
+<rect x="1441" y="312" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="330" font-size="13" fill="#111827">latitud</text>
+<text x="1788" y="330" font-size="11" fill="#6b7280" text-anchor="end">decimal · null</text>
+<text x="1482" y="356" font-size="13" fill="#111827">longitud</text>
+<text x="1788" y="356" font-size="11" fill="#6b7280" text-anchor="end">decimal · null</text>
+<rect x="1441" y="364" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="382" font-size="13" fill="#111827">activo</text>
+<text x="1788" y="382" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<text x="1482" y="408" font-size="13" fill="#111827">creado_en</text>
+<text x="1788" y="408" font-size="11" fill="#6b7280" text-anchor="end">datetime</text>
+<rect x="1441" y="416" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="434" font-size="12" fill="#111827">duracion_invitacion_minutos</text>
+<text x="1788" y="434" font-size="11" fill="#6b7280" text-anchor="end">30 · 1 … 1440</text>
+<rect x="1440" y="560" width="360" height="276" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M1440 566 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="1454" y="587" font-size="16" font-weight="bold" fill="#ffffff">PuntoAcceso</text>
+<text x="1788" y="587" font-size="11" fill="#bfdbfe" text-anchor="end">entradas y puertas</text>
+<text x="1452" y="620" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1482" y="620" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1788" y="620" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="1441" y="628" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="646" font-size="13" fill="#111827">nombre</text>
+<text x="1788" y="646" font-size="11" fill="#6b7280" text-anchor="end">varchar(80) · mín. 3</text>
+<text x="1482" y="672" font-size="13" fill="#111827">tipo</text>
+<text x="1788" y="672" font-size="11" fill="#6b7280" text-anchor="end">peatonal | vehicular | puerta</text>
+<rect x="1441" y="680" width="358" height="26" fill="#f1f5f9"/>
+<text x="1452" y="698" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="698" font-size="13" fill="#111827">terreno_id</text>
+<text x="1788" y="698" font-size="11" fill="#6b7280" text-anchor="end">→ Terreno</text>
+<text x="1452" y="724" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="724" font-size="13" fill="#111827">edificio_id</text>
+<text x="1788" y="724" font-size="11" fill="#6b7280" text-anchor="end">→ Edificio · null</text>
+<rect x="1441" y="732" width="358" height="26" fill="#f1f5f9"/>
+<text x="1452" y="750" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="750" font-size="13" fill="#111827">vivienda_id</text>
+<text x="1788" y="750" font-size="11" fill="#6b7280" text-anchor="end">→ Vivienda · null</text>
+<text x="1482" y="776" font-size="13" fill="#111827">latitud</text>
+<text x="1788" y="776" font-size="11" fill="#6b7280" text-anchor="end">decimal · null</text>
+<rect x="1441" y="784" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="802" font-size="13" fill="#111827">longitud</text>
+<text x="1788" y="802" font-size="11" fill="#6b7280" text-anchor="end">decimal · null</text>
+<text x="1482" y="828" font-size="13" fill="#111827">activo</text>
+<text x="1788" y="828" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="1440" y="1000" width="360" height="198" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M1440 1006 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="1454" y="1027" font-size="16" font-weight="bold" fill="#ffffff">Dispositivo</text>
+<text x="1788" y="1027" font-size="11" fill="#bfdbfe" text-anchor="end">lector UID · clave propia</text>
+<text x="1452" y="1060" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1482" y="1060" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1788" y="1060" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="1441" y="1068" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="1086" font-size="13" fill="#111827">nombre</text>
+<text x="1788" y="1086" font-size="11" fill="#6b7280" text-anchor="end">varchar(80) · mín. 3</text>
+<text x="1452" y="1112" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="1112" font-size="13" fill="#111827">punto_acceso_id</text>
+<text x="1788" y="1112" font-size="11" fill="#6b7280" text-anchor="end">→ PuntoAcceso</text>
+<rect x="1441" y="1120" width="358" height="26" fill="#f1f5f9"/>
+<text x="1452" y="1138" font-size="11" font-weight="bold" fill="#7c3aed">UK</text>
+<text x="1482" y="1138" font-size="13" fill="#111827">clave_hash</text>
+<text x="1788" y="1138" font-size="11" fill="#6b7280" text-anchor="end">char(64) SHA-256</text>
+<text x="1482" y="1164" font-size="13" fill="#111827">activo</text>
+<text x="1788" y="1164" font-size="11" fill="#6b7280" text-anchor="end">boolean</text>
+<rect x="1441" y="1172" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="1190" font-size="13" fill="#111827">creado_en</text>
+<text x="1788" y="1190" font-size="11" fill="#6b7280" text-anchor="end">datetime</text>
+<rect x="1440" y="1260" width="360" height="224" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<path d="M1440 1266 a6 6 0 0 1 6 -6 h348 a6 6 0 0 1 6 6 v36 h-360 z" fill="#1e40af"/>
+<text x="1454" y="1287" font-size="16" font-weight="bold" fill="#ffffff">AjusteDuracion</text>
+<text x="1788" y="1287" font-size="11" fill="#bfdbfe" text-anchor="end">auditoría de duración</text>
+<text x="1452" y="1320" font-size="11" font-weight="bold" fill="#b45309">PK</text>
+<text x="1482" y="1320" font-size="13" fill="#111827" font-weight="bold">id</text>
+<text x="1788" y="1320" font-size="11" fill="#6b7280" text-anchor="end">bigint</text>
+<rect x="1441" y="1328" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="1346" font-size="13" fill="#111827">fecha_hora</text>
+<text x="1788" y="1346" font-size="11" fill="#6b7280" text-anchor="end">datetime</text>
+<text x="1452" y="1372" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="1372" font-size="13" fill="#111827">cambiado_por_id</text>
+<text x="1788" y="1372" font-size="11" fill="#6b7280" text-anchor="end">→ Cuenta</text>
+<rect x="1441" y="1380" width="358" height="26" fill="#f1f5f9"/>
+<text x="1452" y="1398" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="1398" font-size="13" fill="#111827">terreno_id</text>
+<text x="1788" y="1398" font-size="11" fill="#6b7280" text-anchor="end">→ Terreno</text>
+<text x="1452" y="1424" font-size="11" font-weight="bold" fill="#047857">FK</text>
+<text x="1482" y="1424" font-size="13" fill="#111827">invitacion_id</text>
+<text x="1788" y="1424" font-size="11" fill="#6b7280" text-anchor="end">→ Invitacion · null = predeterminada</text>
+<rect x="1441" y="1432" width="358" height="26" fill="#f1f5f9"/>
+<text x="1482" y="1450" font-size="13" fill="#111827">anterior_minutos</text>
+<text x="1788" y="1450" font-size="11" fill="#6b7280" text-anchor="end">integer</text>
+<text x="1482" y="1476" font-size="13" fill="#111827">nuevo_minutos</text>
+<text x="1788" y="1476" font-size="11" fill="#6b7280" text-anchor="end">integer</text>
+<text x="215" y="347" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">cuenta de login · 0..1 : 0..1</text>
+<text x="215" y="347" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">cuenta de login · 0..1 : 0..1</text>
+<text x="1040" y="92" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">administra el terreno · 1 : 0..N</text>
+<text x="1040" y="92" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">administra el terreno · 1 : 0..N</text>
+<text x="1200" y="72" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">casas y deptos del terreno · 1 : 0..N</text>
+<text x="1200" y="72" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">casas y deptos del terreno · 1 : 0..N</text>
+<text x="1390" y="178" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">tiene</text>
+<text x="1390" y="178" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">tiene</text>
+<text x="1390" y="192" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">1 : 0..N</text>
+<text x="1390" y="192" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">1 : 0..N</text>
+<text x="930" y="278" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">departamentos</text>
+<text x="930" y="278" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">departamentos</text>
+<text x="930" y="292" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">0..1 : 0..N</text>
+<text x="930" y="292" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">0..1 : 0..N</text>
+<text x="1715" y="497" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">entradas · 1 : 0..N</text>
+<text x="1715" y="497" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">entradas · 1 : 0..N</text>
+<text x="1240" y="357" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">accesos del edificio · 0..1 : 0..N</text>
+<text x="1240" y="357" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">accesos del edificio · 0..1 : 0..N</text>
+<text x="1100" y="382" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">puerta propia · 0..1 : 0..N</text>
+<text x="1100" y="382" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">puerta propia · 0..1 : 0..N</text>
+<text x="655" y="417" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">personas de la vivienda · 0..1 : 0..N</text>
+<text x="655" y="417" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">personas de la vivienda · 0..1 : 0..N</text>
+<text x="1100" y="434" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">vínculo con el terreno · 1 : 0..N</text>
+<text x="1100" y="434" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">vínculo con el terreno · 1 : 0..N</text>
+<text x="930" y="578" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">tiene rol</text>
+<text x="930" y="578" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">tiene rol</text>
+<text x="930" y="592" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">0..N : 1</text>
+<text x="930" y="592" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">0..N : 1</text>
+<text x="930" y="698" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">permite usar</text>
+<text x="930" y="698" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">permite usar</text>
+<text x="930" y="712" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">1 : 1..N</text>
+<text x="930" y="712" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">1 : 1..N</text>
+<text x="1390" y="768" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">es usado en</text>
+<text x="1390" y="768" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">es usado en</text>
+<text x="1390" y="782" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">1 : 0..N</text>
+<text x="1390" y="782" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">1 : 0..N</text>
+<text x="470" y="518" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">recibe</text>
+<text x="470" y="518" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">recibe</text>
+<text x="470" y="532" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">1 : 0..N</text>
+<text x="470" y="532" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">1 : 0..N</text>
+<text x="470" y="658" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">otorga</text>
+<text x="470" y="658" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">otorga</text>
+<text x="470" y="672" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">0..1 : 0..N</text>
+<text x="470" y="672" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">0..1 : 0..N</text>
+<text x="165" y="847" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">es titular de · 1 : 0..N</text>
+<text x="165" y="847" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">es titular de · 1 : 0..N</text>
+<text x="395" y="897" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">intenta entrar (uid, movil) · 0..1 : 0..N</text>
+<text x="395" y="897" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">intenta entrar (uid, movil) · 0..1 : 0..N</text>
+<text x="470" y="1138" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">se lee en</text>
+<text x="470" y="1138" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">se lee en</text>
+<text x="470" y="1152" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">0..1 : 0..N</text>
+<text x="470" y="1152" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">0..1 : 0..N</text>
+<text x="715" y="867" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">justifica · 0..1 : 0..N</text>
+<text x="715" y="867" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">justifica · 0..1 : 0..N</text>
+<text x="1150" y="932" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">registra · 1 : 0..N</text>
+<text x="1150" y="932" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">registra · 1 : 0..N</text>
+<text x="1735" y="903" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">lector instalado</text>
+<text x="1735" y="903" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">lector instalado</text>
+<text x="1735" y="917" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">1 : 0..N</text>
+<text x="1735" y="917" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">1 : 0..N</text>
+<text x="1430" y="987" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">invitación para · 1 : 0..N</text>
+<text x="1430" y="987" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">invitación para · 1 : 0..N</text>
+<text x="700" y="1652" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">solicita invitaciones · 1 : 0..N</text>
+<text x="700" y="1652" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">solicita invitaciones · 1 : 0..N</text>
+<text x="930" y="1278" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">canje (qr)</text>
+<text x="930" y="1278" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">canje (qr)</text>
+<text x="930" y="1292" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">0..1 : 0..N</text>
+<text x="930" y="1292" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">0..1 : 0..N</text>
+<text x="715" y="1417" font-size="12" font-style="italic" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">confirma apertura · 1 : 0..1</text>
+<text x="715" y="1417" font-size="12" font-style="italic" text-anchor="start" fill="#1e3a8a">confirma apertura · 1 : 0..1</text>
+<text x="1866" y="1100" font-size="12" font-style="italic" text-anchor="middle" transform="rotate(-90 1866 1100)" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">duración predeterminada · 1 : 0..N</text>
+<text x="1866" y="1100" font-size="12" font-style="italic" text-anchor="middle" transform="rotate(-90 1866 1100)" fill="#1e3a8a">duración predeterminada · 1 : 0..N</text>
+<text x="1390" y="1298" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">ajustes</text>
+<text x="1390" y="1298" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">ajustes</text>
+<text x="1390" y="1312" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">0..1 : 0..N</text>
+<text x="1390" y="1312" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">0..1 : 0..N</text>
+<text x="1090" y="42" font-size="12" font-style="italic" text-anchor="middle" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">cambió la duración · 1 : 0..N</text>
+<text x="1090" y="42" font-size="12" font-style="italic" text-anchor="middle" fill="#1e3a8a">cambió la duración · 1 : 0..N</text>
+<rect x="60" y="1250" width="360" height="316" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="74" y="1276" font-size="12.5" fill="#111827" font-weight="bold" xml:space="preserve">Medios de acceso (RegistroAcceso.medio)</text>
+<text x="74" y="1298" font-size="12.5" fill="#111827" xml:space="preserve">uid: el lector (Dispositivo) se autentica con su clave;</text>
+<text x="74" y="1320" font-size="12.5" fill="#111827" xml:space="preserve">    el UID identifica la Credencial y su titular.</text>
+<text x="74" y="1342" font-size="12.5" fill="#111827" xml:space="preserve">movil: la persona sale del JWT (Cuenta → Persona).</text>
+<text x="74" y="1364" font-size="12.5" fill="#111827" xml:space="preserve">qr: Invitacion sin cuenta; persona_id = null.</text>
+<text x="74" y="1386" font-size="12.5" fill="#111827" font-weight="bold" xml:space="preserve">Roles (Rol.ambito)</text>
+<text x="74" y="1408" font-size="12.5" fill="#111827" xml:space="preserve">vivienda: propietario_admin · propietario ·</text>
+<text x="74" y="1430" font-size="12.5" fill="#111827" xml:space="preserve">    arrendatario · residente · invitado</text>
+<text x="74" y="1452" font-size="12.5" fill="#111827" xml:space="preserve">terreno: trabajador · operador (solo consulta)</text>
+<text x="74" y="1474" font-size="12.5" fill="#111827" font-weight="bold" xml:space="preserve">Invitación</text>
+<text x="74" y="1496" font-size="12.5" fill="#111827" xml:space="preserve">vence_en = emitida_en + duracion_minutos.</text>
+<text x="74" y="1518" font-size="12.5" fill="#111827" xml:space="preserve">Un solo uso: UPDATE condicional al canjear.</text>
+<text x="74" y="1540" font-size="12.5" fill="#111827" xml:space="preserve">El código no se guarda en el historial.</text>
+<text x="60" y="1708" font-size="12.5" fill="#111827"><tspan font-weight="bold" fill="#b45309">PK</tspan> clave primaria  <tspan font-weight="bold" fill="#047857">FK</tspan> clave foránea  <tspan font-weight="bold" fill="#7c3aed">UK</tspan> valor único · null = campo opcional · borde punteado = entidad prevista para la integración física</text>
+<text x="60" y="1732" font-size="12.5" fill="#6b7280">v7: medios uid | movil | qr; Dispositivo (lector UID), Invitacion (QR de un solo uso), AjusteDuracion (auditoría), duración predeterminada en Terreno, rol operador. Cuenta = auth_user de Django.</text>
+</svg>

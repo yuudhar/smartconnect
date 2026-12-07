@@ -90,15 +90,17 @@ Si tiene **vivienda**, es la puerta privada de esa casa o departamento.
 
 ## 2. Diagrama Entidad–Relación
 
-![Diagrama ER](docs/diagrama_er_v6.png)
+![Diagrama ER](docs/diagrama_er_v7.png)
 
-Fuente editable: [`docs/diagrama_er_v6.svg`](docs/diagrama_er_v6.svg).
+Fuente editable: [`docs/diagrama_er_v7.svg`](docs/diagrama_er_v7.svg). Se regenera con `python docs/generar_diagrama_er.py`, que antes de dibujar compara cada tabla con los modelos y se detiene si falta o sobra una columna. Modelo físico (tipos MariaDB, nulos, claves y restricciones de cada tabla): [`docs/modelo_fisico.md`](docs/modelo_fisico.md), generado con `python docs/generar_modelo_fisico.py`.
+
+- **v7** (cierre, sobre la v6): `RegistroAcceso.medio` pasa a `uid | movil | qr` (migración `accesos/0004` convierte `rfid → uid` y `app → movil`) y suma `distancia_m` e `invitacion_id`. Tablas nuevas: `Dispositivo` (lector UID con clave propia guardada como hash SHA-256), `Invitacion` (QR de un solo uso para un amigo sin cuenta, con vencimiento) y `AjusteDuracion` (auditoría de quién cambió la duración). `Terreno.duracion_invitacion_minutos` guarda la duración predeterminada (30 min, entre 1 y 1440). Rol nuevo `operador` (ámbito terreno, solo consulta).
 
 - **v6** (sobre la v5): `RegistroAcceso` es cada **intento de acceso** que registra `POST /api/intentos-acceso/`, con persona, punto, fecha, resultado, motivo y la autorización que lo justificó. El historial se ordena por `fecha_hora` y luego `id` (migración `accesos/0002`). No hay tablas nuevas: el modelo ya tenía las relaciones que pide la clase 4 (persona ↔ cuenta de Django, punto ↔ terreno, autorización ↔ persona y punto, intento ↔ persona, punto, fecha y resultado).
 - **v5** (sobre la v4): `Persona.documento_verificado` (el administrador del terreno revisó el documento de quien se registró; por ahora no se sube ningún archivo) y el rol `invitado` para las llaves. No hay tablas nuevas.
 - **v4** (sobre la v3): `Persona.usuario_id` → `auth_user` (cuenta de login, 1 : 0..1). Los permisos se calculan con `Autorizacion` y `Terreno.administrador`.
 
-Las versiones anteriores quedan en `docs/diagrama_er_v5.*`, `docs/diagrama_er_v4.*` y `docs/diagrama_er_v3.*`.
+Las versiones anteriores quedan en `docs/diagrama_er_v6.*`, `docs/diagrama_er_v5.*`, `docs/diagrama_er_v4.*` y `docs/diagrama_er_v3.*`.
 
 ### Entidades
 
@@ -210,9 +212,9 @@ Para ver los datos en el admin de Django: `python manage.py createsuperuser` y d
 |---|---|
 | `personas` | Persona, Credencial |
 | `viviendas` | Terreno, Edificio, Vivienda |
-| `accesos` | Rol, PuntoAcceso, Autorizacion, AutorizacionPunto, RegistroAcceso, AperturaDispositivo |
+| `accesos` | Rol, PuntoAcceso, Autorizacion, AutorizacionPunto, RegistroAcceso, AperturaDispositivo, Dispositivo, Invitacion, AjusteDuracion |
 
-- Esquema SQL generado desde las migraciones: [`docs/esquema_inicial.sql`](docs/esquema_inicial.sql)
+- Esquema SQL generado desde las migraciones: [`docs/esquema_inicial.sql`](docs/esquema_inicial.sql) · modelo físico: [`docs/modelo_fisico.md`](docs/modelo_fisico.md)
 - Datos ficticios exportados: [`docs/datos_iniciales.json`](docs/datos_iniciales.json) (incluye las cuentas de login; se cargan en una base recién migrada con `python manage.py loaddata docs/datos_iniciales.json`)
 
 ### Reglas que valida la base de datos
@@ -230,6 +232,8 @@ Para ver los datos en el admin de Django: `python manage.py createsuperuser` y d
 | La vivienda, el edificio y los puntos deben ser del mismo terreno | `clean()` |
 | No se puede dar acceso a la puerta de otra vivienda | `AutorizacionPunto.clean()` |
 | No se borra una persona, un terreno o un punto con historial | `on_delete=PROTECT` |
+| El código de una invitación y la clave (hash) de un lector son únicos | `unique=True` |
+| Una invitación vence después de emitirse; dura entre 1 y 1440 minutos | `CheckConstraint` + validadores |
 
 ### Datos ficticios cargados
 
@@ -239,12 +243,13 @@ Para ver los datos en el admin de Django: `python manage.py createsuperuser` y d
 | Terreno | 2 | Condominio Los Robles, Condominio El Bosque (ambos administrados por Carlos) |
 | Edificio | 2 | Torre A, Torre B (Los Robles) |
 | Vivienda | 5 | Deptos A-101, A-102, B-201 · Casa 7, Casa 3 (El Bosque) |
-| Rol | 5 | propietario_admin, propietario, arrendatario, residente, trabajador |
+| Rol | 7 | propietario_admin, propietario, arrendatario, residente, trabajador, invitado, operador |
 | PuntoAcceso | 10 | Peatonal Norte, Reja Vehicular, Portón Sur, Hall Torre A/B, Puerta A-101/A-102, Portón Principal, Peatonal El Bosque, Puerta Casa 7 |
 | Autorizacion | 9 | Ana (prop. admin ×2), Benjamín (arrendatario + prop. admin en otro terreno), Sofía (trabajadora), Pedro, Ema (residente), Valentina, Lucas (vencida) |
 | AutorizacionPunto | 28 | Puntos permitidos de cada autorización |
 | Credencial | 9 | Tarjetas y llaveros (la de Lucas, bloqueada) |
-| RegistroAcceso | 13 | Permitidos, denegados, credencial desconocida, por app con distancia |
+| RegistroAcceso | 13 | Permitidos y denegados: 8 por `uid` (incluye credencial desconocida) y 5 por `movil` con distancia |
+| Dispositivo | 4 | Lectores UID en Peatonal Norte, Hall Torre A, Portón Principal y Puerta Casa 7 |
 | AperturaDispositivo | 7 | `abrio` y un `sin_respuesta` |
 | Cuentas de login | 9 | Una por persona (`carlos`, `ana`, `benja`, `sofi`, `pedro`, `ema`, `vale`, `lucas`) y `admin` (personal de SmartConnect). Contraseña de todas: `Hola132!` |
 
