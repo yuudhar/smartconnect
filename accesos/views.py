@@ -1,8 +1,13 @@
+from django.db import transaction
 from django.db.models import Q
+from django.http import HttpResponse
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
+from rest_framework.renderers import BaseRenderer, JSONRenderer
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
@@ -12,15 +17,18 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from config.permisos import (AlcanceMixin, AsignacionPolitica, LlavePolitica, PuntoAccesoPolitica,
-                             RegistroAccesoPolitica, es_staff, persona_de, puede_otorgar_en)
+from config.permisos import (AjusteDuracionPolitica, AlcanceMixin, AsignacionPolitica, InvitacionPolitica, LlavePolitica,
+                             PuntoAccesoPolitica, RegistroAccesoPolitica, es_staff, persona_de, puede_otorgar_en)
 from config.protegido import BorradoProtegidoMixin
 
 from .autenticacion import EsLector, LectorAuthentication
 from .decision import decidir_acceso_movil, decidir_acceso_uid
-from .models import Autorizacion, PuntoAcceso, RegistroAcceso
-from .serializers import (AsignacionSerializer, IntentoAccesoSerializer, LecturaUidSerializer, LlaveSerializer,
-                          PuntoAccesoSerializer, SolicitudAccesoSerializer)
+from .invitaciones import canjear, generar_codigo, imagen_qr
+from .models import AjusteDuracion, Autorizacion, Invitacion, PuntoAcceso, RegistroAcceso
+from .serializers import (AjusteDuracionSerializer, AsignacionSerializer, CanjeInvitacionSerializer, DuracionSerializer,
+                          IntentoAccesoSerializer, InvitacionCreadaSerializer, InvitacionSerializer,
+                          LecturaUidSerializer, LlaveSerializer, PuntoAccesoSerializer, SolicitudAccesoSerializer,
+                          SolicitudInvitacionSerializer)
 
 
 class PuntoAccesoViewSet(AlcanceMixin, BorradoProtegidoMixin, ModelViewSet):
@@ -296,3 +304,174 @@ class AccesoUidView(APIView):
         intento.full_clean()
         intento.save()
         return Response(IntentoAccesoSerializer(intento).data, status=status.HTTP_201_CREATED)
+
+
+# ---------------------------------------------------------------- invitaciones QR
+
+
+class PNGRenderer(BaseRenderer):
+    """Permite pedir /qr/ con Accept: image/png. Los errores (401/403/404) se siguen enviando en JSON."""
+
+    media_type = "image/png"
+    format = "png"
+    charset = None
+    render_style = "binary"
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        if isinstance(data, bytes):
+            return data
+        if renderer_context and renderer_context.get("response") is not None:
+            renderer_context["response"]["Content-Type"] = "application/json"
+        return JSONRenderer().render(data)
+
+
+class InvitacionViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
+                        GenericViewSet):
+    """Invitaciones QR (requieren JWT).
+
+    POST  /api/invitaciones/                    {"nombre_invitado": "Camila Soto", "acceso": 12} → 201
+    GET   /api/invitaciones/                    las que pidió (o las de sus terrenos, si es administrador)
+    GET   /api/invitaciones/{id}/               detalle con estado y código
+    GET   /api/invitaciones/{id}/qr/            imagen PNG del QR (contiene codigo_qr)
+    POST  /api/invitaciones/{id}/revocar/       el solicitante o el administrador del terreno
+    PATCH /api/invitaciones/{id}/duracion/      {"duracion_minutos": 60} solo el administrador del terreno
+    Filtros: ?estado=vigente|utilizada|revocada|vencida, ?acceso=<id>. Orden: ?ordering=emitida_en|vence_en|id.
+    """
+
+    serializer_class = InvitacionSerializer
+    politica = InvitacionPolitica()
+    ordering_fields = ["id", "emitida_en", "vence_en", "nombre_invitado"]
+    ordering = ["-emitida_en", "-id"]
+    CAMPOS_DEL_SERVIDOR = {"duracion_minutos", "vence_en", "emitida_en", "codigo_qr", "codigo", "estado",
+                           "solicitante", "link_qr"}
+
+    def get_queryset(self):
+        qs = Invitacion.objects.select_related("solicitante", "punto_acceso__terreno")
+        p = self.request.query_params
+        if self.action == "list":
+            ahora = timezone.now()
+            estado = p.get("estado")
+            if estado == "vencida":
+                qs = qs.filter(estado=Invitacion.Estado.VIGENTE, vence_en__lte=ahora)
+            elif estado == Invitacion.Estado.VIGENTE:
+                qs = qs.filter(estado=estado, vence_en__gt=ahora)
+            elif estado in (Invitacion.Estado.UTILIZADA, Invitacion.Estado.REVOCADA):
+                qs = qs.filter(estado=estado)
+            elif estado:
+                raise ValidationError({"estado": "Usa vigente, utilizada, revocada o vencida."})
+            if p.get("acceso"):
+                if not p["acceso"].isdigit():
+                    raise ValidationError({"acceso": "Debe ser un id numérico."})
+                qs = qs.filter(punto_acceso_id=int(p["acceso"]))
+        return self.limitar_alcance(qs)
+
+    def create(self, request, *args, **kwargs):
+        persona = persona_de(request.user)
+        if persona is None:
+            raise PermissionDenied("Tu cuenta no está vinculada a una persona activa: no puede invitar.")
+        enviados = sorted(self.CAMPOS_DEL_SERVIDOR & set(request.data))
+        if enviados:
+            raise ValidationError({c: "Lo decide el servidor: no se envía." for c in enviados})
+        solicitud = SolicitudInvitacionSerializer(data=request.data)
+        solicitud.is_valid(raise_exception=True)
+        punto = solicitud.validated_data["acceso"]
+        if not self.politica.puede_crear(request.user, solicitud.validated_data):
+            raise PermissionDenied("Solo el administrador del terreno o un propietario administrador que tenga "
+                                   "ese acceso puede invitar por él.")
+        invitacion = Invitacion(solicitante=persona, nombre_invitado=solicitud.validated_data["nombre_invitado"],
+                                punto_acceso=punto, codigo=generar_codigo(), emitida_en=timezone.now(),
+                                duracion_minutos=punto.terreno.duracion_invitacion_minutos)
+        invitacion.calcular_vencimiento()
+        invitacion.full_clean()
+        invitacion.save()
+        datos = InvitacionCreadaSerializer(invitacion, context={"request": request}).data
+        return Response(datos, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["get"], renderer_classes=[JSONRenderer, PNGRenderer])
+    def qr(self, request, pk=None):
+        invitacion = self.get_object()                   # 403 si no es el solicitante ni el administrador
+        return HttpResponse(imagen_qr(invitacion.codigo), content_type="image/png")
+
+    @action(detail=True, methods=["post"])
+    def revocar(self, request, pk=None):
+        invitacion = self.get_object()
+        with transaction.atomic():
+            revocadas = (Invitacion.objects.filter(pk=invitacion.pk, estado=Invitacion.Estado.VIGENTE,
+                                                   vence_en__gt=timezone.now())
+                         .update(estado=Invitacion.Estado.REVOCADA, revocada_en=timezone.now(),
+                                 revocada_por=request.user))
+        invitacion.refresh_from_db()
+        if not revocadas:
+            raise ValidationError({"estado": f"No se puede revocar: la invitación está {invitacion.estado_actual}."})
+        return Response(self.get_serializer(invitacion).data)
+
+    @action(detail=True, methods=["patch", "post"])
+    def duracion(self, request, pk=None):
+        invitacion = self.get_object()
+        if not self.politica.es_admin_de(request.user, invitacion):
+            raise PermissionDenied("Solo el administrador del terreno ajusta la duración de una invitación.")
+        nueva = DuracionSerializer(data=request.data)
+        nueva.is_valid(raise_exception=True)
+        minutos = nueva.validated_data["duracion_minutos"]
+        with transaction.atomic():
+            invitacion = Invitacion.objects.select_for_update().get(pk=invitacion.pk)
+            if invitacion.estado_actual != Invitacion.Estado.VIGENTE:
+                raise ValidationError({"estado": f"Solo se ajusta una invitación vigente: está {invitacion.estado_actual}."})
+            anterior = invitacion.duracion_minutos
+            invitacion.duracion_minutos = minutos
+            invitacion.calcular_vencimiento()            # desde la MISMA emisión: no se reinicia el plazo
+            invitacion.full_clean()
+            invitacion.save(update_fields=["duracion_minutos", "vence_en"])
+            AjusteDuracion.objects.create(cambiado_por=request.user, terreno_id=invitacion.punto_acceso.terreno_id,
+                                          invitacion=invitacion, anterior_minutos=anterior, nuevo_minutos=minutos)
+        return Response(self.get_serializer(invitacion).data)
+
+
+class AjusteDuracionViewSet(AlcanceMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
+    """GET /api/ajustes-duracion/: auditoría de cambios de duración (quién, cuándo, anterior y nuevo).
+
+    La ve el administrador de ese terreno y el personal. Filtros: ?terreno=<id>, ?invitacion=<id>.
+    """
+
+    serializer_class = AjusteDuracionSerializer
+    politica = AjusteDuracionPolitica()
+    ordering_fields = ["id", "fecha_hora"]
+    ordering = ["-fecha_hora", "-id"]
+
+    def get_queryset(self):
+        qs = AjusteDuracion.objects.select_related("cambiado_por")
+        p = self.request.query_params
+        for param in ("terreno", "invitacion"):
+            if self.action == "list" and p.get(param):
+                if not p[param].isdigit():
+                    raise ValidationError({param: "Debe ser un id numérico."})
+                qs = qs.filter(**{f"{param}_id": int(p[param])})
+        return self.limitar_alcance(qs)
+
+
+class AccesoInvitacionView(APIView):
+    """POST /api/accesos/invitacion/  PÚBLICO (sin JWT): canje del QR en el acceso.
+
+    Body: {"codigo_qr": "...", "acceso": 12}. Responde 201 con el intento (permitido o denegado):
+    - permitido: datos mínimos del invitado y la invitación queda "utilizada".
+    - denegado: solo resultado y motivo, sin datos personales. Puerta incorrecta, vencida o revocada NO consumen.
+    Código desconocido también queda como intento denegado (sin persona). Cuerpo inválido 400, acceso inexistente 404.
+    Limitado a pocos intentos por minuto por IP (429 si se excede).
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "canje_invitacion"
+
+    def post(self, request):
+        datos = CanjeInvitacionSerializer(data=request.data)
+        datos.is_valid(raise_exception=True)
+        punto = get_object_or_404(PuntoAcceso.objects.select_related("terreno"), pk=datos.validated_data["acceso"])
+        intento, invitacion = canjear(datos.validated_data["codigo_qr"], punto)
+        respuesta = {"intento_id": intento.pk, "resultado": intento.resultado, "motivo": intento.motivo,
+                     "acceso": {"id": punto.pk, "nombre": punto.nombre}}
+        if intento.resultado == RegistroAcceso.Resultado.PERMITIDO:
+            respuesta["persona"] = {"nombre": invitacion.nombre_invitado, "tipo": "invitado"}
+            respuesta["invitacion_estado"] = invitacion.estado
+        return Response(respuesta, status=status.HTTP_201_CREATED)

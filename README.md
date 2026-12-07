@@ -507,7 +507,7 @@ El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para 
 
 ## 9. Colección de Apidog y pruebas
 
-Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a O**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
+Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a P**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
 
 1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
@@ -526,16 +526,17 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | J · Bloquear y permitir | Carlos bloquea a Ana: su mismo token pasa a 401, no puede renovarlo ni entrar; al permitirla vuelve |
 | K · Intentos e historial | Residente autorizado (permitido), residente sin permiso (denegado), trabajador sin vivienda (permitido), 400/404/405, sin token 401, historial propio, administrador con filtros y 2 páginas |
 | L · Semillas | Los escenarios de `semillas`: `residente.demo`, `trabajador.demo`, `sinpermiso.demo` y `admin.demo01` con más de 100 intentos en varias páginas |
+| P · Invitaciones QR | Crear (contrato y 30 min), QR en PNG, duración impuesta 400, acceso ajeno 403, canje permitido, segundo canje denegado, registro persistido, puerta distinta no consume, código desconocido, revocar, ajuste sin permiso 403, ajuste a 60, duración inválida, ajustar una usada, predeterminado a 45, auditoría |
 | O · Lector UID y credenciales | Tarjeta activa → permitido, bloqueada → denegado, titular sin permiso → denegado, trabajador sin vivienda, UID desconocido sin persona, 401 sin clave / clave mala / JWT de otra persona, 400, registro persistido, UID único y credenciales |
 | N · Acceso móvil | Con permiso → permitido, sin permiso para esa puerta → denegado (ambos 201 y guardados), trabajador sin vivienda, fuera de rango, `medio` enviado por el cliente 400, sin token 401, acceso inexistente 404, historial `?medio=movil` |
 | M · Cierre | `/api/info/` sin token, dos páginas, orden ascendente y descendente, desempate por id, atributo no permitido 400, objeto y ruta inexistentes 404, nombre corto 400 |
 
-Verificado: las 198 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
+Verificado: las 230 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 165 pruebas
+python manage.py test        # 193 pruebas (1 se salta en SQLite: el canje simultáneo con hilos, que corre en MariaDB)
 ```
 
 | Archivo | Qué prueba |
@@ -550,6 +551,7 @@ python manage.py test        # 165 pruebas
 | `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar, relaciones válidas, escenarios y administrador demo |
 | `accesos/tests_movil.py` | Acceso móvil: las dos pruebas obligatorias con registro persistido, trabajador, cercanía simulada, 400/401/404/405, el cliente no elige `medio`, filtro `?medio=` |
 | `accesos/tests_uid.py` | Lector UID (pruebas obligatorias, autenticación del lector, JWT no suplanta, contrato), credenciales (UID único, emitir y bloquear, permisos) y perfil operador |
+| `accesos/tests_invitaciones.py` | Invitaciones: contrato, quién invita, el cliente no impone la duración, código y QR solo para solicitante y administrador, canje (permitido, reutilizado, desconocido, puerta distinta, vencida, revocada), carrera simulada, límite 429, duración y auditoría; en MariaDB, 5 canjes simultáneos reales |
 | `config/tests.py` | `/api/info/` pública, todos los listados paginados, dos páginas, orden asc/desc con desempate, 400 por atributo no permitido, 404 JSON de ruta y objeto (con `DEBUG=False`), nombres de al menos 3 caracteres |
 
 ## 10. Cierre: información, paginación, ordenamiento y errores
@@ -706,3 +708,60 @@ Emite y bloquea el administrador del terreno donde el titular tiene un vínculo 
 ### Perfil operador
 
 Rol `operador` (ámbito terreno), asignado con una autorización del terreno. **Consulta** los maestros de ese terreno (personas, viviendas, edificios, puntos de acceso, credenciales), pero **no crea ni modifica nada** (403) y no ve otros terrenos. Las operaciones de ingreso se siguen decidiendo con las reglas del dominio. Se define en `config/permisos.py` (`ids_terrenos_operados`, `ids_terrenos_consulta`).
+
+## 13. Invitaciones QR
+
+El propietario administrador invita a un amigo **sin cuenta** por un acceso que él tiene. La API guarda **solicitante** (persona con cuenta) e **invitado** (solo el nombre) por separado. El código es aleatorio (64 caracteres hexadecimales), sirve **una sola vez** y vence según la duración del terreno.
+
+### Crear: `POST /api/invitaciones/` (JWT)
+
+```json
+{"nombre_invitado": "Camila Soto", "acceso": 1}
+```
+
+Respuesta **201**:
+
+```json
+{"id": 42, "nombre_invitado": "Camila Soto", "acceso": 1, "duracion_minutos": 30,
+ "vence_en": "2026-12-05T12:30:00-03:00", "link_qr": "https://.../api/invitaciones/42/qr/", "codigo_qr": "9f2c…(64)"}
+```
+
+- **Quién invita** (`puede_invitar` en `accesos/invitaciones.py`): el administrador del terreno, o un propietario administrador **vigente que tenga ese acceso**. Propietarios normales, arrendatarios, residentes, trabajadores e invitados → **403**.
+- **La duración la pone el servidor**: la del terreno (`Terreno.duracion_invitacion_minutos`, 30 por defecto). Si el cliente manda `duracion_minutos`, `vence_en`, `codigo_qr` o `estado` → **400**. `vence_en = emitida_en + duración`.
+- **El código solo lo ven** el solicitante, el administrador del terreno y el personal (`GET /api/invitaciones/{id}/` y `GET /api/invitaciones/{id}/qr/`). Conocer el id no da acceso (**403**). Compartir el QR con el invitado lo hace el solicitante.
+- `GET /api/invitaciones/{id}/qr/` devuelve un **PNG** con el mismo `codigo_qr` dentro (librerías `qrcode` + `pypng`, en Python puro).
+- Listado `GET /api/invitaciones/`: paginado, `?estado=vigente|utilizada|revocada|vencida`, `?acceso=`, `?ordering=emitida_en|vence_en|id|nombre_invitado` (por defecto, la más reciente primero).
+
+### Canje público: `POST /api/accesos/invitacion/` (SIN JWT)
+
+```json
+{"codigo_qr": "9f2c…", "acceso": 1}
+```
+
+Revisa en este orden (`motivo_de_rechazo`): código desconocido → acceso distinto → revocada → ya utilizada → vencida → acceso deshabilitado → el solicitante ya no tiene ese acceso. **Nada de eso consume la invitación**: una puerta equivocada no gasta el único ingreso. Responde **201** con el intento:
+
+```json
+{"intento_id": 85, "resultado": "permitido", "motivo": "Invitación vigente",
+ "persona": {"nombre": "Camila Soto", "tipo": "invitado"}, "acceso": {"id": 1, "nombre": "Peatonal Norte"},
+ "invitacion_estado": "utilizada"}
+```
+
+En un rechazo solo vienen `intento_id`, `resultado`, `motivo` y `acceso`, **sin datos personales**. Un código desconocido también queda como intento denegado, sin persona. En el historial se guarda la **invitación** (con su solicitante e invitado), pero **nunca el código**. Cuerpo inválido → **400**; acceso inexistente → **404**; más de 30 canjes por minuto desde la misma IP → **429** (`LIMITE_CANJE_QR` en el `.env`).
+
+**Un solo uso, aunque lleguen dos canjes juntos** (`canjear` en `accesos/invitaciones.py`): dentro de `transaction.atomic()` se hace un **UPDATE condicional** `WHERE estado='vigente' AND vence_en > ahora`. La base de datos garantiza que solo una petición actualiza la fila; la otra actualiza 0 filas y queda *Invitación ya utilizada*. El consumo y el intento se guardan en la misma transacción. Para probarlo: `python docs/prueba_canje_simultaneo.py --base http://127.0.0.1:8000 --usuario ana --acceso 1` (lanza 5 canjes a la vez; debe salir 1 permitido).
+
+### Revocar: `POST /api/invitaciones/{id}/revocar/`
+
+El solicitante de su propia invitación o el administrador del terreno. Solo una vigente; una utilizada, vencida o ya revocada → **400** (no se reactivan).
+
+### Duración
+
+| Qué | Endpoint | Quién | Efecto |
+|---|---|---|---|
+| Predeterminada del terreno | `POST /api/terrenos/{id}/duracion-invitaciones/` `{"duracion_minutos": 45}` | Administrador del terreno (o personal) | Solo las invitaciones **nuevas** |
+| Una invitación vigente | `PATCH /api/invitaciones/{id}/duracion/` `{"duracion_minutos": 60}` | Administrador del terreno (o personal) | Recalcula `vence_en` **desde la misma emisión**; el QR original usa el nuevo vencimiento |
+
+- Límites: número entero de **1 a 1440 minutos** (24 horas). Fuera de eso, `0`, negativos o texto → **400**.
+- El solicitante no ajusta la duración (**403**). Una invitación utilizada, revocada o vencida no se ajusta (**400**).
+- **Auditoría** (`AjusteDuracion`): cada cambio guarda quién (cuenta), cuándo, el terreno, la invitación (si aplica) y los minutos anterior y nuevo. Se consulta en `GET /api/ajustes-duracion/` (administrador del terreno y personal).
+- `duracion_invitacion_minutos` aparece en `GET /api/terrenos/`, pero no se cambia con `PATCH /api/terrenos/{id}/` (para que siempre quede auditado).

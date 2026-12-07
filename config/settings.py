@@ -95,6 +95,9 @@ else:
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
+            # Cada transacción toma el bloqueo de escritura al empezar: si dos canjes del mismo QR llegan juntos,
+            # el segundo espera al primero (en vez de fallar con "database is locked").
+            "OPTIONS": {"transaction_mode": "IMMEDIATE"},
         }
     }
 
@@ -158,6 +161,8 @@ REST_FRAMEWORK = {
     # Todos los listados: paginados (10 por página) y ordenables con ?ordering= (desempate por id)
     "DEFAULT_PAGINATION_CLASS": "config.paginacion.Paginacion",
     "DEFAULT_FILTER_BACKENDS": ["config.orden.OrdenConDesempate"],
+    # Límite de intentos del canje público de invitaciones (por IP): POST /api/accesos/invitacion/
+    "DEFAULT_THROTTLE_RATES": {"canje_invitacion": texto("LIMITE_CANJE_QR", "30/min")},
 }
 
 SIMPLE_JWT = {

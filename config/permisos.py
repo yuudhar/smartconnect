@@ -371,6 +371,7 @@ class RegistroAccesoPolitica(Politica):
         if persona is None:
             return qs.none()
         return qs.filter(Q(persona=persona) | Q(autorizacion__otorgada_por=persona)
+                         | Q(invitacion__solicitante=persona)       # los canjes de sus invitaciones
                          | Q(punto_acceso__terreno_id__in=ids_terrenos_administrados(user)))
 
     def puede_ver(self, user, obj):
@@ -381,6 +382,7 @@ class RegistroAccesoPolitica(Politica):
             return False
         return (obj.persona_id == persona.pk
                 or (obj.autorizacion is not None and obj.autorizacion.otorgada_por_id == persona.pk)
+                or (obj.invitacion is not None and obj.invitacion.solicitante_id == persona.pk)
                 or obj.punto_acceso.terreno_id in ids_terrenos_administrados(user))
 
 
@@ -424,6 +426,45 @@ class CredencialPolitica(Politica):
         if datos is None:
             return bool(ids_terrenos_administrados(user))
         return datos["persona"].pk in ids_personas_de_mis_terrenos(user)
+
+
+class InvitacionPolitica(Politica):
+    """Invitaciones QR. Las ve (con su código) solo el solicitante, el administrador del terreno y el personal:
+    conocer el id no da acceso. Crea el propietario administrador que tiene ese acceso o el administrador del
+    terreno. Revoca el solicitante o el administrador. La duración la ajusta solo el administrador del terreno.
+    """
+
+    def visibles(self, user, qs):
+        if es_staff(user):
+            return qs
+        persona = persona_de(user)
+        if persona is None:
+            return qs.none()
+        return qs.filter(Q(solicitante=persona) | Q(punto_acceso__terreno_id__in=ids_terrenos_administrados(user)))
+
+    def es_admin_de(self, user, obj):
+        return es_staff(user) or obj.punto_acceso.terreno_id in ids_terrenos_administrados(user)
+
+    def puede_ver(self, user, obj):
+        persona = persona_de(user)
+        return (persona is not None and obj.solicitante_id == persona.pk) or self.es_admin_de(user, obj)
+
+    puede_modificar = puede_ver          # revocar: el solicitante o el administrador
+
+    def puede_crear(self, user, datos=None):
+        persona = persona_de(user)
+        if datos is None:
+            return persona is not None
+        from accesos.invitaciones import puede_invitar
+        return puede_invitar(persona, datos["acceso"])
+
+
+class AjusteDuracionPolitica(Politica):
+    def visibles(self, user, qs):
+        return qs if es_staff(user) else qs.filter(terreno_id__in=ids_terrenos_administrados(user))
+
+    def puede_ver(self, user, obj):
+        return es_staff(user) or obj.terreno_id in ids_terrenos_administrados(user)
 
 
 class PermisoDeAlcance(BasePermission):

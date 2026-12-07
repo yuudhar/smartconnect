@@ -6,11 +6,11 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from config.permisos import (autorizaciones_vigentes, es_staff, persona_de, puede_otorgar_en)
-from viviendas.models import Vivienda
+from viviendas.models import DURACION_MAXIMA, DURACION_MINIMA, Vivienda
 
 from personas.serializers import CuentaNuevaSerializer, texto_obligatorio
 
-from .models import Autorizacion, AutorizacionPunto, PuntoAcceso, RegistroAcceso, Rol
+from .models import AjusteDuracion, Autorizacion, AutorizacionPunto, Invitacion, PuntoAcceso, RegistroAcceso, Rol
 
 
 def autorizaciones_vigentes_de(vivienda):
@@ -287,11 +287,14 @@ class IntentoAccesoSerializer(serializers.ModelSerializer):
     vivienda = serializers.CharField(source="autorizacion.vivienda.codigo", read_only=True, default=None)
     rol = serializers.CharField(source="autorizacion.rol.nombre", read_only=True, default=None)
     otorgada_por = serializers.StringRelatedField(source="autorizacion.otorgada_por", read_only=True, default=None)
+    invitado = serializers.CharField(source="invitacion.nombre_invitado", read_only=True, default=None)
+    solicitante = serializers.StringRelatedField(source="invitacion.solicitante", read_only=True, default=None)
 
     class Meta:
         model = RegistroAcceso
         fields = ("id", "acceso", "acceso_nombre", "fecha", "resultado", "motivo", "sentido", "medio", "persona",
-                  "persona_nombre", "terreno", "vivienda", "rol", "otorgada_por", "uid_recibido", "distancia_m")
+                  "persona_nombre", "terreno", "vivienda", "rol", "otorgada_por", "uid_recibido", "distancia_m",
+                  "invitacion", "invitado", "solicitante")
         read_only_fields = fields
 
 
@@ -317,3 +320,83 @@ class SolicitudAccesoSerializer(serializers.Serializer):
                                       default=RegistroAcceso.Sentido.ENTRADA)
     distancia_m = serializers.DecimalField(max_digits=8, decimal_places=2, min_value=0, required=False,
                                            help_text="Cercanía simulada en metros (opcional)")
+
+
+# ---------------------------------------------------------------- invitaciones QR
+
+
+class SolicitudInvitacionSerializer(serializers.Serializer):
+    """Lo único que manda quien invita: el nombre del amigo y el acceso. La duración NO la elige el cliente."""
+
+    nombre_invitado = serializers.CharField(max_length=80)
+    acceso = serializers.PrimaryKeyRelatedField(queryset=PuntoAcceso.objects.select_related("terreno"))
+
+    def validate_nombre_invitado(self, value):
+        return texto_obligatorio(value)
+
+    def validate_acceso(self, punto):
+        if not punto.activo:
+            raise serializers.ValidationError(f"'{punto.nombre}' está desactivado.")
+        return punto
+
+
+def link_qr(invitacion, request):
+    from django.urls import reverse
+    return request.build_absolute_uri(reverse("invitacion-qr", args=[invitacion.pk]))
+
+
+class InvitacionCreadaSerializer(serializers.ModelSerializer):
+    """Respuesta 201 de POST /api/invitaciones/ (contrato del documento de requerimientos)."""
+
+    acceso = serializers.IntegerField(source="punto_acceso_id")
+    codigo_qr = serializers.CharField(source="codigo")
+    link_qr = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Invitacion
+        fields = ("id", "nombre_invitado", "acceso", "duracion_minutos", "vence_en", "link_qr", "codigo_qr")
+
+    def get_link_qr(self, obj):
+        return link_qr(obj, self.context["request"])
+
+
+class InvitacionSerializer(InvitacionCreadaSerializer):
+    """Detalle y listado: lo mismo más el estado y quién la pidió. Solo lo ven el solicitante y el administrador."""
+
+    acceso_nombre = serializers.CharField(source="punto_acceso.nombre", read_only=True)
+    solicitante_nombre = serializers.StringRelatedField(source="solicitante", read_only=True)
+    estado = serializers.CharField(source="estado_actual", read_only=True)
+
+    class Meta(InvitacionCreadaSerializer.Meta):
+        fields = ("id", "nombre_invitado", "acceso", "acceso_nombre", "solicitante", "solicitante_nombre",
+                  "emitida_en", "duracion_minutos", "vence_en", "estado", "usada_en", "revocada_en",
+                  "link_qr", "codigo_qr")
+        read_only_fields = fields
+
+
+class DuracionSerializer(serializers.Serializer):
+    """Nueva duración en minutos: número entero positivo, de 1 a 1440 (24 horas)."""
+
+    duracion_minutos = serializers.IntegerField(min_value=DURACION_MINIMA, max_value=DURACION_MAXIMA)
+
+
+class CanjeInvitacionSerializer(serializers.Serializer):
+    codigo_qr = serializers.CharField(max_length=128)
+    acceso = serializers.IntegerField(min_value=1)
+
+    def validate_codigo_qr(self, value):
+        return value.strip().lower()
+
+
+class AjusteDuracionSerializer(serializers.ModelSerializer):
+    cambiado_por = serializers.CharField(source="cambiado_por.username", read_only=True)
+    tipo = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AjusteDuracion
+        fields = ("id", "fecha_hora", "cambiado_por", "tipo", "terreno", "invitacion", "anterior_minutos",
+                  "nuevo_minutos")
+        read_only_fields = fields
+
+    def get_tipo(self, obj):
+        return "invitacion" if obj.invitacion_id else "predeterminada del terreno"

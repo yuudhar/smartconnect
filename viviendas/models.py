@@ -1,9 +1,15 @@
 from django.core.exceptions import ValidationError
-from django.core.validators import MinLengthValidator
+from django.core.validators import MaxValueValidator, MinLengthValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
 from personas.models import Persona
+
+
+# Invitaciones QR: 30 minutos por defecto; límites permitidos de 1 minuto a 24 horas
+DURACION_INVITACION_PREDETERMINADA = 30
+DURACION_MINIMA = 1
+DURACION_MAXIMA = 24 * 60
 
 
 class Terreno(models.Model):
@@ -19,6 +25,10 @@ class Terreno(models.Model):
     longitud = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     activo = models.BooleanField(default=True)
     creado_en = models.DateTimeField(auto_now_add=True)
+    # Duración de las invitaciones QR nuevas de este terreno (la cambia el administrador del terreno)
+    duracion_invitacion_minutos = models.PositiveIntegerField(
+        default=DURACION_INVITACION_PREDETERMINADA,
+        validators=[MinValueValidator(DURACION_MINIMA), MaxValueValidator(DURACION_MAXIMA)])
 
     def __str__(self):
         return self.nombre

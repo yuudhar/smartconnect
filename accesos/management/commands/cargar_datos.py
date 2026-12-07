@@ -15,8 +15,8 @@ from django.core.management.color import no_style
 from django.db import connection, transaction
 from django.utils import timezone
 
-from accesos.models import (AperturaDispositivo, Autorizacion, AutorizacionPunto, Dispositivo, PuntoAcceso,
-                            RegistroAcceso, Rol)
+from accesos.models import (AjusteDuracion, AperturaDispositivo, Autorizacion, AutorizacionPunto, Dispositivo,
+                            Invitacion, PuntoAcceso, RegistroAcceso, Rol)
 from personas.models import Credencial, Persona
 from viviendas.models import Edificio, Terreno, Vivienda
 
@@ -60,7 +60,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **opts):
-        modelos = (AperturaDispositivo, RegistroAcceso, AutorizacionPunto, Autorizacion, Dispositivo, PuntoAcceso,
+        modelos = (AperturaDispositivo, RegistroAcceso, AjusteDuracion, Invitacion, AutorizacionPunto, Autorizacion,
+                   Dispositivo, PuntoAcceso,
                    Rol, Vivienda, Edificio, Terreno, Credencial, Persona)
         if Persona.objects.exists() and not opts["reset"]:
             raise CommandError("La base ya tiene datos. Usa --reset para borrar y volver a cargar.")

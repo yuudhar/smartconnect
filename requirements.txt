@@ -5,3 +5,5 @@ djangorestframework_simplejwt==5.5.1
 PyJWT==2.15.1
 sqlparse==0.6.1
 whitenoise==6.12.0
+qrcode==8.2
+pypng==0.20220715.0
