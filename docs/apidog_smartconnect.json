@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SmartConnect · API completa (A–O)",
+    "name": "SmartConnect · API completa (A–P)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Antes de empezar: python manage.py cargar_datos --reset y python manage.py runserver. Ejecutar cada carpeta EN ORDEN. Cada carpeta empieza con un login que guarda el token en {{access}}. Cuentas de prueba: ana, benja, carlos, sofi, pedro, ema, vale, lucas y admin; clave Hola132!."
   },
@@ -83,6 +83,50 @@
     },
     {
       "key": "intento_uid",
+      "value": ""
+    },
+    {
+      "key": "inv1",
+      "value": ""
+    },
+    {
+      "key": "codigo1",
+      "value": ""
+    },
+    {
+      "key": "inv2",
+      "value": ""
+    },
+    {
+      "key": "codigo2",
+      "value": ""
+    },
+    {
+      "key": "inv3",
+      "value": ""
+    },
+    {
+      "key": "codigo3",
+      "value": ""
+    },
+    {
+      "key": "inv4",
+      "value": ""
+    },
+    {
+      "key": "codigo4",
+      "value": ""
+    },
+    {
+      "key": "inv5",
+      "value": ""
+    },
+    {
+      "key": "codigo5",
+      "value": ""
+    },
+    {
+      "key": "intento_qr",
       "value": ""
     }
   ],
@@ -9535,6 +9579,1585 @@
                   "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
                   "var r = pm.response.json().results;",
                   "pm.test(\"Todos por UID\", function () { pm.expect(r.length > 0 && r.every(function (x) { return x.medio === \"uid\"; })).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "P · Invitaciones QR",
+      "item": [
+        {
+          "name": "01 Login (ana)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Ana invita a Camila por Peatonal Norte (30 min)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Camila Soto\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Contrato: id, nombre_invitado, acceso, duracion_minutos, vence_en, link_qr, codigo_qr\", function () { pm.expect(Object.keys(j).sort()).to.eql([\"acceso\",\"codigo_qr\",\"duracion_minutos\",\"id\",\"link_qr\",\"nombre_invitado\",\"vence_en\"]); });",
+                  "pm.test(\"Duración 30 minutos (la pone el servidor)\", function () { pm.expect(j.duracion_minutos).to.eql(30); });",
+                  "pm.test(\"link_qr apunta a la imagen\", function () { pm.expect(j.link_qr.indexOf(\"/api/invitaciones/\" + j.id + \"/qr/\") > 0).to.be.ok; });",
+                  "pm.collectionVariables.set(\"inv1\", j.id); pm.collectionVariables.set(\"codigo1\", j.codigo_qr);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Detalle: estado vigente y emisión + 30 min",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv1}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv1}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Vigente, vence 30 minutos después de emitir\", function () { pm.expect(j.estado === \"vigente\" && (new Date(j.vence_en) - new Date(j.emitida_en)) === 30 * 60 * 1000).to.be.ok; });",
+                  "pm.test(\"Solicitante e invitado por separado\", function () { pm.expect(j.solicitante_nombre === \"Ana Rojas Pinto\" && j.nombre_invitado === \"Camila Soto\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Imagen QR (PNG)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Accept",
+                "value": "image/png"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv1}}/qr/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv1}}",
+                "qr"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Es una imagen PNG\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"image/png\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 La duración no la impone el cliente → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Camila Soto\",\n  \"acceso\": 1,\n  \"duracion_minutos\": 600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Lo decide el servidor\", function () { pm.expect(!!pm.response.json().duracion_minutos).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Acceso que Ana no tiene (Hall Torre B) → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Camila Soto\",\n  \"acceso\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 QR PERMITIDO: canje público (sin token) de la invitación vigente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo1}}\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado permitido\", function () { pm.expect(j.resultado).to.eql(\"permitido\"); });",
+                  "pm.test(\"Motivo: Invitación vigente\", function () { pm.expect(j.motivo).to.eql(\"Invitación vigente\"); });",
+                  "pm.test(\"Datos mínimos del invitado\", function () { pm.expect(j.persona.nombre === \"Camila Soto\" && j.persona.tipo === \"invitado\").to.be.ok; });",
+                  "pm.test(\"Invitación utilizada\", function () { pm.expect(j.invitacion_estado).to.eql(\"utilizada\"); });",
+                  "pm.collectionVariables.set(\"intento_qr\", j.intento_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 QR DENEGADO: segundo canje del mismo código",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo1}}\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado\", function () { pm.expect(j.resultado).to.eql(\"denegado\"); });",
+                  "pm.test(\"Motivo: Invitación ya utilizada\", function () { pm.expect(j.motivo).to.eql(\"Invitación ya utilizada\"); });",
+                  "pm.test(\"Rechazo sin datos personales\", function () { pm.expect(j.persona === undefined).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 El registro persistido: el intento QR en el historial de Ana",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/{{intento_qr}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso",
+                "{{intento_qr}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Medio qr, invitado, solicitante y sin persona con cuenta\", function () { pm.expect(j.medio === \"qr\" && j.invitado === \"Camila Soto\" && j.solicitante === \"Ana Rojas Pinto\" && j.persona === null).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Segunda invitación (Pablo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Pablo Díaz\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Contrato: id, nombre_invitado, acceso, duracion_minutos, vence_en, link_qr, codigo_qr\", function () { pm.expect(Object.keys(j).sort()).to.eql([\"acceso\",\"codigo_qr\",\"duracion_minutos\",\"id\",\"link_qr\",\"nombre_invitado\",\"vence_en\"]); });",
+                  "pm.test(\"Duración 30 minutos (la pone el servidor)\", function () { pm.expect(j.duracion_minutos).to.eql(30); });",
+                  "pm.test(\"link_qr apunta a la imagen\", function () { pm.expect(j.link_qr.indexOf(\"/api/invitaciones/\" + j.id + \"/qr/\") > 0).to.be.ok; });",
+                  "pm.collectionVariables.set(\"inv2\", j.id); pm.collectionVariables.set(\"codigo2\", j.codigo_qr);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Puerta distinta (Reja Vehicular) → denegado y NO consume",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo2}}\",\n  \"acceso\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado\", function () { pm.expect(j.resultado).to.eql(\"denegado\"); });",
+                  "pm.test(\"Motivo: La invitación no es para este acceso\", function () { pm.expect(j.motivo).to.eql(\"La invitación no es para este acceso\"); });",
+                  "pm.test(\"Rechazo sin datos personales\", function () { pm.expect(j.persona === undefined).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Sigue vigente: ahora en la puerta correcta → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo2}}\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado permitido\", function () { pm.expect(j.resultado).to.eql(\"permitido\"); });",
+                  "pm.test(\"Motivo: Invitación vigente\", function () { pm.expect(j.motivo).to.eql(\"Invitación vigente\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Código desconocido → denegado sin persona",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado\", function () { pm.expect(j.resultado).to.eql(\"denegado\"); });",
+                  "pm.test(\"Motivo: Código desconocido\", function () { pm.expect(j.motivo).to.eql(\"Código desconocido\"); });",
+                  "pm.test(\"Rechazo sin datos personales\", function () { pm.expect(j.persona === undefined).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Canje sin acceso → 400 (no es un intento)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Tercera invitación (Rocío) para revocar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Rocío Pérez\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Contrato: id, nombre_invitado, acceso, duracion_minutos, vence_en, link_qr, codigo_qr\", function () { pm.expect(Object.keys(j).sort()).to.eql([\"acceso\",\"codigo_qr\",\"duracion_minutos\",\"id\",\"link_qr\",\"nombre_invitado\",\"vence_en\"]); });",
+                  "pm.test(\"Duración 30 minutos (la pone el servidor)\", function () { pm.expect(j.duracion_minutos).to.eql(30); });",
+                  "pm.test(\"link_qr apunta a la imagen\", function () { pm.expect(j.link_qr.indexOf(\"/api/invitaciones/\" + j.id + \"/qr/\") > 0).to.be.ok; });",
+                  "pm.collectionVariables.set(\"inv3\", j.id); pm.collectionVariables.set(\"codigo3\", j.codigo_qr);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Ana revoca su invitación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv3}}/revocar/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv3}}",
+                "revocar"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Revocada\", function () { pm.expect(pm.response.json().estado).to.eql(\"revocada\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 Canje de la revocada → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo3}}\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Resultado denegado\", function () { pm.expect(j.resultado).to.eql(\"denegado\"); });",
+                  "pm.test(\"Motivo: Invitación revocada\", function () { pm.expect(j.motivo).to.eql(\"Invitación revocada\"); });",
+                  "pm.test(\"Rechazo sin datos personales\", function () { pm.expect(j.persona === undefined).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 Cuarta invitación (Tomás) para ajustar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Tomás Ruiz\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Contrato: id, nombre_invitado, acceso, duracion_minutos, vence_en, link_qr, codigo_qr\", function () { pm.expect(Object.keys(j).sort()).to.eql([\"acceso\",\"codigo_qr\",\"duracion_minutos\",\"id\",\"link_qr\",\"nombre_invitado\",\"vence_en\"]); });",
+                  "pm.test(\"Duración 30 minutos (la pone el servidor)\", function () { pm.expect(j.duracion_minutos).to.eql(30); });",
+                  "pm.test(\"link_qr apunta a la imagen\", function () { pm.expect(j.link_qr.indexOf(\"/api/invitaciones/\" + j.id + \"/qr/\") > 0).to.be.ok; });",
+                  "pm.collectionVariables.set(\"inv4\", j.id); pm.collectionVariables.set(\"codigo4\", j.codigo_qr);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 Ana (solicitante) intenta ajustar la duración → 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv4}}/duracion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv4}}",
+                "duracion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 Login (carlos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"carlos\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 Carlos (administrador) ajusta a 60 min: misma emisión, nuevo vencimiento",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv4}}/duracion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv4}}",
+                "duracion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"60 minutos desde la misma emisión\", function () { pm.expect(j.duracion_minutos === 60 && (new Date(j.vence_en) - new Date(j.emitida_en)) === 60 * 60 * 1000).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 Duración inválida (0) → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv4}}/duracion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv4}}",
+                "duracion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 Ajustar una invitación ya utilizada → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv1}}/duracion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv1}}",
+                "duracion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 Carlos cambia la duración predeterminada de Los Robles a 45",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/terrenos/1/duracion-invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "terrenos",
+                "1",
+                "duracion-invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 45\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ahora 45\", function () { pm.expect(pm.response.json().duracion_invitacion_minutos).to.eql(45); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 Auditoría: quién, cuándo, anterior y nuevo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ajustes-duracion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ajustes-duracion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var r = pm.response.json().results;",
+                  "pm.test(\"Registra los dos cambios de Carlos\", function () { pm.expect(r.length >= 2 && r[0].cambiado_por === \"carlos\" && r[0].anterior_minutos === 30 && r[0].nuevo_minutos === 45).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26 Login (ana)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ana\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 Nueva invitación: ya sale con 45 minutos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Javiera Leiva\",\n  \"acceso\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Contrato: id, nombre_invitado, acceso, duracion_minutos, vence_en, link_qr, codigo_qr\", function () { pm.expect(Object.keys(j).sort()).to.eql([\"acceso\",\"codigo_qr\",\"duracion_minutos\",\"id\",\"link_qr\",\"nombre_invitado\",\"vence_en\"]); });",
+                  "pm.test(\"Duración 45 minutos (la pone el servidor)\", function () { pm.expect(j.duracion_minutos).to.eql(45); });",
+                  "pm.test(\"link_qr apunta a la imagen\", function () { pm.expect(j.link_qr.indexOf(\"/api/invitaciones/\" + j.id + \"/qr/\") > 0).to.be.ok; });",
+                  "pm.collectionVariables.set(\"inv5\", j.id); pm.collectionVariables.set(\"codigo5\", j.codigo_qr);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 Ana no puede cambiar el predeterminado → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/terrenos/1/duracion-invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "terrenos",
+                "1",
+                "duracion-invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29 Login (vale)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"vale\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "30 Vale conoce el id pero no ve el código → 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{inv5}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{inv5}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 Login (carlos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"carlos\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 Carlos deja el predeterminado en 30 otra vez",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/terrenos/1/duracion-invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "terrenos",
+                "1",
+                "duracion-invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
                 ]
               }
             }

@@ -1,15 +1,16 @@
 import hashlib
 import secrets
-from datetime import date
+from datetime import date, timedelta
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MinLengthValidator
+from django.core.validators import MaxValueValidator, MinLengthValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
 
 from personas.models import Credencial, Persona
-from viviendas.models import Edificio, Terreno, Vivienda
+from viviendas.models import DURACION_MAXIMA, DURACION_MINIMA, Edificio, Terreno, Vivienda
 
 
 class Rol(models.Model):
@@ -175,6 +176,9 @@ class RegistroAcceso(models.Model):
     resultado = models.CharField(max_length=10, choices=Resultado.choices)
     motivo = models.CharField(max_length=120, null=True, blank=True)
     distancia_m = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True, help_text="Solo móvil (cercanía simulada).")
+    invitacion = models.ForeignKey(
+        "Invitacion", on_delete=models.SET_NULL, null=True, blank=True, related_name="intentos",
+        help_text="Solo QR: la invitación canjeada (el código completo NO se guarda en el historial).")
 
     class Meta:
         verbose_name = "registro de acceso"
@@ -237,3 +241,74 @@ class Dispositivo(models.Model):
         clave = clave or secrets.token_hex(32)
         self.clave_hash = self.hash_de(clave)
         return clave
+
+
+class Invitacion(models.Model):
+    """Invitación QR de un solo uso para un amigo (sin cuenta), pedida por el propietario administrador.
+
+    El solicitante (persona con cuenta) y el invitado (solo su nombre) se guardan por separado. El servidor
+    genera el código, calcula el vencimiento (emitida_en + duración) y lo vuelve a revisar al canjear.
+    """
+
+    class Estado(models.TextChoices):
+        VIGENTE = "vigente", "Vigente"
+        UTILIZADA = "utilizada", "Utilizada"
+        REVOCADA = "revocada", "Revocada"
+
+    solicitante = models.ForeignKey(Persona, on_delete=models.PROTECT, related_name="invitaciones")
+    nombre_invitado = models.CharField(max_length=80, validators=[MinLengthValidator(3)])
+    punto_acceso = models.ForeignKey(PuntoAcceso, on_delete=models.PROTECT, related_name="invitaciones")
+    codigo = models.CharField(max_length=64, unique=True, editable=False)
+    emitida_en = models.DateTimeField(default=timezone.now)
+    duracion_minutos = models.PositiveIntegerField(
+        validators=[MinValueValidator(DURACION_MINIMA), MaxValueValidator(DURACION_MAXIMA)])
+    vence_en = models.DateTimeField()
+    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.VIGENTE)
+    usada_en = models.DateTimeField(null=True, blank=True)
+    revocada_en = models.DateTimeField(null=True, blank=True)
+    revocada_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name="+")
+
+    class Meta:
+        verbose_name_plural = "invitaciones"
+        ordering = ["-emitida_en", "-id"]
+        constraints = [
+            models.CheckConstraint(condition=Q(vence_en__gt=F("emitida_en")), name="invitacion_vence_despues_de_emitir"),
+        ]
+
+    def __str__(self):
+        return f"{self.nombre_invitado} · {self.punto_acceso.nombre} · {self.estado_actual}"
+
+    @property
+    def estado_actual(self):
+        """vigente, utilizada, revocada o vencida (vencida = vigente cuyo vencimiento ya pasó)."""
+        if self.estado == self.Estado.VIGENTE and timezone.now() >= self.vence_en:
+            return "vencida"
+        return self.estado
+
+    def calcular_vencimiento(self):
+        self.vence_en = self.emitida_en + timedelta(minutes=self.duracion_minutos)
+
+
+class AjusteDuracion(models.Model):
+    """Auditoría: quién cambió una duración, cuándo y los valores anterior y nuevo.
+
+    Si `invitacion` es null, se cambió la duración predeterminada del terreno; si no, la de esa invitación.
+    """
+
+    fecha_hora = models.DateTimeField(default=timezone.now)
+    cambiado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    terreno = models.ForeignKey(Terreno, on_delete=models.PROTECT, related_name="ajustes_duracion")
+    invitacion = models.ForeignKey(Invitacion, on_delete=models.PROTECT, null=True, blank=True,
+                                   related_name="ajustes_duracion")
+    anterior_minutos = models.PositiveIntegerField()
+    nuevo_minutos = models.PositiveIntegerField()
+
+    class Meta:
+        verbose_name = "ajuste de duración"
+        verbose_name_plural = "ajustes de duración"
+        ordering = ["-fecha_hora", "-id"]
+
+    def __str__(self):
+        que = f"invitación {self.invitacion_id}" if self.invitacion_id else f"terreno {self.terreno_id}"
+        return f"{self.fecha_hora:%Y-%m-%d %H:%M} · {que}: {self.anterior_minutos} → {self.nuevo_minutos} min"

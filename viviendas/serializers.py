@@ -15,8 +15,9 @@ class TerrenoSerializer(serializers.ModelSerializer):
         model = Terreno
         fields = ("id", "codigo", "nombre", "direccion", "administrador", "administrador_nombre",
                   "latitud", "longitud", "activo", "creado_en", "edificios", "total_viviendas",
-                  "total_puntos_acceso")
-        read_only_fields = ("creado_en",)
+                  "total_puntos_acceso", "duracion_invitacion_minutos")
+        # La duración se cambia en POST /api/terrenos/{id}/duracion-invitaciones/ (queda auditada)
+        read_only_fields = ("creado_en", "duracion_invitacion_minutos")
         # El código se valida a mano (sin distinguir mayúsculas), así que se quita el validador automático
         extra_kwargs = {"codigo": {"validators": []}}
 
