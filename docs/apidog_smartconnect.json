@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SmartConnect · API completa (A–P)",
+    "name": "SmartConnect · API completa (A–Q)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Antes de empezar: python manage.py cargar_datos --reset y python manage.py runserver. Ejecutar cada carpeta EN ORDEN. Cada carpeta empieza con un login que guarda el token en {{access}}. Cuentas de prueba: ana, benja, carlos, sofi, pedro, ema, vale, lucas y admin; clave Hola132!."
   },
@@ -127,6 +127,22 @@
     },
     {
       "key": "intento_qr",
+      "value": ""
+    },
+    {
+      "key": "clave_lector_principal_d001",
+      "value": ""
+    },
+    {
+      "key": "clave_lector_servicio_d001",
+      "value": ""
+    },
+    {
+      "key": "inv_demo",
+      "value": ""
+    },
+    {
+      "key": "codigo_demo",
       "value": ""
     }
   ],
@@ -11158,6 +11174,796 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Q · Semillas del cierre (UID, QR y operador)",
+      "item": [
+        {
+          "name": "01 UID residente.demo en Acceso Principal D001 → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_principal_d001}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"05D0000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"permitido: Autorización vigente: residente\", function () { pm.expect(j.resultado === \"permitido\" && j.motivo === \"Autorización vigente: residente\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 UID trabajador.demo (sin vivienda) en Portón de Servicio → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_servicio_d001}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"05D0000002\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"permitido: Autorización vigente: trabajador\", function () { pm.expect(j.resultado === \"permitido\" && j.motivo === \"Autorización vigente: trabajador\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 UID llavero bloqueado → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_principal_d001}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"05D0000004\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"denegado: Credencial bloqueada\", function () { pm.expect(j.resultado === \"denegado\" && j.motivo === \"Credencial bloqueada\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 UID sinpermiso.demo → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Lector {{clave_lector_principal_d001}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/uid/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "uid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"05D0000003\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"denegado: Sin autorización en este terreno\", function () { pm.expect(j.resultado === \"denegado\" && j.motivo === \"Sin autorización en este terreno\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 QR de ejemplo ya utilizado → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"3e36d8e0b8d39fb8ddaaf1a844ae75a95da6c86b1c2683c99612cb1addab6c16\",\n  \"acceso\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Denegado: Invitación ya utilizada\", function () { pm.expect(j.resultado === \"denegado\" && j.motivo === \"Invitación ya utilizada\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 QR de ejemplo revocado → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"2a47e4f9c9d7b57533e5c8ff6631ff86c63404871e5de24054bccfa38de64235\",\n  \"acceso\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Denegado: Invitación revocada\", function () { pm.expect(j.resultado === \"denegado\" && j.motivo === \"Invitación revocada\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 QR de ejemplo VENCIDO → denegado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"484852a4060a98d255480a7ecddb4a12a385ee190d223acea7dfc1d1eb9e2fbf\",\n  \"acceso\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Denegado: Invitación vencida\", function () { pm.expect(j.resultado === \"denegado\" && j.motivo === \"Invitación vencida\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Login (propietario.demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"propietario.demo\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 propietario.demo invita por el Acceso Principal D001",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Amiga Demo\",\n  \"acceso\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"30 minutos\", function () { pm.expect(j.duracion_minutos).to.eql(30); });",
+                  "pm.collectionVariables.set(\"inv_demo\", j.id); pm.collectionVariables.set(\"codigo_demo\", j.codigo_qr);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Canje de esa invitación → permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accesos/invitacion/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accesos",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo_demo}}\",\n  \"acceso\": 1001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json();",
+                  "pm.test(\"Permitido\", function () { pm.expect(j.resultado === \"permitido\" && j.persona.tipo === \"invitado\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Login (admin.demo01)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin.demo01\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Auditoría: TR-D002 cambió de 30 a 45 minutos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ajustes-duracion/?terreno=1002",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ajustes-duracion"
+              ],
+              "query": [
+                {
+                  "key": "terreno",
+                  "value": "1002"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var r = pm.response.json().results;",
+                  "pm.test(\"admin.demo01: 30 → 45\", function () { pm.expect(r[0].cambiado_por === \"admin.demo01\" && r[0].anterior_minutos === 30 && r[0].nuevo_minutos === 45).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Historial de TR-D001 por QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intentos-acceso/?terreno=1001&medio=qr",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intentos-acceso"
+              ],
+              "query": [
+                {
+                  "key": "terreno",
+                  "value": "1001"
+                },
+                {
+                  "key": "medio",
+                  "value": "qr"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "var r = pm.response.json().results;",
+                  "pm.test(\"Todos por QR, con invitado y sin código\", function () { pm.expect(r.length >= 4 && r.every(function (x) { return x.medio === \"qr\" && x.uid_recibido === null; })).to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Login (operador.demo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"operador.demo\",\n  \"password\": \"{{clave_prueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set(\"access\", pm.response.json().access); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Operador: solo ve TR-D001",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/terrenos/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "terrenos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Un terreno: TR-D001\", function () { var r = pm.response.json().results; pm.expect(r.length === 1 && r[0].codigo === \"TR-D001\").to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Operador no modifica → 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/puntos-acceso/1001/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "puntos-acceso",
+                "1001"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Otro nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () { pm.response.to.have.status(403); });"
                 ]
               }
             }

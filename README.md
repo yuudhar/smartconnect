@@ -459,6 +459,17 @@ Comando propio (`accesos/management/commands/semillas.py`) que agrega datos demo
 - **Escenarios de prueba** (clave `Hola132!`): `residente.demo` (solo el acceso principal de TR-D001), `trabajador.demo` (sin vivienda, principal y portón de servicio), `sinpermiso.demo` (sin ninguna autorización) y `admin.demo01` … `admin.demo10` (10 terrenos cada uno).
 - **Se puede repetir**: cada registro tiene un identificador estable (id fijo desde 1001, código, RUT, usuario o fecha fija del intento). La segunda ejecución responde *"Las semillas ya estaban cargadas: no se duplicó nada."*
 - Los datos demo no cambian lo que ven las cuentas base (Carlos, Ana…): están en otros terrenos.
+- **Cierre** (UID, QR y operador), todo en TR-D001 y también sin duplicar:
+
+| Qué | Detalle |
+|---|---|
+| Credenciales RFID | Una por residente demo (`05A0000001`…`05A0000100`) y las de los escenarios: `05D0000001` residente.demo, `05D0000002` trabajador.demo, `05D0000003` sinpermiso.demo (activas) y `05D0000004` (bloqueada) |
+| Lectores UID | *Lector Principal D001* (acceso 1001, clave `lector-principal-d001-local`) y *Lector Servicio D001* (acceso 1101, clave `lector-servicio-d001-local`) |
+| `propietario.demo` | Propietario administrador de la vivienda D001: puede crear invitaciones por el acceso 1001 |
+| `operador.demo` | Operador de TR-D001: consulta sus maestros, no modifica |
+| Invitaciones de ejemplo | Una **utilizada**, una **revocada** y una **vencida** (ninguna vigente: sus códigos no sirven para entrar). Las vigentes se crean desde la API |
+| Duración | TR-D002 tiene 45 minutos, con su registro de auditoría (admin.demo01, 30 → 45) |
+| Intentos | 9 más por UID y QR (permitidos y denegados), así el historial tiene los tres medios |
 
 ### Operación: registrar un intento de acceso
 
@@ -507,7 +518,7 @@ El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para 
 
 ## 9. Colección de Apidog y pruebas
 
-Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a P**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
+Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a Q**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
 
 1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
@@ -526,17 +537,18 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | J · Bloquear y permitir | Carlos bloquea a Ana: su mismo token pasa a 401, no puede renovarlo ni entrar; al permitirla vuelve |
 | K · Intentos e historial | Residente autorizado (permitido), residente sin permiso (denegado), trabajador sin vivienda (permitido), 400/404/405, sin token 401, historial propio, administrador con filtros y 2 páginas |
 | L · Semillas | Los escenarios de `semillas`: `residente.demo`, `trabajador.demo`, `sinpermiso.demo` y `admin.demo01` con más de 100 intentos en varias páginas |
+| Q · Semillas del cierre | UID permitido/denegado con los lectores de TR-D001, QR de ejemplo utilizado, revocado y **vencido**, `propietario.demo` invita, auditoría de TR-D002, historial por QR, operador |
 | P · Invitaciones QR | Crear (contrato y 30 min), QR en PNG, duración impuesta 400, acceso ajeno 403, canje permitido, segundo canje denegado, registro persistido, puerta distinta no consume, código desconocido, revocar, ajuste sin permiso 403, ajuste a 60, duración inválida, ajustar una usada, predeterminado a 45, auditoría |
 | O · Lector UID y credenciales | Tarjeta activa → permitido, bloqueada → denegado, titular sin permiso → denegado, trabajador sin vivienda, UID desconocido sin persona, 401 sin clave / clave mala / JWT de otra persona, 400, registro persistido, UID único y credenciales |
 | N · Acceso móvil | Con permiso → permitido, sin permiso para esa puerta → denegado (ambos 201 y guardados), trabajador sin vivienda, fuera de rango, `medio` enviado por el cliente 400, sin token 401, acceso inexistente 404, historial `?medio=movil` |
 | M · Cierre | `/api/info/` sin token, dos páginas, orden ascendente y descendente, desempate por id, atributo no permitido 400, objeto y ruta inexistentes 404, nombre corto 400 |
 
-Verificado: las 230 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
+Verificado: las 246 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 193 pruebas (1 se salta en SQLite: el canje simultáneo con hilos, que corre en MariaDB)
+python manage.py test        # 199 pruebas (1 se salta en SQLite: el canje simultáneo con hilos, que corre en MariaDB)
 ```
 
 | Archivo | Qué prueba |
@@ -548,7 +560,7 @@ python manage.py test        # 193 pruebas (1 se salta en SQLite: el canje simul
 | `accesos/tests_asignaciones.py` | La operación: caso válido, rechazos, autoridad, revocación |
 | `accesos/tests_registro_llaves.py` | Registro pendiente, verificar y activar, desactivar, llaves, bloqueo con token, historial por alcance |
 | `accesos/tests_intentos.py` | La operación de intento (permitido, denegado, trabajador, motivos, 400/401/403/404/405) e historial (alcance, filtros, orden, 2 páginas) |
-| `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar, relaciones válidas, escenarios y administrador demo |
+| `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar (también credenciales, lectores, invitaciones y auditoría), relaciones válidas, escenarios móvil/UID/QR, operador y administrador demo |
 | `accesos/tests_movil.py` | Acceso móvil: las dos pruebas obligatorias con registro persistido, trabajador, cercanía simulada, 400/401/404/405, el cliente no elige `medio`, filtro `?medio=` |
 | `accesos/tests_uid.py` | Lector UID (pruebas obligatorias, autenticación del lector, JWT no suplanta, contrato), credenciales (UID único, emitir y bloquear, permisos) y perfil operador |
 | `accesos/tests_invitaciones.py` | Invitaciones: contrato, quién invita, el cliente no impone la duración, código y QR solo para solicitante y administrador, canje (permitido, reutilizado, desconocido, puerta distinta, vencida, revocada), carrera simulada, límite 429, duración y auditoría; en MariaDB, 5 canjes simultáneos reales |

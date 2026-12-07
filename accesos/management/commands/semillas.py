@@ -3,10 +3,16 @@
     python manage.py cargar_datos --reset    # datos base (ana, carlos, ema...)
     python manage.py semillas                # agrega los datos demo; se puede repetir sin duplicar
 
-Cada registro demo tiene un identificador estable (id fijo, código, RUT o usuario), así que una segunda
-ejecución encuentra lo que ya existe y no crea nada nuevo. Los id demo parten en 1001 para no chocar con
-los datos base.
+Cada registro demo tiene un identificador estable (id fijo, código, RUT, usuario, UID o código de invitación),
+así que una segunda ejecución encuentra lo que ya existe y no crea nada nuevo. Los id demo parten en 1001 para
+no chocar con los datos base.
+
+Cierre: también crea credenciales RFID (una por residente demo + las de los escenarios, una bloqueada), dos
+lectores UID en TR-D001, el operador de TR-D001, una cuenta de propietario administrador para invitar,
+invitaciones QR ya usadas, revocadas y vencidas (ninguna vigente: los códigos de este archivo no sirven para
+entrar) e intentos por UID y QR.
 """
+import hashlib
 from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
@@ -15,9 +21,10 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from accesos.management.commands.cargar_datos import CLAVE_PRUEBA, rut_con_dv
-from accesos.models import Autorizacion, AutorizacionPunto, PuntoAcceso, RegistroAcceso, Rol
-from personas.models import Persona
+from accesos.management.commands.cargar_datos import CLAVE_PRUEBA, clave_lector, rut_con_dv
+from accesos.models import (AjusteDuracion, Autorizacion, AutorizacionPunto, Dispositivo, Invitacion, PuntoAcceso,
+                            RegistroAcceso, Rol)
+from personas.models import Credencial, Persona
 from viviendas.models import Edificio, Terreno, Vivienda
 
 TERRENOS = 100            # uno por número: TR-D001 ... TR-D100
@@ -34,7 +41,16 @@ ROLES = [
     ("residente", "Convive en la vivienda sin ser dueño ni arrendatario", "vivienda", False),
     ("trabajador", "Trabaja en el terreno (conserje, guardia, jardinero)", "terreno", False),
     ("invitado", "Llave entregada por el propietario administrador (visita, nana, familiar)", "vivienda", False),
+    ("operador", "Opera la caseta: consulta los maestros del terreno, no modifica", "terreno", False),
 ]
+
+# Lectores UID de TR-D001: (nombre, id del punto, clave lógica → clave "lector-<...>-local")
+LECTORES_DEMO = [("Lector Principal D001", 1001, "principal_d001"), ("Lector Servicio D001", 1101, "servicio_d001")]
+
+
+def codigo_demo(nombre):
+    """Código de invitación fijo (64 hex) para que repetir las semillas no duplique. Ninguna queda vigente."""
+    return hashlib.sha256(f"smartconnect-semilla-{nombre}".encode()).hexdigest()
 
 
 class Command(BaseCommand):
@@ -56,7 +72,8 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.SUCCESS("Las semillas ya estaban cargadas: no se duplicó nada."))
         self.stdout.write(f"Cuentas demo: admin.demo01 … admin.demo10, residente.demo, trabajador.demo, "
-                          f"sinpermiso.demo. Contraseña: {CLAVE_PRUEBA}")
+                          f"sinpermiso.demo, propietario.demo, operador.demo. Contraseña: {CLAVE_PRUEBA}")
+        self.stdout.write("Lectores UID demo: " + ", ".join(f"{n} → {clave_lector(k)}" for n, _, k in LECTORES_DEMO))
 
     # ------------------------------------------------------------------ ayudantes
 
@@ -172,3 +189,87 @@ class Command(BaseCommand):
             self.obtener(RegistroAcceso, fecha_hora=fecha, punto_acceso=punto, persona=persona, defaults={
                 "medio": "movil", "sentido": "entrada" if k % 2 == 0 else "salida",
                 "resultado": resultado, "motivo": motivo, "autorizacion": aut})
+
+        self.cargar_cierre(rol, admins, residente, trabajador, sin_permiso, servicio, aut_res, aut_trab)
+
+    # ------------------------------------------------------------------ cierre: UID, QR y operador
+
+    def cargar_cierre(self, rol, admins, residente, trabajador, sin_permiso, servicio, aut_res, aut_trab):
+        t1, principal = Terreno.objects.get(pk=1001), self.principal[1]
+        tz = timezone.get_current_timezone()
+
+        def momento(dia, hora, minuto=0):
+            return timezone.make_aware(datetime(2026, 11, dia, hora, minuto), tz)
+
+        # Credenciales RFID: una por residente demo (05A0000001...) y las de los escenarios
+        for n, persona in self.residentes.items():
+            self.obtener(Credencial, uid=f"05A{n:07d}", defaults={"persona": persona, "tipo": "tarjeta"})
+        cred = {}
+        for clave, uid, persona, estado in [("residente", "05D0000001", residente, "activa"),
+                                            ("trabajador", "05D0000002", trabajador, "activa"),
+                                            ("sinpermiso", "05D0000003", sin_permiso, "activa"),
+                                            ("bloqueada", "05D0000004", residente, "bloqueada")]:
+            cred[clave] = self.obtener(Credencial, uid=uid, defaults={"persona": persona, "tipo": "llavero",
+                                                                      "estado": estado})
+
+        # Lectores UID de TR-D001 (clave: lector-principal-d001-local y lector-servicio-d001-local)
+        for nombre, punto_id, clave in LECTORES_DEMO:
+            if not Dispositivo.objects.filter(nombre=nombre, punto_acceso_id=punto_id).exists():
+                lector = Dispositivo(nombre=nombre, punto_acceso_id=punto_id)
+                lector.asignar_clave(clave_lector(clave))
+                self.obtener(Dispositivo, nombre=nombre, punto_acceso_id=punto_id,
+                             defaults={"clave_hash": lector.clave_hash})
+
+        # Operador de TR-D001: consulta los maestros del terreno, no modifica nada
+        operador = self.persona(1114, 25_000_004, "Olivia", "Operadora Demo", "operador.demo@smartconnect.test")
+        self.cuenta(operador, "operador.demo")
+        self.autorizar(operador, rol["operador"], t1, [], otorgada_por=admins[0])
+
+        # Propietario administrador que invita: el residente demo de D001 (ya es propietario_admin de su vivienda)
+        propietario = self.residentes[1]
+        self.cuenta(propietario, "propietario.demo")
+
+        # Invitaciones QR de ejemplo: utilizada, revocada y vencida (ninguna vigente)
+        inv = {}
+        for clave, dia, nombre, estado in [("utilizada", 20, "Camila Invitada Demo", "utilizada"),
+                                           ("revocada", 21, "Pablo Invitado Demo", "revocada"),
+                                           ("vencida", 22, "Rocío Invitada Demo", "vigente")]:
+            emitida = momento(dia, 18)
+            inv[clave] = self.obtener(Invitacion, codigo=codigo_demo(clave), defaults={
+                "solicitante": propietario, "nombre_invitado": nombre, "punto_acceso": principal,
+                "emitida_en": emitida, "duracion_minutos": 30, "vence_en": emitida + timedelta(minutes=30),
+                "estado": estado,
+                "usada_en": emitida + timedelta(minutes=10) if estado == "utilizada" else None,
+                "revocada_en": emitida + timedelta(minutes=5) if estado == "revocada" else None})
+
+        # Duración predeterminada de TR-D002 cambiada a 45 por admin.demo01, con su auditoría
+        t2 = Terreno.objects.get(pk=1002)
+        if t2.duracion_invitacion_minutos == 30 and not AjusteDuracion.objects.filter(terreno=t2).exists():
+            t2.duracion_invitacion_minutos = 45
+            t2.save(update_fields=["duracion_invitacion_minutos"])
+        self.obtener(AjusteDuracion, terreno=t2, invitacion=None, nuevo_minutos=45, defaults={
+            "cambiado_por": admins[0].usuario, "anterior_minutos": 30, "fecha_hora": momento(19, 9)})
+
+        # Intentos por UID y QR en TR-D001 (fechas fijas: no se duplican)
+        intentos = [
+            # (momento, punto, medio, resultado, motivo, persona, credencial, autorización, invitación)
+            (momento(23, 8, 1), principal, "uid", "permitido", "Autorización vigente: residente", residente,
+             cred["residente"], aut_res, None),
+            (momento(23, 8, 31), servicio, "uid", "permitido", "Autorización vigente: trabajador", trabajador,
+             cred["trabajador"], aut_trab, None),
+            (momento(23, 9, 1), principal, "uid", "denegado", "Credencial bloqueada", residente,
+             cred["bloqueada"], None, None),
+            (momento(23, 9, 31), principal, "uid", "denegado", "Sin autorización en este terreno", sin_permiso,
+             cred["sinpermiso"], None, None),
+            (momento(23, 10, 1), principal, "uid", "denegado", "Credencial desconocida", None, None, None, None),
+            (momento(20, 18, 10), principal, "qr", "permitido", "Invitación vigente", None, None, None, inv["utilizada"]),
+            (momento(20, 18, 11), principal, "qr", "denegado", "Invitación ya utilizada", None, None, None,
+             inv["utilizada"]),
+            (momento(21, 18, 20), principal, "qr", "denegado", "Invitación revocada", None, None, None, inv["revocada"]),
+            (momento(22, 19, 0), principal, "qr", "denegado", "Invitación vencida", None, None, None, inv["vencida"]),
+        ]
+        for fecha, punto, medio, resultado, motivo, persona, credencial, aut, invitacion in intentos:
+            self.obtener(RegistroAcceso, fecha_hora=fecha, punto_acceso=punto, medio=medio, defaults={
+                "persona": persona, "credencial": credencial, "autorizacion": aut, "invitacion": invitacion,
+                "uid_recibido": credencial.uid if credencial else ("05DFFFFFFF" if medio == "uid" else None),
+                "resultado": resultado, "motivo": motivo})
