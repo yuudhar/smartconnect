@@ -8,11 +8,12 @@ from rest_framework.test import APIClient, APITestCase
 from personas.models import Credencial, Persona
 from viviendas.models import Terreno, Vivienda
 
+from .management.commands.cargar_datos import CLAVE_PRUEBA, clave_lector
 from .management.commands.semillas import codigo_demo
 from .models import (AjusteDuracion, Autorizacion, AutorizacionPunto, Dispositivo, Invitacion, PuntoAcceso,
                      RegistroAcceso)
 
-CLAVE = "Hola132!"
+CLAVE = CLAVE_PRUEBA                 # la misma de cargar_datos (CLAVE_PRUEBA del .env o "Hola132!")
 URL = "/api/intentos-acceso/"
 
 
@@ -93,7 +94,7 @@ class SemillasCierreTests(ConSemillas):
 
     def lector(self, clave):
         c = APIClient()
-        c.credentials(HTTP_AUTHORIZATION=f"Lector lector-{clave}-local")
+        c.credentials(HTTP_AUTHORIZATION=f"Lector {clave_lector(clave)}")
         return c
 
     def test_credenciales_y_uid_unico(self):
@@ -102,10 +103,10 @@ class SemillasCierreTests(ConSemillas):
         self.assertEqual(len(uids), len(set(uids)))
 
     def test_escenarios_uid(self):
-        casos = [("principal-d001", "05D0000001", "permitido", "Autorización vigente: residente"),
-                 ("servicio-d001", "05D0000002", "permitido", "Autorización vigente: trabajador"),
-                 ("principal-d001", "05D0000004", "denegado", "Credencial bloqueada"),
-                 ("principal-d001", "05D0000003", "denegado", "Sin autorización en este terreno")]
+        casos = [("principal_d001", "05D0000001", "permitido", "Autorización vigente: residente"),
+                 ("servicio_d001", "05D0000002", "permitido", "Autorización vigente: trabajador"),
+                 ("principal_d001", "05D0000004", "denegado", "Credencial bloqueada"),
+                 ("principal_d001", "05D0000003", "denegado", "Sin autorización en este terreno")]
         for lector, uid, resultado, motivo in casos:
             with self.subTest(uid=uid):
                 r = self.lector(lector).post("/api/accesos/uid/", {"uid": uid}, format="json").json()

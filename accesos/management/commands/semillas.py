@@ -21,7 +21,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from accesos.management.commands.cargar_datos import CLAVE_PRUEBA, clave_lector, rut_con_dv
+from accesos.management.commands.cargar_datos import CLAVE_PRUEBA, TEXTO_CLAVE, clave_lector, rut_con_dv
 from accesos.models import (AjusteDuracion, Autorizacion, AutorizacionPunto, Dispositivo, Invitacion, PuntoAcceso,
                             RegistroAcceso, Rol)
 from personas.models import Credencial, Persona
@@ -72,7 +72,7 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.SUCCESS("Las semillas ya estaban cargadas: no se duplicó nada."))
         self.stdout.write(f"Cuentas demo: admin.demo01 … admin.demo10, residente.demo, trabajador.demo, "
-                          f"sinpermiso.demo, propietario.demo, operador.demo. Contraseña: {CLAVE_PRUEBA}")
+                          f"sinpermiso.demo, propietario.demo, operador.demo. Contraseña: {TEXTO_CLAVE}")
         self.stdout.write("Lectores UID demo: " + ", ".join(f"{n} → {clave_lector(k)}" for n, _, k in LECTORES_DEMO))
 
     # ------------------------------------------------------------------ ayudantes

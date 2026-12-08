@@ -6,10 +6,10 @@ from rest_framework.test import APIClient, APITestCase
 
 from personas.models import Credencial, Persona
 
-from .management.commands.cargar_datos import clave_lector
+from .management.commands.cargar_datos import CLAVE_PRUEBA, clave_lector
 from .models import Autorizacion, Dispositivo, PuntoAcceso, RegistroAcceso, Rol
 
-CLAVE = "Hola132!"
+CLAVE = CLAVE_PRUEBA                 # la misma de cargar_datos (CLAVE_PRUEBA del .env o "Hola132!")
 URL = "/api/accesos/uid/"
 
 

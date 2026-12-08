@@ -782,3 +782,18 @@ El solicitante de su propia invitación o el administrador del terreno. Solo una
 - El solicitante no ajusta la duración (**403**). Una invitación utilizada, revocada o vencida no se ajusta (**400**).
 - **Auditoría** (`AjusteDuracion`): cada cambio guarda quién (cuenta), cuándo, el terreno, la invitación (si aplica) y los minutos anterior y nuevo. Se consulta en `GET /api/ajustes-duracion/` (administrador del terreno y personal).
 - `duracion_invitacion_minutos` aparece en `GET /api/terrenos/`, pero no se cambia con `PATCH /api/terrenos/{id}/` (para que siempre quede auditado).
+
+---
+
+## 14. Despliegue en AWS
+
+EC2 con **Amazon Linux 2023** e IP elástica → **nginx** con HTTPS (Let's Encrypt, dominio gratuito `sslip.io`) → **gunicorn** (servicio systemd) → Django → **MariaDB 10.11** en la misma instancia (el puerto 3306 no se abre). Paso a paso en [`docs/despliegue_aws.md`](docs/despliegue_aws.md); archivos en [`despliegue/`](despliegue/):
+
+| Archivo | Para qué |
+|---|---|
+| `despliegue/smartconnect.service` | gunicorn como servicio (arranca solo y se reinicia si falla) |
+| `despliegue/nginx_smartconnect.conf` | nginx delante de gunicorn; `certbot --nginx` le agrega HTTPS |
+| `requirements-aws.txt` | dependencias + `gunicorn` y `mysqlclient` |
+| `.env` (desde `.env.example`) | secretos y configuración del servidor; **no** se sube a GitHub |
+
+Variables que cambian en el servidor: `DEBUG=False`, `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` con el dominio, `DB_ENGINE=mysql` y los datos de la base, `NUM_PROXIES=1` (el límite de canjes QR usa la IP real que agrega nginx), `HTTPS=True` (redirección a https y HSTS), y `CLAVE_PRUEBA` / `CLAVE_LECTORES` para que las cuentas de prueba y los lectores del servidor no usen las claves conocidas del repositorio. Con MariaDB, `python manage.py createcachetable` crea la tabla del contador del límite, compartida por todos los procesos de gunicorn. `python manage.py check --deploy` termina sin problemas con esa configuración.

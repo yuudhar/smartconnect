@@ -17,10 +17,11 @@ from rest_framework.throttling import ScopedRateThrottle
 from personas.models import Persona
 from viviendas.models import Terreno
 
+from .management.commands.cargar_datos import CLAVE_PRUEBA
 from .invitaciones import imagen_qr
 from .models import AjusteDuracion, Invitacion, PuntoAcceso, RegistroAcceso
 
-CLAVE = "Hola132!"
+CLAVE = CLAVE_PRUEBA                 # la misma de cargar_datos (CLAVE_PRUEBA del .env o "Hola132!")
 URL = "/api/invitaciones/"
 CANJE = "/api/accesos/invitacion/"
 CONTRATO = {"id", "nombre_invitado", "acceso", "duracion_minutos", "vence_en", "link_qr", "codigo_qr"}
@@ -237,6 +238,28 @@ class CanjeTests(Base):
         with mock.patch.object(ScopedRateThrottle, "THROTTLE_RATES", {"canje_invitacion": "3/min"}):
             codigos = [self.canjear("a" * 64).status_code for _ in range(4)]
         self.assertEqual(codigos, [201, 201, 201, 429])
+
+    def canjes_desde(self, ips_reenviadas):
+        """Un canje por cada X-Forwarded-For (todos llegan desde la misma conexión, como detrás de nginx)."""
+        with mock.patch.object(ScopedRateThrottle, "THROTTLE_RATES", {"canje_invitacion": "2/min"}):
+            return [self.client.post(CANJE, {"codigo_qr": "a" * 64, "acceso": self.pa["Peatonal Norte"].pk},
+                                     format="json", HTTP_X_FORWARDED_FOR=x).status_code for x in ips_reenviadas]
+
+    def test_detras_de_nginx_el_limite_es_por_ip_real(self):
+        from rest_framework.throttling import api_settings
+        self.client.credentials()
+        with mock.patch.object(api_settings, "NUM_PROXIES", 1):          # AWS: nginx agrega la IP real al final
+            # dos clientes distintos: cada uno tiene su propio límite
+            self.assertEqual(self.canjes_desde(["1.1.1.1", "2.2.2.2", "1.1.1.1", "2.2.2.2"]), [201] * 4)
+            # el cliente inventa la primera IP en cada intento: se usa la que agregó nginx (la última)
+            self.assertEqual(self.canjes_desde(["9.9.9.1, 3.3.3.3", "9.9.9.2, 3.3.3.3", "9.9.9.3, 3.3.3.3"]),
+                             [201, 201, 429])
+
+    def test_sin_proxy_se_ignora_x_forwarded_for(self):
+        from rest_framework.throttling import api_settings
+        self.client.credentials()
+        with mock.patch.object(api_settings, "NUM_PROXIES", 0):          # local: no hay nginx
+            self.assertEqual(self.canjes_desde(["1.1.1.1", "2.2.2.2", "3.3.3.3"]), [201, 201, 429])
 
     def test_dos_canjes_que_leen_vigente_a_la_vez_solo_uno_gana(self):
         """Simula la carrera: las dos peticiones ven la invitación vigente; el UPDATE condicional deja pasar una."""

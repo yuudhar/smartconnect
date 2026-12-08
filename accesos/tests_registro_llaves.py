@@ -11,9 +11,10 @@ from personas.models import Persona
 from personas.serializers import dv_rut
 from viviendas.models import Terreno, Vivienda
 
+from .management.commands.cargar_datos import CLAVE_PRUEBA
 from .models import Autorizacion, AutorizacionPunto, PuntoAcceso, RegistroAcceso
 
-CLAVE = "Hola132!"
+CLAVE = CLAVE_PRUEBA                 # la misma de cargar_datos (CLAVE_PRUEBA del .env o "Hola132!")
 CLAVE_NUEVA = "Hola132!"
 
 

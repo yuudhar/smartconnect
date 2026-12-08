@@ -7,10 +7,11 @@ from rest_framework.test import APIClient, APITestCase
 
 from personas.models import Persona
 
+from .management.commands.cargar_datos import CLAVE_PRUEBA
 from .decision import RANGO_CERCANIA_M
 from .models import PuntoAcceso, RegistroAcceso
 
-CLAVE = "Hola132!"
+CLAVE = CLAVE_PRUEBA                 # la misma de cargar_datos (CLAVE_PRUEBA del .env o "Hola132!")
 URL = "/api/accesos/movil/"
 
 
