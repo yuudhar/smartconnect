@@ -391,7 +391,8 @@
     "latitud": "-33.456900",
     "longitud": "-70.597800",
     "activo": true,
-    "creado_en": "2026-11-26T12:05:23.949Z"
+    "creado_en": "2026-11-26T12:05:23.949Z",
+    "duracion_invitacion_minutos": 30
   }
 },
 {
@@ -405,7 +406,8 @@
     "latitud": "-33.489100",
     "longitud": "-70.548300",
     "activo": true,
-    "creado_en": "2026-11-26T12:05:23.951Z"
+    "creado_en": "2026-11-26T12:05:23.951Z",
+    "duracion_invitacion_minutos": 30
   }
 },
 {
@@ -545,6 +547,16 @@
     "nombre": "invitado",
     "descripcion": "Llave entregada por el propietario administrador (visita, nana, familiar)",
     "ambito": "vivienda",
+    "puede_otorgar": false
+  }
+},
+{
+  "model": "accesos.rol",
+  "pk": 7,
+  "fields": {
+    "nombre": "operador",
+    "descripcion": "Opera la caseta: consulta los maestros del terreno, no modifica",
+    "ambito": "terreno",
     "puede_otorgar": false
   }
 },
@@ -1320,6 +1332,50 @@
     "registro": 12,
     "fecha_hora": "2026-11-25T23:00:02Z",
     "estado": "abrio"
+  }
+},
+{
+  "model": "accesos.dispositivo",
+  "pk": 1,
+  "fields": {
+    "nombre": "Lector Peatonal Norte",
+    "punto_acceso": 1,
+    "clave_hash": "6184cfcdf30a4c2339f589572322d1ce46ddc1a8871c5312119d4b5419fe8fe3",
+    "activo": true,
+    "creado_en": "2026-12-05T23:01:25.148Z"
+  }
+},
+{
+  "model": "accesos.dispositivo",
+  "pk": 2,
+  "fields": {
+    "nombre": "Lector Hall Torre A",
+    "punto_acceso": 4,
+    "clave_hash": "c8b5a350a70b73c790c83ca00bc7cc1f5bb306b7230c9f08f236d509a6321766",
+    "activo": true,
+    "creado_en": "2026-12-05T23:01:25.150Z"
+  }
+},
+{
+  "model": "accesos.dispositivo",
+  "pk": 3,
+  "fields": {
+    "nombre": "Lector Portón Principal",
+    "punto_acceso": 8,
+    "clave_hash": "21dfaa1e69da9426a3249b149f982776ae41690eb15a3ecee49d258a23bce379",
+    "activo": true,
+    "creado_en": "2026-12-05T23:01:25.151Z"
+  }
+},
+{
+  "model": "accesos.dispositivo",
+  "pk": 4,
+  "fields": {
+    "nombre": "Lector Puerta Casa 7",
+    "punto_acceso": 10,
+    "clave_hash": "eb51bb4ebc9c06eb7b6ac0de0c07264a4ff27384d97c81065704379a43e6e000",
+    "activo": true,
+    "creado_en": "2026-12-05T23:01:25.152Z"
   }
 }
 ]

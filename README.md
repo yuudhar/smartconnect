@@ -117,6 +117,9 @@ Las versiones anteriores quedan en `docs/diagrama_er_v6.*`, `docs/diagrama_er_v5
 | PuntoAcceso | Entradas del terreno, accesos de edificio y puertas de vivienda |
 | RegistroAcceso | Cada **intento de acceso** (`POST /api/intentos-acceso/`): quién, por dónde, cuándo, medio, resultado y motivo |
 | AperturaDispositivo | Confirmación de que el dispositivo abrió (prevista, para la integración) |
+| Dispositivo | Lector UID simulado instalado en un punto de acceso, con su clave guardada como hash SHA-256 |
+| Invitacion | Invitación QR de un solo uso: solicitante, invitado (sin cuenta), acceso, código, emisión, duración, vencimiento y estado |
+| AjusteDuracion | Auditoría de cada cambio de duración: quién, cuándo, terreno, invitación y minutos anterior y nuevo |
 
 ### Roles
 
@@ -128,6 +131,7 @@ Las versiones anteriores quedan en `docs/diagrama_er_v6.*`, `docs/diagrama_er_v5
 | `residente` | vivienda | no | Convive sin ser dueño ni arrendatario |
 | `trabajador` | terreno | no | Conserje, guardia, jardinero… sin vivienda |
 | `invitado` | vivienda | no | Llave que entrega el propietario administrador (visita, nana, familiar), sin aprobación del administrador |
+| `operador` | terreno | no | Opera la caseta: consulta los maestros de su terreno, no los modifica |
 
 ### Relaciones y cardinalidades
 
@@ -149,6 +153,11 @@ Las versiones anteriores quedan en `docs/diagrama_er_v6.*`, `docs/diagrama_er_v5
 | PuntoAcceso — RegistroAcceso | **1 : 0..N** | Todo intento ocurre en un punto. |
 | Persona / Credencial / Autorizacion — RegistroAcceso | **0..1 : 0..N** | Se guardan cuando se conocen. Con una credencial desconocida quedan en null y se guarda `uid_recibido`. |
 | RegistroAcceso — AperturaDispositivo | **1 : 0..1** | Autorizar y confirmar que abrió son eventos distintos. |
+| PuntoAcceso — Dispositivo | **1 : 0..N** | Cada lector está instalado en un punto; un punto puede tener varios lectores. |
+| Persona (solicitante) — Invitacion | **1 : 0..N** | El propietario administrador pide invitaciones para sus amigos. |
+| PuntoAcceso — Invitacion | **1 : 0..N** | Cada invitación sirve para un solo acceso. |
+| Invitacion — RegistroAcceso | **0..1 : 0..N** | Los canjes (permitidos y rechazados) guardan la invitación, nunca el código. |
+| Terreno / Invitacion / Cuenta — AjusteDuracion | **1 / 0..1 / 1 : 0..N** | Cada cambio de duración (predeterminada o de una invitación) queda auditado con quién lo hizo. |
 
 ### Decisiones de diseño
 
@@ -320,7 +329,7 @@ POST /api/token/refresh/    {"refresh": "<refresh>"}                       ->  2
 
 El `access` dura 30 minutos y el `refresh` 1 día (`SIMPLE_JWT` en `config/settings.py`). Sin token, con un token inválido o con el `refresh` usado como `access`, la API responde **401**.
 
-### Cuentas de prueba (contraseña `Hola132!`)
+### Cuentas de prueba (contraseña `Hola132!` en local; en AWS, la `CLAVE_PRUEBA` del servidor)
 
 | Cuenta | Quién es | Qué puede hacer |
 |---|---|---|
@@ -527,7 +536,14 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 
 1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
-3. Ejecutar cada carpeta **en orden**. La primera petición de cada carpeta es un login que guarda el token en `{{access}}`; las demás lo envían en `Authorization: Bearer`.
+3. Completar las **variables de la colección** (el archivo no trae contraseñas ni claves):
+
+   | Variable | Local | AWS |
+   |---|---|---|
+   | `base_url` | `http://127.0.0.1:8000` (ya viene así) | `https://<IP-con-guiones>.sslip.io` |
+   | `clave_prueba` | `Hola132!` | la `CLAVE_PRUEBA` del `.env` del servidor |
+   | `clave_lector_peatonal_norte`, `clave_lector_hall_a`, `clave_lector_puerta_casa7` (carpeta O) y `clave_lector_principal_d001`, `clave_lector_servicio_d001` (carpeta Q) | `lector-peatonal-norte-local`, `lector-hall-a-local`, `lector-puerta-casa7-local`, `lector-principal-d001-local`, `lector-servicio-d001-local` | las que muestran `cargar_datos` y `semillas` en el servidor |
+4. Ejecutar cada carpeta **en orden**. La primera petición de cada carpeta es un login que guarda el token en `{{access}}`; las demás lo envían en `Authorization: Bearer`.
 
 | Carpeta | Qué demuestra |
 |---|---|
@@ -542,18 +558,18 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | J · Bloquear y permitir | Carlos bloquea a Ana: su mismo token pasa a 401, no puede renovarlo ni entrar; al permitirla vuelve |
 | K · Intentos e historial | Residente autorizado (permitido), residente sin permiso (denegado), trabajador sin vivienda (permitido), 400/404/405, sin token 401, historial propio, administrador con filtros y 2 páginas |
 | L · Semillas | Los escenarios de `semillas`: `residente.demo`, `trabajador.demo`, `sinpermiso.demo` y `admin.demo01` con más de 100 intentos en varias páginas |
-| Q · Semillas del cierre | UID permitido/denegado con los lectores de TR-D001, QR de ejemplo utilizado, revocado y **vencido**, `propietario.demo` invita, auditoría de TR-D002, historial por QR, operador |
-| P · Invitaciones QR | Crear (contrato y 30 min), QR en PNG, duración impuesta 400, acceso ajeno 403, canje permitido, segundo canje denegado, registro persistido, puerta distinta no consume, código desconocido, revocar, ajuste sin permiso 403, ajuste a 60, duración inválida, ajustar una usada, predeterminado a 45, auditoría |
-| O · Lector UID y credenciales | Tarjeta activa → permitido, bloqueada → denegado, titular sin permiso → denegado, trabajador sin vivienda, UID desconocido sin persona, 401 sin clave / clave mala / JWT de otra persona, 400, registro persistido, UID único y credenciales |
-| N · Acceso móvil | Con permiso → permitido, sin permiso para esa puerta → denegado (ambos 201 y guardados), trabajador sin vivienda, fuera de rango, `medio` enviado por el cliente 400, sin token 401, acceso inexistente 404, historial `?medio=movil` |
 | M · Cierre | `/api/info/` sin token, dos páginas, orden ascendente y descendente, desempate por id, atributo no permitido 400, objeto y ruta inexistentes 404, nombre corto 400 |
+| N · Acceso móvil | Con permiso → permitido, sin permiso para esa puerta → denegado (ambos 201 y guardados), trabajador sin vivienda, fuera de rango, `medio` enviado por el cliente 400, sin token 401, acceso inexistente 404, historial `?medio=movil` |
+| O · Lector UID y credenciales | Tarjeta activa → permitido, bloqueada → denegado, titular sin permiso → denegado, trabajador sin vivienda, UID desconocido sin persona, 401 sin clave / clave mala / JWT de otra persona, 400, registro persistido, UID único y credenciales |
+| P · Invitaciones QR | Crear (contrato y 30 min), QR en PNG, duración impuesta 400, acceso ajeno 403, canje permitido, segundo canje denegado, registro persistido, puerta distinta no consume, código desconocido, revocar, ajuste sin permiso 403, ajuste a 60, duración inválida, ajustar una usada, predeterminado a 45, auditoría |
+| Q · Semillas del cierre | UID permitido/denegado con los lectores de TR-D001, QR de ejemplo utilizado, revocado y **vencido**, `propietario.demo` invita, auditoría de TR-D002, historial por QR, operador |
 
-Verificado: las 246 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens: `access` y `refresh` quedan vacíos hasta hacer login, y las claves son las de prueba.
+Verificado: las 246 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens ni contraseñas: `access` y `refresh` quedan vacíos hasta hacer login, y `clave_prueba` y las claves de lectores se completan en Apidog.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 199 pruebas (1 se salta en SQLite: el canje simultáneo con hilos, que corre en MariaDB)
+python manage.py test        # 201 pruebas (1 se salta en SQLite: el canje simultáneo con hilos, que corre en MariaDB)
 ```
 
 | Archivo | Qué prueba |
@@ -568,7 +584,7 @@ python manage.py test        # 199 pruebas (1 se salta en SQLite: el canje simul
 | `accesos/tests_semillas.py` | ~100 por tabla, repetir sin duplicar (también credenciales, lectores, invitaciones y auditoría), relaciones válidas, escenarios móvil/UID/QR, operador y administrador demo |
 | `accesos/tests_movil.py` | Acceso móvil: las dos pruebas obligatorias con registro persistido, trabajador, cercanía simulada, 400/401/404/405, el cliente no elige `medio`, filtro `?medio=` |
 | `accesos/tests_uid.py` | Lector UID (pruebas obligatorias, autenticación del lector, JWT no suplanta, contrato), credenciales (UID único, emitir y bloquear, permisos) y perfil operador |
-| `accesos/tests_invitaciones.py` | Invitaciones: contrato, quién invita, el cliente no impone la duración, código y QR solo para solicitante y administrador, canje (permitido, reutilizado, desconocido, puerta distinta, vencida, revocada), carrera simulada, límite 429, duración y auditoría; en MariaDB, 5 canjes simultáneos reales |
+| `accesos/tests_invitaciones.py` | Invitaciones: contrato, quién invita, el cliente no impone la duración, código y QR solo para solicitante y administrador, canje (permitido, reutilizado, desconocido, puerta distinta, vencida, revocada), carrera simulada, límite 429 (por IP real detrás de nginx y sin confiar en `X-Forwarded-For` en local), duración y auditoría; en MariaDB, 5 canjes simultáneos reales |
 | `config/tests.py` | `/api/info/` pública, todos los listados paginados, dos páginas, orden asc/desc con desempate, 400 por atributo no permitido, 404 JSON de ruta y objeto (con `DEBUG=False`), nombres de al menos 3 caracteres |
 
 ## 10. Cierre: información, paginación, ordenamiento y errores
@@ -615,6 +631,9 @@ El detalle (`/api/<recurso>/{id}/`), `/api/info/` y las respuestas de las operac
 | `/api/puntos-acceso/` | `id`, `nombre`, `tipo`, `terreno` | `id` |
 | `/api/asignaciones/` · `/api/llaves/` | `id`, `fecha_inicio`, `fecha_fin`, `persona`, `vivienda` | `id` |
 | `/api/intentos-acceso/` | `fecha`, `id`, `resultado`, `acceso` | `-fecha` (más reciente primero) |
+| `/api/credenciales/` | `id`, `uid`, `estado`, `fecha_emision` | `id` |
+| `/api/invitaciones/` | `id`, `emitida_en`, `vence_en`, `nombre_invitado` | `-emitida_en` (más reciente primero) |
+| `/api/ajustes-duracion/` | `id`, `fecha_hora` | `-fecha_hora` (más reciente primero) |
 
 Ejemplos: `/api/terrenos/?ordering=nombre`, `/api/terrenos/?ordering=-nombre`, `/api/intentos-acceso/?ordering=fecha&page=2`.
 
@@ -630,6 +649,9 @@ Ejemplos: `/api/terrenos/?ordering=nombre`, `/api/terrenos/?ordering=-nombre`, `
 | Puntos de acceso | `?terreno=`, `?tipo=`, `?ambito=terreno\|edificio\|vivienda`, `?buscar=` | Distinguir entradas comunes, halls y puertas privadas |
 | Asignaciones | `?vivienda=`, `?persona=`, `?rol=`, `?activa=` | Revisar quién vive dónde y con qué rol |
 | Historial | `?persona=`, `?acceso=`, `?terreno=`, `?resultado=`, `?medio=`, `?desde=AAAA-MM-DD`, `?hasta=AAAA-MM-DD` | Auditar intentos por persona, puerta, resultado y fechas (un valor mal escrito responde 400) |
+| Credenciales | `?persona=`, `?estado=activa\|bloqueada\|perdida`, `?uid=` | Encontrar una tarjeta o las bloqueadas |
+| Invitaciones | `?estado=vigente\|utilizada\|revocada\|vencida`, `?acceso=` | Ver qué invitaciones siguen sirviendo |
+| Ajustes de duración | `?terreno=`, `?invitacion=` | Auditar los cambios de un terreno o de una invitación |
 
 ### Errores en JSON
 
@@ -787,6 +809,8 @@ El solicitante de su propia invitación o el administrador del terreno. Solo una
 
 ## 14. Despliegue en AWS
 
+**URL base de la API en AWS:** `[PENDIENTE: https://<IP-con-guiones>.sslip.io]` (se completa al desplegar; ej. `GET <URL>/api/info/`).
+
 EC2 con **Amazon Linux 2023** e IP elástica → **nginx** con HTTPS (Let's Encrypt, dominio gratuito `sslip.io`) → **gunicorn** (servicio systemd) → Django → **MariaDB 10.11** en la misma instancia (el puerto 3306 no se abre). Paso a paso en [`docs/despliegue_aws.md`](docs/despliegue_aws.md); archivos en [`despliegue/`](despliegue/):
 
 | Archivo | Para qué |
@@ -797,3 +821,9 @@ EC2 con **Amazon Linux 2023** e IP elástica → **nginx** con HTTPS (Let's Encr
 | `.env` (desde `.env.example`) | secretos y configuración del servidor; **no** se sube a GitHub |
 
 Variables que cambian en el servidor: `DEBUG=False`, `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` con el dominio, `DB_ENGINE=mysql` y los datos de la base, `NUM_PROXIES=1` (el límite de canjes QR usa la IP real que agrega nginx), `HTTPS=True` (redirección a https y HSTS), y `CLAVE_PRUEBA` / `CLAVE_LECTORES` para que las cuentas de prueba y los lectores del servidor no usen las claves conocidas del repositorio. Con MariaDB, `python manage.py createcachetable` crea la tabla del contador del límite, compartida por todos los procesos de gunicorn. `python manage.py check --deploy` termina sin problemas con esa configuración.
+
+### Informe y evidencias
+
+- Informe técnico: [`docs/informe/informe_smartconnect.pdf`](docs/informe/informe_smartconnect.pdf) (fuente: `informe_smartconnect.md`).
+- Evidencias: `python docs/informe/capturar_evidencias.py --base https://<dominio> --sufijo-lectores <CLAVE_LECTORES>` ejecuta contra la URL indicada las seis pruebas del negocio, los casos de invitaciones, el historial, la paginación y los errores, y escribe `docs/informe/evidencias_aws.md`. En ese archivo, las contraseñas, los tokens, las claves de lector y los códigos QR quedan como «oculto». Al terminar, el script revoca las invitaciones que hayan quedado vigentes.
+- PDF: `pip install markdown weasyprint` y luego `python docs/informe/generar_informe.py`.

@@ -105,7 +105,7 @@ sudo cp despliegue/smartconnect.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now smartconnect
 systemctl status smartconnect            # active (running)
-curl -s http://127.0.0.1:8000/api/info/  # responde JSON
+curl -s -H "Host: DOMINIO" http://127.0.0.1:8000/api/info/   # responde JSON (Host debe estar en ALLOWED_HOSTS)
 ```
 
 `ec2-user` tiene su carpeta con permisos 700; nginx necesita entrar a `staticfiles/`:
@@ -119,12 +119,15 @@ sudo nginx -t && sudo systemctl reload nginx
 curl -s http://DOMINIO/api/info/         # ya responde por http
 
 sudo dnf install -y certbot python3-certbot-nginx
+# Si no aparece el plugin de nginx:  dnf list available 'certbot*' 'python3-certbot*'
+#   o instálalo en un venv aparte:  sudo python3 -m venv /opt/certbot && sudo /opt/certbot/bin/pip install certbot certbot-nginx
+#   y usa /opt/certbot/bin/certbot en vez de certbot.
 sudo certbot --nginx -d DOMINIO --agree-tos -m TU-CORREO --redirect
 # Si sslip.io alcanza el límite semanal de Let's Encrypt, prueba con nip.io (54-12-34-56.nip.io).
 ```
 
 Con el certificado listo, en `.env` cambia `HTTPS=True` y reinicia: `sudo systemctl restart smartconnect`.
-La renovación es automática (`systemctl list-timers | grep certbot`).
+La renovación es automática con el paquete de dnf (`systemctl list-timers | grep certbot`); con el venv de `/opt/certbot`, agrega `0 3 * * * /opt/certbot/bin/certbot renew --quiet` al crontab de root.
 
 ## 9. Probar desde fuera
 
