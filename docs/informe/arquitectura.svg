@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#047857"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="30" y="36" font-size="22" font-weight="bold" fill="#111827">SmartConnect · Arquitectura y recorrido de una solicitud</text>
+  <text x="30" y="60" font-size="13" fill="#6b7280">Django 6.1 + Django REST Framework · cada capa con su archivo · ejemplo: POST /api/accesos/uid/ (lector UID)</text>
+
+  <!-- Cliente -->
+  <rect x="30" y="100" width="170" height="120" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="115" y="128" font-size="15" font-weight="bold" text-anchor="middle" fill="#111827">Clientes</text>
+  <text x="115" y="152" font-size="12" text-anchor="middle" fill="#374151">Apidog / Postman</text>
+  <text x="115" y="172" font-size="12" text-anchor="middle" fill="#374151">Lector UID (simulado)</text>
+  <text x="115" y="192" font-size="12" text-anchor="middle" fill="#374151">App móvil (JWT)</text>
+  <text x="115" y="212" font-size="12" text-anchor="middle" fill="#374151">Lector QR (público)</text>
+
+  <!-- nginx/gunicorn -->
+  <rect x="250" y="100" width="190" height="120" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="345" y="128" font-size="15" font-weight="bold" text-anchor="middle" fill="#111827">AWS EC2</text>
+  <text x="345" y="152" font-size="12" text-anchor="middle" fill="#374151">nginx :443 (HTTPS)</text>
+  <text x="345" y="172" font-size="12" text-anchor="middle" fill="#374151">gunicorn :8000</text>
+  <text x="345" y="192" font-size="12" text-anchor="middle" fill="#374151">config/wsgi.py</text>
+  <text x="345" y="212" font-size="11" text-anchor="middle" fill="#6b7280">(local: runserver)</text>
+
+  <!-- Rutas -->
+  <rect x="490" y="100" width="210" height="120" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="595" y="128" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Rutas</text>
+  <text x="595" y="152" font-size="12" text-anchor="middle" fill="#374151">config/urls.py</text>
+  <text x="595" y="172" font-size="12" text-anchor="middle" fill="#374151">DefaultRouter (ViewSets)</text>
+  <text x="595" y="192" font-size="12" text-anchor="middle" fill="#374151">path() (APIView)</text>
+  <text x="595" y="212" font-size="11" text-anchor="middle" fill="#6b7280">handler404 → config/errores.py</text>
+
+  <!-- Autenticación -->
+  <rect x="750" y="100" width="420" height="120" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="960" y="128" font-size="15" font-weight="bold" text-anchor="middle" fill="#78350f">Autenticación y permisos (antes de la vista)</text>
+  <text x="770" y="154" font-size="12" fill="#374151">JWT (simplejwt): Authorization: Bearer &lt;access&gt; → request.user</text>
+  <text x="770" y="176" font-size="12" fill="#374151">Lector: Authorization: Lector &lt;clave&gt; → autenticacion.py</text>
+  <text x="770" y="198" font-size="12" fill="#374151">Permisos y alcance: config/permisos.py (políticas por recurso)</text>
+  <text x="770" y="214" font-size="11" fill="#6b7280">sin credencial válida → 401 · sin permiso → 403</text>
+
+  <!-- Vistas -->
+  <rect x="30" y="290" width="350" height="170" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="205" y="318" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Vistas / ViewSets</text>
+  <text x="48" y="344" font-size="12" fill="#374151">personas/views.py · Persona, Credencial, Registro</text>
+  <text x="48" y="366" font-size="12" fill="#374151">viviendas/views.py · Terreno, Edificio, Vivienda</text>
+  <text x="48" y="388" font-size="12" fill="#374151">accesos/views.py · Puntos, Asignaciones, Llaves,</text>
+  <text x="48" y="408" font-size="12" fill="#374151">   Intentos, Invitaciones, AccesoUid/Movil/Invitacion</text>
+  <text x="48" y="432" font-size="12" fill="#374151">config/paginacion.py · config/orden.py</text>
+  <text x="48" y="450" font-size="11" fill="#6b7280">alcance → filtros → orden (+id) → página</text>
+
+  <!-- Serializers -->
+  <rect x="425" y="290" width="330" height="170" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="590" y="318" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Serializers</text>
+  <text x="443" y="344" font-size="12" fill="#374151">*/serializers.py</text>
+  <text x="443" y="366" font-size="12" fill="#374151">Validan la entrada: tipos, largo mínimo,</text>
+  <text x="443" y="386" font-size="12" fill="#374151">UID hexadecimal, asociaciones existentes,</text>
+  <text x="443" y="406" font-size="12" fill="#374151">campos que decide el servidor (medio, duración)</text>
+  <text x="443" y="430" font-size="12" fill="#374151">Arman la salida JSON (contratos)</text>
+  <text x="443" y="450" font-size="11" fill="#6b7280">cuerpo inválido → 400 (no es un intento)</text>
+
+  <!-- Lógica -->
+  <rect x="800" y="290" width="370" height="170" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+  <text x="985" y="318" font-size="15" font-weight="bold" text-anchor="middle" fill="#065f46">Lógica de negocio</text>
+  <text x="818" y="344" font-size="12" fill="#374151">accesos/decision.py · decidir_acceso,</text>
+  <text x="818" y="364" font-size="12" fill="#374151">   decidir_acceso_uid, decidir_acceso_movil</text>
+  <text x="818" y="388" font-size="12" fill="#374151">accesos/invitaciones.py · puede_invitar,</text>
+  <text x="818" y="408" font-size="12" fill="#374151">   motivo_de_rechazo, canjear (UPDATE condicional)</text>
+  <text x="818" y="432" font-size="12" fill="#374151">config/permisos.py · autorizaciones vigentes</text>
+  <text x="818" y="450" font-size="11" fill="#6b7280">resultado: permitido | denegado + motivo</text>
+
+  <!-- Modelos -->
+  <rect x="200" y="540" width="520" height="120" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="460" y="568" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Modelos (ORM de Django)</text>
+  <text x="218" y="594" font-size="12" fill="#374151">personas: Persona, Credencial · viviendas: Terreno, Edificio, Vivienda</text>
+  <text x="218" y="616" font-size="12" fill="#374151">accesos: Rol, PuntoAcceso, Autorizacion, AutorizacionPunto, RegistroAcceso,</text>
+  <text x="218" y="636" font-size="12" fill="#374151">   AperturaDispositivo, Dispositivo, Invitacion, AjusteDuracion</text>
+  <text x="218" y="654" font-size="11" fill="#6b7280">validaciones del modelo (full_clean) + migraciones</text>
+
+  <!-- BD -->
+  <rect x="800" y="540" width="370" height="120" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="985" y="568" font-size="15" font-weight="bold" text-anchor="middle" fill="#111827">Base de datos</text>
+  <text x="985" y="594" font-size="12" text-anchor="middle" fill="#374151">MariaDB 10.11 (AWS) · SQLite (local)</text>
+  <text x="985" y="616" font-size="12" text-anchor="middle" fill="#374151">UNIQUE, CHECK, FK (PROTECT)</text>
+  <text x="985" y="636" font-size="12" text-anchor="middle" fill="#374151">transaction.atomic()</text>
+  <text x="985" y="654" font-size="11" text-anchor="middle" fill="#6b7280">docs/modelo_fisico.md</text>
+
+  <!-- flechas del recorrido -->
+  <g stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#f)">
+    <path d="M200 160 L246 160"/>
+    <path d="M440 160 L486 160"/>
+    <path d="M700 160 L746 160"/>
+    <path d="M960 220 L960 255 L205 255 L205 286"/>
+    <path d="M380 375 L421 375"/>
+    <path d="M755 375 L796 375"/>
+    <path d="M985 460 L985 500 L460 500 L460 536"/>
+    <path d="M720 600 L796 600"/>
+  </g>
+  <g stroke="#047857" stroke-width="1.8" fill="none" stroke-dasharray="6 4" marker-end="url(#fv)">
+    <path d="M200 600 L60 600 L60 470"/>
+  </g>
+  <g font-size="12" font-weight="bold" fill="#ffffff">
+    <circle cx="223" cy="148" r="11" fill="#1e40af"/><text x="223" y="152" text-anchor="middle">1</text>
+    <circle cx="463" cy="148" r="11" fill="#1e40af"/><text x="463" y="152" text-anchor="middle">2</text>
+    <circle cx="723" cy="148" r="11" fill="#1e40af"/><text x="723" y="152" text-anchor="middle">3</text>
+    <circle cx="580" cy="255" r="11" fill="#1e40af"/><text x="580" y="259" text-anchor="middle">4</text>
+    <circle cx="400" cy="362" r="11" fill="#1e40af"/><text x="400" y="366" text-anchor="middle">5</text>
+    <circle cx="776" cy="362" r="11" fill="#1e40af"/><text x="776" y="366" text-anchor="middle">6</text>
+    <circle cx="720" cy="500" r="11" fill="#1e40af"/><text x="720" y="504" text-anchor="middle">7</text>
+    <circle cx="758" cy="588" r="11" fill="#1e40af"/><text x="758" y="592" text-anchor="middle">8</text>
+    <circle cx="60" cy="540" r="11" fill="#047857"/><text x="60" y="544" text-anchor="middle">9</text>
+  </g>
+  <g font-size="12.5" fill="#111827">
+    <text x="30" y="700"><tspan font-weight="bold">1</tspan> El lector envía POST /api/accesos/uid/ {"uid"} con su clave · <tspan font-weight="bold">2</tspan> la ruta elige AccesoUidView · <tspan font-weight="bold">3</tspan> LectorAuthentication busca el Dispositivo por el hash de la clave (401 si no existe)</text>
+    <text x="30" y="722"><tspan font-weight="bold">4</tspan> EsLector deja pasar solo a un lector (un JWT → 401) · <tspan font-weight="bold">5</tspan> LecturaUidSerializer valida el UID (400) · <tspan font-weight="bold">6</tspan> decidir_acceso_uid: credencial, estado, titular, autorización del punto</text>
+    <text x="30" y="744"><tspan font-weight="bold">7–8</tspan> se guarda RegistroAcceso (medio uid, persona, credencial, resultado, motivo, fecha del servidor) · <tspan font-weight="bold" fill="#047857">9</tspan> respuesta 201 {intento_id, resultado, motivo, acceso}</text>
+  </g>
+</svg>
