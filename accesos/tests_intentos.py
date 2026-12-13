@@ -141,6 +141,17 @@ class HistorialTests(Base):
         self.assertEqual(self.client.get(URL, {"desde": str(timezone.localdate())}).json()["count"], 0)
         self.assertEqual(self.client.get(URL, {"persona": self.p["sofi"].pk}).json()["count"], 3)
 
+    def test_filtro_por_dia_usa_la_hora_de_chile(self):
+        # 23:30 en Chile ya es el día siguiente en UTC: igual debe contar en su día local (y no en el siguiente).
+        self.entrar("carlos")
+        dia = timezone.localdate() - timedelta(days=5)
+        tarde = timezone.make_aware(timezone.datetime.combine(dia, timezone.datetime.min.time()) + timedelta(hours=23, minutes=30))
+        RegistroAcceso.objects.filter(pk=RegistroAcceso.objects.filter(
+            punto_acceso__terreno__administrador=self.p["carlos"]).first().pk).update(fecha_hora=tarde)
+        self.assertEqual(self.client.get(URL, {"desde": str(dia), "hasta": str(dia)}).json()["count"], 1)
+        siguiente = str(dia + timedelta(days=1))
+        self.assertEqual(self.client.get(URL, {"desde": siguiente, "hasta": siguiente}).json()["count"], 0)
+
     def test_filtros_invalidos_400(self):
         self.entrar("carlos")
         for params in ({"desde": "ayer"}, {"resultado": "quizas"}, {"acceso": "x"},

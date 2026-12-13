@@ -7,15 +7,15 @@ API REST con **Django** y **Django REST Framework**, probada en Apidog.
 
 | Módulo | Rama | Responsable |
 |---|---|---|
-| CRUD Personas | `feature/personas` | Matias Cavieres |
-| CRUD Viviendas | `feature/viviendas` | Matias Quiroz |
-| CRUD Terrenos | `feature/terrenos` | Matias Quiroz |
-| CRUD Puntos de acceso | `feature/puntos-acceso` | Matias Quiroz |
-| Login JWT y permisos | `feature/jwt-permisos` | Matias Quiroz |
-| Operación: asignar persona a vivienda | `feature/asignaciones` | Matias Cavieres |
-| Documentación, ER v4 y colección Apidog | `feature/documentacion` | Matias Cavieres |
-| Registro con aprobación, llaves e historial | `feature/registro-llaves` | Matias Cavieres |
-| Semillas, intentos de acceso e historial paginado | `feature/intentos-acceso` | Matias Cavieres |
+| CRUD Personas | `feature/personas` | Matías Cavieres Mora |
+| CRUD Viviendas | `feature/viviendas` | Matías Quiroz Nuñez |
+| CRUD Terrenos | `feature/terrenos` | Matías Quiroz Nuñez |
+| CRUD Puntos de acceso | `feature/puntos-acceso` | Matías Quiroz Nuñez |
+| Login JWT y permisos | `feature/jwt-permisos` | Matías Quiroz Nuñez |
+| Operación: asignar persona a vivienda | `feature/asignaciones` | Matías Cavieres Mora |
+| Documentación, ER v4 y colección Apidog | `feature/documentacion` | Matías Cavieres Mora |
+| Registro con aprobación, llaves e historial | `feature/registro-llaves` | Matías Cavieres Mora |
+| Semillas, intentos de acceso e historial paginado | `feature/intentos-acceso` | Matías Cavieres Mora |
 
 ---
 
@@ -534,7 +534,7 @@ El historial **no se altera**: `PUT`, `PATCH` y `DELETE` responden **405** para 
 
 Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (formato Postman v2.1, que Apidog importa directamente), con las carpetas **A a Q**. Las colecciones anteriores quedan en [`docs/apidog_smartconnect_entrega2.json`](docs/apidog_smartconnect_entrega2.json) (A a G) y [`docs/apidog_smartconnect_entrega1.json`](docs/apidog_smartconnect_entrega1.json), que ya no funciona sola porque todas las rutas piden token.
 
-1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (solo para la carpeta L) y `python manage.py runserver`
+1. `python manage.py cargar_datos --reset` (deja los id siempre iguales), `python manage.py semillas` (necesario para las carpetas L y Q) y `python manage.py runserver`
 2. En Apidog: **Import → Postman** → elegir el archivo.
 3. Completar las **variables de la colección** (el archivo no trae contraseñas ni claves):
 
@@ -564,12 +564,12 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | P · Invitaciones QR | Crear (contrato y 30 min), QR en PNG, duración impuesta 400, acceso ajeno 403, canje permitido, segundo canje denegado, registro persistido, puerta distinta no consume, código desconocido, revocar, ajuste sin permiso 403, ajuste a 60, duración inválida, ajustar una usada, predeterminado a 45, auditoría |
 | Q · Semillas del cierre | UID permitido/denegado con los lectores de TR-D001, QR de ejemplo utilizado, revocado y **vencido**, `propietario.demo` invita, auditoría de TR-D002, historial por QR, operador |
 
-Verificado: las 246 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos la carpeta L. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr la L). La colección no guarda tokens ni contraseñas: `access` y `refresh` quedan vacíos hasta hacer login, y `clave_prueba` y las claves de lectores se completan en Apidog.
+Verificado: las 246 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos las carpetas L y Q. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr L y Q). La colección no guarda tokens ni contraseñas: `access` y `refresh` quedan vacíos hasta hacer login, y `clave_prueba` y las claves de lectores se completan en Apidog.
 
 ### Pruebas automáticas
 
 ```bash
-python manage.py test        # 201 pruebas (1 se salta en SQLite: el canje simultáneo con hilos, que corre en MariaDB)
+python manage.py test        # 204 pruebas (1 se salta en SQLite: el canje simultáneo con hilos, que corre en MariaDB)
 ```
 
 | Archivo | Qué prueba |
@@ -595,7 +595,7 @@ Pública (sin token), responde **200** con un objeto (sin paginación):
 
 ```json
 {
-  "autor": ["Matias Cavieres", "Matias Quiroz"],
+  "autor": ["Matías Cavieres Mora", "Matías Quiroz Nuñez"],
   "asignatura": "Programación Back End",
   "proyecto": "SmartConnect",
   "descripcion": "API REST para administrar terrenos residenciales, viviendas, personas y puntos de acceso, ...",
@@ -781,11 +781,15 @@ Revisa en este orden (`motivo_de_rechazo`): código desconocido → acceso disti
 
 ```json
 {"intento_id": 85, "resultado": "permitido", "motivo": "Invitación vigente",
- "persona": {"nombre": "Camila Soto", "tipo": "invitado"}, "acceso": {"id": 1, "nombre": "Peatonal Norte"},
+ "persona": {"nombre": "Camila Soto", "tipo": "invitado"},
+ "invitado_por": {"nombre": "Ana Rojas Pinto", "como": "propietario administrador de LR-A-101"},
+ "acceso": {"id": 1, "nombre": "Peatonal Norte"},
+ "invitacion": {"id": 4, "emitida_en": "…", "vence_en": "…", "usada_en": "…", "duracion_minutos": 60,
+                "ultimo_ajuste": {"por": "Carlos Muñoz Herrera", "fecha": "…", "anterior_minutos": 30, "nuevo_minutos": 60}},
  "invitacion_estado": "utilizada"}
 ```
 
-En un rechazo solo vienen `intento_id`, `resultado`, `motivo` y `acceso`, **sin datos personales**. Un código desconocido también queda como intento denegado, sin persona. En el historial se guarda la **invitación** (con su solicitante e invitado), pero **nunca el código**. Cuerpo inválido → **400**; acceso inexistente → **404**; más de 30 canjes por minuto desde la misma IP → **429** (`LIMITE_CANJE_QR` en el `.env`).
+Si se permite, la respuesta es lo que vería el guardia o la pantalla de la puerta: **quién es** el invitado, **quién lo invitó y desde dónde** (su vivienda, o "administrador del terreno …"), la vigencia y **el último ajuste de duración con quién lo hizo** (`ultimo_ajuste` es `null` si nadie la cambió). En un rechazo solo vienen `intento_id`, `resultado`, `motivo` y `acceso`, **sin datos personales**. Un código desconocido también queda como intento denegado, sin persona. En el historial se guarda la **invitación** (con su solicitante e invitado), pero **nunca el código**. Cuerpo inválido → **400**; acceso inexistente → **404**; más de 30 canjes por minuto desde la misma IP → **429** (`LIMITE_CANJE_QR` en el `.env`).
 
 **Un solo uso, aunque lleguen dos canjes juntos** (`canjear` en `accesos/invitaciones.py`): dentro de `transaction.atomic()` se hace un **UPDATE condicional** `WHERE estado='vigente' AND vence_en > ahora`. La base de datos garantiza que solo una petición actualiza la fila; la otra actualiza 0 filas y queda *Invitación ya utilizada*. El consumo y el intento se guardan en la misma transacción. Para probarlo: `python docs/prueba_canje_simultaneo.py --base http://127.0.0.1:8000 --usuario ana --acceso 1` (lanza 5 canjes a la vez; debe salir 1 permitido).
 

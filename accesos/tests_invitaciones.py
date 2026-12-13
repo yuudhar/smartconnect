@@ -166,13 +166,39 @@ class CanjeTests(Base):
         self.assertEqual(r.json(), {
             "intento_id": r.json()["intento_id"], "resultado": "permitido", "motivo": "Invitación vigente",
             "persona": {"nombre": "Camila Soto", "tipo": "invitado"},
+            "invitado_por": {"nombre": "Ana Rojas Pinto", "como": "propietario administrador de LR-A-101"},
             "acceso": {"id": self.pa["Peatonal Norte"].pk, "nombre": "Peatonal Norte"},
-            "invitacion_estado": "utilizada"})
+            "invitacion": r.json()["invitacion"], "invitacion_estado": "utilizada"})
+        datos = r.json()["invitacion"]
+        self.assertEqual((datos["id"], datos["vence_en"], datos["duracion_minutos"], datos["ultimo_ajuste"]),
+                         (j["id"], j["vence_en"], 30, None))
+        self.assertTrue(datos["emitida_en"] and datos["usada_en"])
         intento = RegistroAcceso.objects.get(pk=r.json()["intento_id"])
         self.assertEqual((intento.medio, intento.resultado, intento.persona, intento.invitacion_id),
                          ("qr", "permitido", None, j["id"]))
         self.assertEqual(intento.invitacion.solicitante, self.p["ana"])   # invitado, invitación y solicitante
         self.assertEqual(Invitacion.objects.get(pk=j["id"]).estado, "utilizada")
+
+    def test_al_canjear_se_ve_quien_invito_al_administrador_y_el_ultimo_ajuste(self):
+        j = self.invitar("carlos", "Portón Sur", "Manolito Pérez")
+        r = self.client.patch(f"{URL}{j['id']}/duracion/", {"duracion_minutos": 60}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        r = self.canjear(j["codigo_qr"], "Portón Sur").json()
+        self.assertEqual((r["resultado"], r["persona"]["nombre"]), ("permitido", "Manolito Pérez"))
+        carlos = str(self.p["carlos"])
+        self.assertEqual(r["invitado_por"], {"nombre": carlos, "como": "administrador del terreno Condominio Los Robles"})
+        ajuste = r["invitacion"]["ultimo_ajuste"]
+        self.assertEqual((ajuste["por"], ajuste["anterior_minutos"], ajuste["nuevo_minutos"]), (carlos, 30, 60))
+        self.assertEqual(r["invitacion"]["duracion_minutos"], 60)
+
+    def test_un_rechazo_no_muestra_quien_invito(self):
+        j = self.invitar()
+        for codigo, punto in ((j["codigo_qr"], "Portón Sur"), ("f" * 64, "Peatonal Norte")):   # otra puerta, desconocido
+            with self.subTest(punto=punto):
+                r = self.canjear(codigo, punto).json()
+                self.assertEqual(r["resultado"], "denegado")
+                for campo in ("persona", "invitado_por", "invitacion"):
+                    self.assertNotIn(campo, r)
 
     def test_segundo_canje_del_mismo_codigo_denegado(self):
         j = self.invitar()

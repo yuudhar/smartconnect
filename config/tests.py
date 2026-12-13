@@ -30,7 +30,7 @@ class InfoTests(Base):
         self.assertEqual(r.status_code, 200)
         datos = r.json()
         self.assertEqual(set(datos), {"autor", "asignatura", "proyecto", "descripcion", "version"})
-        self.assertEqual(datos["autor"], ["Matias Cavieres", "Matias Quiroz"])
+        self.assertEqual(datos["autor"], ["Matías Cavieres Mora", "Matías Quiroz Nuñez"])
         self.assertEqual((datos["asignatura"], datos["proyecto"], datos["version"]),
                          ("Programación Back End", "SmartConnect", "1.0"))
 

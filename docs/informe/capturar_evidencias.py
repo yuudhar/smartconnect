@@ -33,7 +33,7 @@ REFERENCIAS = {
     "trab_movil": "Trabajadora sin vivienda (Sofía) en Hall Torre A, por móvil", "inv_detalle": "Detalle de la invitación usada",
     "inv_duracion_cliente": "El cliente no puede imponer", "inv_403": "Invitar por un acceso",
     "inv2": "Segunda invitación", "qr_otra_puerta": "Puerta distinta", "qr_puerta_ok": "La misma invitación en la puerta",
-    "qr_desconocido": "Código desconocido", "inv3": "Tercera invitación", "revocar": "Ana revoca",
+    "qr_desconocido": "Código desconocido", "inv3": "Tercera invitación", "revocar": "Ana revoca su invitación",
     "qr_revocada": "Canje de la invitación revocada", "qr_vencida": "Canje de una invitación vencida",
     "inv4": "Cuarta invitación", "ajuste_403": "La solicitante no ajusta", "ajuste_ok": "El administrador ajusta a 60",
     "ajuste_0": "Duración inválida", "ajuste_usada": "Ajustar una invitación ya utilizada",
@@ -146,9 +146,11 @@ class Evidencias:
             self.md += ["", "```json", json.dumps(recortar(ocultar(j)), ensure_ascii=False), "```"]
         elif cuerpo:
             self.md += ["", f"`{tipo}`, {len(cuerpo)} bytes"]
-        if persistido and isinstance(j, dict) and j.get("intento_id"):
-            e2, _, c2 = self.c.pedir("GET", f"/api/intentos-acceso/{j['intento_id']}/", auth=persistido[1])
-            self.md += ["", f"Registro persistido: `GET {self.c.base}/api/intentos-acceso/{j['intento_id']}/` "
+        # El canje QR responde "intento_id"; UID y móvil responden el intento completo ("id" + "medio").
+        intento_id = (j.get("intento_id") or (j.get("id") if "medio" in j else None)) if isinstance(j, dict) else None
+        if persistido and intento_id:
+            e2, _, c2 = self.c.pedir("GET", f"/api/intentos-acceso/{intento_id}/", auth=persistido[1])
+            self.md += ["", f"Registro persistido: `GET {self.c.base}/api/intentos-acceso/{intento_id}/` "
                             f"(como {persistido[0]}) → **HTTP {e2}**", "", "```json",
                         json.dumps(ocultar(json.loads(c2)), ensure_ascii=False), "```"]
             if e2 != 200:
@@ -250,7 +252,7 @@ class Evidencias:
         self.prueba("Imagen QR de la invitación (PNG; contiene el mismo codigo_qr)", "GET",
                     f"/api/invitaciones/{self.vars.get('inv1')}/qr/", auth=ana, como="ana", esperado=200,
                     accept="image/png", nota="La imagen no se incluye: contiene un código vigente en ese momento.")
-        self.prueba("QR permitido: canje público (sin JWT) de la invitación vigente", "POST", "/api/accesos/invitacion/",
+        self.prueba("QR permitido: canje público (sin JWT); la respuesta muestra quién es y quién lo invitó", "POST", "/api/accesos/invitacion/",
                     {"codigo_qr": self.vars.get("cod1"), "acceso": 1}, persistido=admin_carlos)
         self.prueba("QR denegado: segundo canje del mismo código", "POST", "/api/accesos/invitacion/",
                     {"codigo_qr": self.vars.get("cod1"), "acceso": 1}, persistido=admin_carlos)
@@ -258,7 +260,7 @@ class Evidencias:
                     "/api/accesos/uid/", {"uid": "04C1D2E3F4"}, self.lector("hall-a"), "Hall Torre A",
                     persistido=admin_carlos)
         self.prueba("Trabajadora sin vivienda (Sofía) en Hall Torre A, por móvil → permitido", "POST",
-                    "/api/accesos/movil/", {"acceso": 4}, sofi, "sofi")
+                    "/api/accesos/movil/", {"acceso": 4}, sofi, "sofi", persistido=admin_carlos)
 
         self.seccion("Invitaciones: duración, puerta distinta, revocación y vencimiento")
         self.prueba("Detalle de la invitación usada: emisión + 30 min y estado utilizada", "GET",
