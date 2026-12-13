@@ -22,7 +22,7 @@ Tabla: Identificación de la entrega
 | Dato | Valor |
 |---|---|
 | Repositorio | https://github.com/yuudhar/smartconnect |
-| Commit entregado | [PENDIENTE: hash del commit final] |
+| Commit entregado | `1b22eb7` |
 | API en AWS | https://52-73-23-163.sslip.io |
 
 [[INDICE]]
@@ -591,17 +591,17 @@ Trabajamos en un repositorio de GitHub, con una rama para cada parte y pull requ
 
 ## 12.1 Repositorio y commit entregado
 
-**Repositorio:** https://github.com/yuudhar/smartconnect · **commit entregado:** [PENDIENTE: hash]
+**Repositorio:** https://github.com/yuudhar/smartconnect · **commit entregado:** `1b22eb7`
 
 ## 12.2 Aportes de cada integrante
 
-Los aportes se pueden comprobar en GitHub: cada uno corresponde a los pull requests que abrió ese integrante y a sus commits en `main`. En la Tabla 18 se ven por persona y en la Tabla 19 por aplicación de Django.
+Los aportes se pueden comprobar en GitHub: cada uno corresponde a los pull requests que abrió ese integrante y a sus commits en `main`. En la Tabla 18 se ven por persona y en la Tabla 19 por aplicación de Django; los conteos corresponden al commit entregado (`1b22eb7`).
 
 Tabla: Pull requests y commits por integrante
 
 | Integrante (usuario GitHub) | Pull requests propios | Commits en `main` (sin merges) |
 |---|---|---|
-| Matías Cavieres Mora (`yuudhar`) | #1 CRUD de personas · #6 asignación persona–vivienda · #7 README, ER v4 y colección · #8 registro con aprobación y llaves · #9 semillas, intentos e historial · #10 limpieza del repositorio · #11 Fase A: info, paginación, orden, errores y `.env` · #13 Fase C: lector UID, credenciales y operador · #14 Fase D: invitaciones QR · #17 Fase F: despliegue AWS · #18 colección, README e informe · #19 formato del informe y correcciones finales | 13 |
+| Matías Cavieres Mora (`yuudhar`) | #1 CRUD de personas · #6 asignación persona–vivienda · #7 README, ER v4 y colección · #8 registro con aprobación y llaves · #9 semillas, intentos e historial · #10 limpieza del repositorio · #11 Fase A: info, paginación, orden, errores y `.env` · #13 Fase C: lector UID, credenciales y operador · #14 Fase D: invitaciones QR · #17 Fase F: despliegue AWS · #18 colección, README e informe · #19 formato del informe y correcciones finales · #20 guía de despliegue tras el ensayo en AWS · #21 informe con evidencias desde AWS | 15 |
 | Matías Quiroz Nuñez (`matiasquiroztrabajos-code`) | #2 CRUD de viviendas · #3 CRUD de terrenos · #4 CRUD de puntos de acceso · #5 login JWT y permisos · #12 Fase B: medios y acceso móvil · #15 Fase E: semillas del cierre · #16 diagrama ER v7 y modelo físico | 8 |
 
 Tabla: Aportes por aplicación de Django (pull request entre paréntesis y commits que tocan esa carpeta)
@@ -612,15 +612,13 @@ Tabla: Aportes por aplicación de Django (pull request entre paréntesis y commi
 | `viviendas` | Duración predeterminada de invitaciones en el terreno (#14); paginación y orden (#11) | CRUD de viviendas con reglas casa/departamento (#2); CRUD de terrenos (#3) | 4 / 3 |
 | `accesos` | Asignación persona–vivienda (#6); llaves del propietario (#8); intentos e historial (#9); lector UID (#13); invitaciones QR, canje y auditoría (#14) | CRUD de puntos de acceso (#4); acceso móvil y medios uid/movil/qr (#12); semillas del cierre (#15) | 9 / 4 |
 | `config` | Paginación, orden, `/api/info/`, errores JSON y `.env` (#11); rol operador (#13); configuración de producción (#17) | Login JWT y permisos por terreno y vivienda (#5) | 9 / 2 |
-| `docs` y `despliegue` | README, colección Apidog, despliegue AWS e informe (#7, #11, #17, #18, #19) | Diagrama ER v7 y modelo físico (#16) | 11 / 3 |
+| `docs` y `despliegue` | README, colección Apidog, despliegue AWS e informe (#7, #11, #17, #18, #19, #20, #21) | Diagrama ER v7 y modelo físico (#16) | 13 / 3 |
 
 Para verlo: https://github.com/yuudhar/smartconnect/pulls?q=is%3Apr+is%3Aclosed (pull requests) y `git shortlog -sn --no-merges main` (commits por autor).
 
 ## 12.3 Ramas y pull requests
 
 Cada parte se desarrolló en una rama propia (`feature/…` para las funcionalidades y `chore/…` para la limpieza) y se integró a `main` con un pull request. La Tabla 20 es la lista tomada de GitHub (*Pull requests → Closed*).
-
-[PENDIENTE: agregar a la Tabla 20 y a los conteos de las Tablas 18 y 19 el pull request final del informe.]
 
 Tabla: Pull requests del repositorio
 
@@ -645,6 +643,8 @@ Tabla: Pull requests del repositorio
 | #17 | `feature/despliegue-aws` | Fase F: despliegue en AWS | Cavieres | Quiroz | 2026-12-08 |
 | #18 | `feature/informe-coleccion` | Colección sin credenciales, README e informe | Cavieres | Quiroz | 2026-12-10 |
 | #19 | `feature/formato-inacap` | Informe con formato INACAP y correcciones finales | Cavieres | Cavieres | 2026-12-13 |
+| #20 | `fix/guia-despliegue` | Ajustes a la guía de despliegue tras el ensayo en AWS | Cavieres | Cavieres | 2026-12-13 |
+| #21 | `feature/informe-final` | Informe con evidencias desde AWS | Cavieres | Cavieres | 2026-12-13 |
 
 ## 12.4 Instalación local
 
