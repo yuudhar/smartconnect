@@ -47,6 +47,14 @@ FLUSH PRIVILEGES;
 
 El usuario `smartconnect` solo tiene permisos sobre su base y solo puede entrar desde la misma máquina.
 
+Para que MariaDB escuche solo dentro de la instancia (y no dependa únicamente del grupo de seguridad):
+
+```bash
+echo -e "[mariadb]\nbind-address=127.0.0.1" | sudo tee /etc/my.cnf.d/zz-smartconnect.cnf
+sudo systemctl restart mariadb
+sudo ss -tlnp | grep 3306                # debe decir 127.0.0.1:3306
+```
+
 ## 4. Código y entorno de Python
 
 ```bash
@@ -127,7 +135,7 @@ sudo certbot --nginx -d DOMINIO --agree-tos -m TU-CORREO --redirect
 ```
 
 Con el certificado listo, en `.env` cambia `HTTPS=True` y reinicia: `sudo systemctl restart smartconnect`.
-La renovación es automática con el paquete de dnf (`systemctl list-timers | grep certbot`); con el venv de `/opt/certbot`, agrega `0 3 * * * /opt/certbot/bin/certbot renew --quiet` al crontab de root.
+Con el paquete de dnf la renovación queda en un timer que viene **desactivado**: actívalo con `sudo systemctl enable --now certbot-renew.timer` (y compruébalo con `systemctl list-timers | grep certbot`); con el venv de `/opt/certbot`, agrega `0 3 * * * /opt/certbot/bin/certbot renew --quiet` al crontab de root.
 
 ## 9. Probar desde fuera
 
@@ -163,4 +171,5 @@ sudo systemctl restart smartconnect
 | `django.db.utils.NotSupportedError: MariaDB 10.11 or later is required` | se instaló `mariadb105`: usar `mariadb1011-server` |
 | El admin sin estilos | `collectstatic` y permisos de `/home/ec2-user` (paso 7) |
 | `CSRF verification failed` en el admin | `CSRF_TRUSTED_ORIGINS=https://DOMINIO` |
+| `python manage.py test` en el servidor falla con `301 != 200` | `HTTPS=True` redirige las peticiones del cliente de pruebas (van por HTTP). Córrelas con `HTTPS=False python manage.py test`; el usuario `smartconnect` necesita además `GRANT ALL PRIVILEGES ON test_smartconnect.*` para crear la base de pruebas |
 | Todos los canjes QR comparten límite | falta `NUM_PROXIES=1` o la cabecera `X-Forwarded-For` en nginx |
