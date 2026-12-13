@@ -697,6 +697,23 @@ Tabla: Problemas encontrados y cómo los corregimos
 - El límite de canjes cuenta por IP, así que varios invitados detrás de la misma red comparten el límite.
 - La prueba con hilos que verifica el canje simultáneo dentro de la suite automática solo corre con MariaDB, donde pasa. Con SQLite se salta, y la carrera se verifica con `docs/prueba_canje_simultaneo.py` contra el servidor.
 
+# 14. Referencias
+
+- Amazon Web Services (2026). *Amazon EC2 User Guide* (instancias, direcciones IP elásticas y grupos de seguridad). https://docs.aws.amazon.com/ec2/
+- Django Software Foundation (2026). *Django 6.1 documentation*. https://docs.djangoproject.com/en/6.1/
+- Django Software Foundation (2026). *Deployment checklist* (documentación de Django 6.1). https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+- Encode OSS (2026). *Django REST framework* (serializers, viewsets, permisos, paginación y throttling). https://www.django-rest-framework.org/
+- Fielding, R., Nottingham, M. y Reschke, J. (2022). *RFC 9110: HTTP Semantics*. IETF. https://www.rfc-editor.org/rfc/rfc9110
+- Gunicorn (2026). *Gunicorn documentation*. https://docs.gunicorn.org/
+- Internet Security Research Group (2026). *Let's Encrypt documentation*. https://letsencrypt.org/docs/
+- Jazzband (2026). *Simple JWT documentation*. https://django-rest-framework-simplejwt.readthedocs.io/
+- Jones, M., Bradley, J. y Sakimura, N. (2015). *RFC 7519: JSON Web Token (JWT)*. IETF. https://www.rfc-editor.org/rfc/rfc7519
+- MariaDB Foundation (2026). *MariaDB Server documentation*. https://mariadb.com/kb/en/documentation/
+- nginx (2026). *nginx documentation*. https://nginx.org/en/docs/
+- OWASP Foundation (2023). *OWASP API Security Top 10:2023*. https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+- Python Software Foundation (2026). *secrets: Generate secure random numbers for managing secrets* (documentación de Python 3.13). https://docs.python.org/3.13/library/secrets.html
+- sslip.io (2026). *sslip.io: DNS that maps IP addresses embedded in hostnames*. https://sslip.io/
+
 # Anexo A. Cumplimiento de la rúbrica
 
 En la Tabla 22 relacionamos cada criterio de la rúbrica con la sección del informe que lo explica, las evidencias del Anexo B que lo prueban y las carpetas de la colección de Apidog (`docs/apidog_smartconnect.json`) que lo demuestran.
