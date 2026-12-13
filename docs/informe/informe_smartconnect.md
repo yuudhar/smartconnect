@@ -23,7 +23,7 @@ Tabla: Identificación de la entrega
 |---|---|
 | Repositorio | https://github.com/yuudhar/smartconnect |
 | Commit entregado | [PENDIENTE: hash del commit final] |
-| API en AWS | [PENDIENTE: https://IP-con-guiones.sslip.io] |
+| API en AWS | https://52-73-23-163.sslip.io |
 
 [[INDICE]]
 
@@ -458,8 +458,6 @@ Distinguimos dos situaciones que pueden parecer iguales. Si a la solicitud le fa
 
 # 10. Pruebas de funcionamiento desde AWS
 
-[PENDIENTE: regenerar con `python docs/informe/capturar_evidencias.py --base https://<dominio> --sufijo-lectores <CLAVE_LECTORES>` y `python docs/informe/generar_informe.py`. Mientras tanto, el anexo muestra las evidencias locales.]
-
 Las evidencias del Anexo B las genera el script `docs/informe/capturar_evidencias.py`, que ejecuta las solicitudes contra la URL pública y anota el método, la URL, los datos enviados y la respuesta. Las contraseñas, los tokens, las claves de lector y los códigos QR aparecen como «oculto», y al terminar el script revoca las invitaciones que quedaron vigentes, para que no quede ningún código activo.
 
 ## 10.1 Las seis pruebas del negocio
@@ -488,7 +486,7 @@ Además de las seis pruebas, el anexo incluye:
 
 ## 10.3 Pruebas automáticas
 
-Además de las evidencias, el proyecto tiene **204 pruebas automáticas** (`python manage.py test`) y la colección de Apidog con **246 peticiones** y sus pruebas. Las 204 pasan con SQLite y con MariaDB; con MariaDB corre también la prueba de canjes simultáneos con hilos, que con SQLite se salta. La colección completa pasa contra el servidor con gunicorn, MariaDB y `DEBUG=False`, igual que en AWS.
+Además de las evidencias, el proyecto tiene **204 pruebas automáticas** (`python manage.py test`) y la colección de Apidog con **246 peticiones** y sus pruebas. Las 204 pasan con SQLite y con MariaDB; con MariaDB corre también la prueba de canjes simultáneos con hilos, que con SQLite se salta. En AWS repetimos todo dos veces, y una tercera después de reiniciar la instancia: la colección pasó 246 de 246, las evidencias 68 de 68, diez canjes simultáneos del mismo QR dieron exactamente un permitido y las 204 pruebas automáticas pasaron en el propio servidor con MariaDB 10.11. Para repetir la colección completa sin abrir Apidog dejamos `docs/correr_coleccion.js`, que ejecuta las 246 peticiones con sus pruebas y muestra el resultado de cada carpeta.
 
 ## 10.4 Datos de prueba y semillas
 
@@ -518,8 +516,8 @@ Tabla: Datos del despliegue en AWS
 
 | Elemento | Valor |
 |---|---|
-| IP elástica | [PENDIENTE] |
-| URL HTTPS | [PENDIENTE: https://IP-con-guiones.sslip.io] |
+| IP elástica | 52.73.23.163 |
+| URL HTTPS | https://52-73-23-163.sslip.io (certificado de Let's Encrypt con renovación automática) |
 | Servicios | EC2 (Amazon Linux 2023, t3.micro), IP elástica, grupo de seguridad con los puertos 22, 80 y 443 |
 | Software | nginx (HTTPS con Let's Encrypt), gunicorn (servicio systemd), Python 3.13, MariaDB 10.11 en la misma instancia |
 
@@ -528,11 +526,11 @@ nginx recibe las conexiones en los puertos 80 y 443 y se las pasa a gunicorn, qu
 ## 11.2 Pasos para ejecutar el proyecto en el servidor
 
 1. Crear la instancia EC2, abrir los puertos 22, 80 y 443 y asociarle una IP elástica.
-2. Instalar `git`, `nginx`, `python3.13` y `mariadb1011-server`, y crear la base y el usuario `smartconnect`.
+2. Instalar `git`, `nginx`, `python3.13` y `mariadb1011-server`, crear la base y el usuario `smartconnect` y dejar MariaDB escuchando solo en `127.0.0.1`.
 3. Clonar el repositorio, crear el entorno virtual e instalar `requirements-aws.txt` (las dependencias más gunicorn y mysqlclient).
 4. Crear el `.env` de producción (sección 11.3).
 5. Ejecutar `migrate`, `createcachetable`, `cargar_datos --reset`, `semillas` y `collectstatic`, y revisar con `check --deploy`.
-6. Instalar el servicio de gunicorn y la configuración de nginx, y pedir el certificado con certbot.
+6. Instalar el servicio de gunicorn y la configuración de nginx, pedir el certificado con certbot y activar su renovación automática.
 
 ## 11.3 Variables de entorno
 
@@ -549,7 +547,43 @@ Con esta configuración, `python manage.py check --deploy` termina sin problemas
 
 ## 11.4 Evidencias desde AWS
 
-[PENDIENTE: capturas de `/api/info/`, del login JWT, de una ruta protegida con y sin token, y de una operación del negocio desde la URL pública (o las evidencias [[ev:info]] a [[ev:token_malo]] del anexo generado contra AWS).]
+Las Figuras 3 a 11 muestran el servidor en la consola de AWS y la API respondiendo desde la URL pública, con Apidog usando un entorno que apunta a `https://52-73-23-163.sslip.io`. En las capturas tapamos el número de la cuenta, nuestra IP, los tokens y el código del QR. En las capturas de Apidog, el aviso rojo «HTTP Status Code should be 200» lo agrega Apidog por su cuenta al importar la colección; las pruebas que escribimos son las de *Assertion Results*, y todas pasan.
+
+Figura: Instancia EC2 en ejecución con su IP elástica
+
+![Instancia EC2 en ejecución con su IP elástica](capturas/01_ec2.png)
+
+Figura: IP elástica 52.73.23.163 asociada a la instancia
+
+![IP elástica 52.73.23.163 asociada a la instancia](capturas/02_ip_elastica.png)
+
+Figura: Reglas de entrada: HTTP y HTTPS abiertos, SSH solo desde nuestra IP y el puerto 3306 cerrado
+
+![Reglas de entrada: HTTP y HTTPS abiertos, SSH solo desde nuestra IP y el puerto 3306 cerrado](capturas/03_security_group.png)
+
+Figura: GET /api/info/ por HTTPS desde el navegador
+
+![GET /api/info/ por HTTPS desde el navegador](capturas/04_https.png)
+
+Figura: Login JWT contra AWS (tokens ocultos)
+
+![Login JWT contra AWS (tokens ocultos)](capturas/06_login.png)
+
+Figura: Ruta protegida sin token: 401
+
+![Ruta protegida sin token: 401](capturas/07_sin_token_401.png)
+
+Figura: La misma ruta con el token de Ana: 200 y solo sus viviendas
+
+![La misma ruta con el token de Ana: 200 y solo sus viviendas](capturas/08_con_token_200.png)
+
+Figura: Ana crea una invitación para Camila: duración de 30 minutos, link_qr y codigo_qr (oculto)
+
+![Ana crea una invitación para Camila: duración de 30 minutos, link_qr y codigo_qr (oculto)](capturas/09_qr_creada.png)
+
+Figura: Canje público del QR: permitido, con quién es el invitado y quién lo invitó
+
+![Canje público del QR: permitido, con quién es el invitado y quién lo invitó](capturas/10_qr_permitido.png)
 
 # 12. Repositorio y aportes
 
@@ -567,7 +601,7 @@ Tabla: Pull requests y commits por integrante
 
 | Integrante (usuario GitHub) | Pull requests propios | Commits en `main` (sin merges) |
 |---|---|---|
-| Matías Cavieres Mora (`yuudhar`) | #1 CRUD de personas · #6 asignación persona–vivienda · #7 README, ER v4 y colección · #8 registro con aprobación y llaves · #9 semillas, intentos e historial · #10 limpieza del repositorio · #11 Fase A: info, paginación, orden, errores y `.env` · #13 Fase C: lector UID, credenciales y operador · #14 Fase D: invitaciones QR · #17 Fase F: despliegue AWS · #18 colección, README e informe | 12 |
+| Matías Cavieres Mora (`yuudhar`) | #1 CRUD de personas · #6 asignación persona–vivienda · #7 README, ER v4 y colección · #8 registro con aprobación y llaves · #9 semillas, intentos e historial · #10 limpieza del repositorio · #11 Fase A: info, paginación, orden, errores y `.env` · #13 Fase C: lector UID, credenciales y operador · #14 Fase D: invitaciones QR · #17 Fase F: despliegue AWS · #18 colección, README e informe · #19 formato del informe y correcciones finales | 13 |
 | Matías Quiroz Nuñez (`matiasquiroztrabajos-code`) | #2 CRUD de viviendas · #3 CRUD de terrenos · #4 CRUD de puntos de acceso · #5 login JWT y permisos · #12 Fase B: medios y acceso móvil · #15 Fase E: semillas del cierre · #16 diagrama ER v7 y modelo físico | 8 |
 
 Tabla: Aportes por aplicación de Django (pull request entre paréntesis y commits que tocan esa carpeta)
@@ -576,9 +610,9 @@ Tabla: Aportes por aplicación de Django (pull request entre paréntesis y commi
 |---|---|---|---|
 | `personas` | CRUD de personas con validación de RUT (#1); registro con aprobación, activar y desactivar (#8); credenciales RFID (#13) | Ajustes de permisos por terreno y vivienda (#5) | 5 / 1 |
 | `viviendas` | Duración predeterminada de invitaciones en el terreno (#14); paginación y orden (#11) | CRUD de viviendas con reglas casa/departamento (#2); CRUD de terrenos (#3) | 4 / 3 |
-| `accesos` | Asignación persona–vivienda (#6); llaves del propietario (#8); intentos e historial (#9); lector UID (#13); invitaciones QR, canje y auditoría (#14) | CRUD de puntos de acceso (#4); acceso móvil y medios uid/movil/qr (#12); semillas del cierre (#15) | 8 / 4 |
-| `config` | Paginación, orden, `/api/info/`, errores JSON y `.env` (#11); rol operador (#13); configuración de producción (#17) | Login JWT y permisos por terreno y vivienda (#5) | 8 / 2 |
-| `docs` y `despliegue` | README, colección Apidog, despliegue AWS e informe (#7, #11, #17, #18) | Diagrama ER v7 y modelo físico (#16) | 10 / 3 |
+| `accesos` | Asignación persona–vivienda (#6); llaves del propietario (#8); intentos e historial (#9); lector UID (#13); invitaciones QR, canje y auditoría (#14) | CRUD de puntos de acceso (#4); acceso móvil y medios uid/movil/qr (#12); semillas del cierre (#15) | 9 / 4 |
+| `config` | Paginación, orden, `/api/info/`, errores JSON y `.env` (#11); rol operador (#13); configuración de producción (#17) | Login JWT y permisos por terreno y vivienda (#5) | 9 / 2 |
+| `docs` y `despliegue` | README, colección Apidog, despliegue AWS e informe (#7, #11, #17, #18, #19) | Diagrama ER v7 y modelo físico (#16) | 11 / 3 |
 
 Para verlo: https://github.com/yuudhar/smartconnect/pulls?q=is%3Apr+is%3Aclosed (pull requests) y `git shortlog -sn --no-merges main` (commits por autor).
 
@@ -586,7 +620,7 @@ Para verlo: https://github.com/yuudhar/smartconnect/pulls?q=is%3Apr+is%3Aclosed 
 
 Cada parte se desarrolló en una rama propia (`feature/…` para las funcionalidades y `chore/…` para la limpieza) y se integró a `main` con un pull request. La Tabla 20 es la lista tomada de GitHub (*Pull requests → Closed*).
 
-[PENDIENTE: agregar a la Tabla 20 y a los conteos de la Tabla 18 los pull requests finales (formato del informe e informe final).]
+[PENDIENTE: agregar a la Tabla 20 y a los conteos de las Tablas 18 y 19 el pull request final del informe.]
 
 Tabla: Pull requests del repositorio
 
@@ -610,6 +644,7 @@ Tabla: Pull requests del repositorio
 | #16 | `feature/diagrama-er-v7` | Diagrama ER v7 y modelo físico | Quiroz | Cavieres | 2026-12-07 |
 | #17 | `feature/despliegue-aws` | Fase F: despliegue en AWS | Cavieres | Quiroz | 2026-12-08 |
 | #18 | `feature/informe-coleccion` | Colección sin credenciales, README e informe | Cavieres | Quiroz | 2026-12-10 |
+| #19 | `feature/formato-inacap` | Informe con formato INACAP y correcciones finales | Cavieres | Cavieres | 2026-12-13 |
 
 ## 12.4 Instalación local
 
@@ -650,8 +685,9 @@ Tabla: Problemas encontrados y cómo los corregimos
 | El límite de canjes se podía engañar con un encabezado `X-Forwarded-For` inventado | Ahora usa la IP real que agrega nginx (`NUM_PROXIES=1`) |
 | `check --deploy` marcaba como error el backend de correo de desarrollo | Lo quitamos de la configuración de producción |
 | Al probar con MariaDB, el filtro del historial por día (`desde`/`hasta`) no devolvía nada: `fecha_hora__date` depende de `CONVERT_TZ` y MariaDB no trae cargadas las zonas horarias | Ahora filtra por un rango de fecha y hora en hora de Chile (desde las 00:00 de `desde` hasta antes de las 00:00 del día siguiente a `hasta`), que funciona igual en SQLite y MariaDB. Agregamos una prueba con un intento a las 23:30, que en UTC ya es el día siguiente |
-
-[PENDIENTE: agregar los problemas encontrados en el despliegue, si los hubo.]
+| En Amazon Linux 2023 el timer que renueva el certificado de Let's Encrypt viene desactivado, así que el certificado habría vencido a los 90 días | Lo activamos (`systemctl enable --now certbot-renew.timer`) y lo agregamos a `docs/despliegue_aws.md` |
+| MariaDB quedaba escuchando en todas las interfaces y solo lo protegía el grupo de seguridad | La dejamos escuchando solo en `127.0.0.1`, así el puerto 3306 no responde aunque se abra por error en AWS |
+| Al correr las pruebas automáticas en el servidor fallaban con `301 != 200` | No era un error: con `HTTPS=True` el servidor redirige a HTTPS las peticiones del cliente de pruebas. En el servidor se corren con `HTTPS=False python manage.py test` y pasan las 204 |
 
 ## 13.3 Limitaciones
 
@@ -679,8 +715,8 @@ Tabla: Criterios de la rúbrica, dónde se explican y cómo se demuestran
 | 8. Git y reproducción | 12 | Tablas 18 a 20 | — |
 | 9. Informe y pruebas | 10 | Anexo B completo (68 evidencias) | A a Q (246 peticiones) |
 | 10. Demostración y defensa | 10.1 | [[ev:uid_ok]]–[[ev:qr_reuso]] (seis pruebas con registro persistido) | N, O, P |
-| 11. Despliegue en AWS | 11 | [[ev:info]]–[[ev:token_malo]], [[ev:404_ruta]] | A, M (con `base_url` de AWS) |
-| 12. Invitación configurable con QR | 7.4 a 7.6 | [[ev:inv_crear]]–[[ev:auditoria]] | P, Q |
+| 11. Despliegue en AWS | 11 | Figuras 3 a 11; [[ev:info]]–[[ev:token_malo]], [[ev:404_ruta]] | A, M (con `base_url` de AWS) |
+| 12. Invitación configurable con QR | 7.4 a 7.6 | Figuras 10 y 11; [[ev:inv_crear]]–[[ev:auditoria]] | P, Q |
 
 # Anexo B. Evidencias de funcionamiento
 

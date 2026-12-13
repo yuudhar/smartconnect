@@ -540,9 +540,10 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 
    | Variable | Local | AWS |
    |---|---|---|
-   | `base_url` | `http://127.0.0.1:8000` (ya viene así) | `https://<IP-con-guiones>.sslip.io` |
+   | `base_url` | `http://127.0.0.1:8000` (ya viene así) | `https://52-73-23-163.sslip.io` |
    | `clave_prueba` | `Hola132!` | la `CLAVE_PRUEBA` del `.env` del servidor |
-   | `clave_lector_peatonal_norte`, `clave_lector_hall_a`, `clave_lector_puerta_casa7` (carpeta O) y `clave_lector_principal_d001`, `clave_lector_servicio_d001` (carpeta Q) | `lector-peatonal-norte-local`, `lector-hall-a-local`, `lector-puerta-casa7-local`, `lector-principal-d001-local`, `lector-servicio-d001-local` | las que muestran `cargar_datos` y `semillas` en el servidor |
+   | `clave_lector_peatonal_norte`, `clave_lector_hall_a`, `clave_lector_puerta_casa7` (carpeta O) y `clave_lector_principal_d001`, `clave_lector_servicio_d001` (carpeta Q) | `lector-peatonal-norte-local`, `lector-hall-a-local`, `lector-puerta-casa7-local`, `lector-principal-d001-local`, `lector-servicio-d001-local` | `lector-<punto>-<CLAVE_LECTORES>` (la `CLAVE_LECTORES` del `.env` del servidor; también las muestran `cargar_datos` y `semillas`) |
+   Al importar, Apidog suele quitar `{{base_url}}` de las rutas y lo pasa a la **Base URL del módulo**: en ese caso la URL se escribe en *Manage Environments → Base URL*, en la fila del módulo importado, y las claves van en *Variables* (en *Local Value*, que no se comparte).
 4. Ejecutar cada carpeta **en orden**. La primera petición de cada carpeta es un login que guarda el token en `{{access}}`; las demás lo envían en `Authorization: Bearer`.
 
 | Carpeta | Qué demuestra |
@@ -565,6 +566,16 @@ Archivo: [`docs/apidog_smartconnect.json`](docs/apidog_smartconnect.json) (forma
 | Q · Semillas del cierre | UID permitido/denegado con los lectores de TR-D001, QR de ejemplo utilizado, revocado y **vencido**, `propietario.demo` invita, auditoría de TR-D002, historial por QR, operador |
 
 Verificado: las 246 peticiones (y sus pruebas) pasan con las semillas cargadas; sin semillas pasan todas menos las carpetas L y Q. Para repetirla: `cargar_datos --reset` (y `semillas` si vas a correr L y Q). La colección no guarda tokens ni contraseñas: `access` y `refresh` quedan vacíos hasta hacer login, y `clave_prueba` y las claves de lectores se completan en Apidog.
+
+**Correrla completa desde la terminal** (Node 18 o superior, sin instalar nada): `docs/correr_coleccion.js` ejecuta las peticiones con sus pruebas y muestra el resultado por carpeta. Pide la contraseña de las cuentas de prueba (o la toma de `SMARTCONNECT_CLAVE`).
+
+```bash
+node docs/correr_coleccion.js                                              # local
+node docs/correr_coleccion.js --base https://52-73-23-163.sslip.io --sufijo-lectores <CLAVE_LECTORES>   # AWS
+node docs/correr_coleccion.js --carpetas N,O,P                             # solo algunas carpetas
+```
+
+Antes de correrla entera, deja los datos limpios (`cargar_datos --reset` y `semillas`): la colección crea y modifica registros.
 
 ### Pruebas automáticas
 
@@ -813,7 +824,7 @@ El solicitante de su propia invitación o el administrador del terreno. Solo una
 
 ## 14. Despliegue en AWS
 
-**URL base de la API en AWS:** `[PENDIENTE: https://<IP-con-guiones>.sslip.io]` (se completa al desplegar; ej. `GET <URL>/api/info/`).
+**URL base de la API en AWS:** `https://52-73-23-163.sslip.io` (ej. `GET https://52-73-23-163.sslip.io/api/info/`).
 
 EC2 con **Amazon Linux 2023** e IP elástica → **nginx** con HTTPS (Let's Encrypt, dominio gratuito `sslip.io`) → **gunicorn** (servicio systemd) → Django → **MariaDB 10.11** en la misma instancia (el puerto 3306 no se abre). Paso a paso en [`docs/despliegue_aws.md`](docs/despliegue_aws.md); archivos en [`despliegue/`](despliegue/):
 
