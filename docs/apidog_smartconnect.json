@@ -2729,7 +2729,7 @@
       ]
     },
     {
-      "name": "F · CRUD Personas (Matias Cavieres, con token)",
+      "name": "F · CRUD Personas (Matías Cavieres Mora, con token)",
       "item": [
         {
           "name": "00 Login (admin)",
@@ -3271,7 +3271,7 @@
       ]
     },
     {
-      "name": "G · CRUD Viviendas (Matias Quiroz, con token)",
+      "name": "G · CRUD Viviendas (Matías Quiroz Nuñez, con token)",
       "item": [
         {
           "name": "00 Login (admin)",
@@ -9894,7 +9894,7 @@
           ]
         },
         {
-          "name": "07 QR PERMITIDO: canje público (sin token) de la invitación vigente",
+          "name": "07 QR PERMITIDO: canje público (sin token): quién es y quién lo invitó",
           "request": {
             "method": "POST",
             "header": [
@@ -9940,6 +9940,8 @@
                   "pm.test(\"Motivo: Invitación vigente\", function () { pm.expect(j.motivo).to.eql(\"Invitación vigente\"); });",
                   "pm.test(\"Datos mínimos del invitado\", function () { pm.expect(j.persona.nombre === \"Camila Soto\" && j.persona.tipo === \"invitado\").to.be.ok; });",
                   "pm.test(\"Invitación utilizada\", function () { pm.expect(j.invitacion_estado).to.eql(\"utilizada\"); });",
+                  "pm.test(\"Muestra quién invitó (Ana, desde LR-A-101)\", function () { pm.expect(j.invitado_por.nombre === \"Ana Rojas Pinto\" && j.invitado_por.como === \"propietario administrador de LR-A-101\").to.be.ok; });",
+                  "pm.test(\"Vigencia de la invitación\", function () { pm.expect(j.invitacion.vence_en && j.invitacion.usada_en && j.invitacion.duracion_minutos > 0).to.be.ok; });",
                   "pm.collectionVariables.set(\"intento_qr\", j.intento_id);"
                 ]
               }

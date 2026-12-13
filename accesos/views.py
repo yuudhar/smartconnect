@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
-from rest_framework import mixins, status
+from rest_framework import mixins, serializers, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
@@ -11,7 +11,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
-from datetime import date
+from datetime import date, datetime, time, timedelta
 
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -23,7 +23,7 @@ from config.protegido import BorradoProtegidoMixin
 
 from .autenticacion import EsLector, LectorAuthentication
 from .decision import decidir_acceso_movil, decidir_acceso_uid
-from .invitaciones import canjear, generar_codigo, imagen_qr
+from .invitaciones import canjear, generar_codigo, imagen_qr, quien_invito, ultimo_ajuste
 from .models import AjusteDuracion, Autorizacion, Invitacion, PuntoAcceso, RegistroAcceso
 from .serializers import (AjusteDuracionSerializer, AsignacionSerializer, CanjeInvitacionSerializer, DuracionSerializer,
                           IntentoAccesoSerializer, InvitacionCreadaSerializer, InvitacionSerializer,
@@ -212,11 +212,17 @@ class IntentoAccesoViewSet(AlcanceMixin, mixins.CreateModelMixin, mixins.ListMod
         desde, hasta = self.fecha("desde"), self.fecha("hasta")
         if desde and hasta and desde > hasta:
             raise ValidationError({"desde": "No puede ser posterior a 'hasta'."})
+        # Rango [00:00 de 'desde', 00:00 del día siguiente a 'hasta') en hora de Chile. Se evita fecha_hora__date
+        # porque en MariaDB depende de CONVERT_TZ (tablas de zonas horarias) y, sin ellas, no devuelve nada.
         if desde:
-            qs = qs.filter(fecha_hora__date__gte=desde)
+            qs = qs.filter(fecha_hora__gte=self.inicio_del_dia(desde))
         if hasta:
-            qs = qs.filter(fecha_hora__date__lte=hasta)
+            qs = qs.filter(fecha_hora__lt=self.inicio_del_dia(hasta + timedelta(days=1)))
         return qs
+
+    @staticmethod
+    def inicio_del_dia(dia):
+        return timezone.make_aware(datetime.combine(dia, time.min))
 
     def fecha(self, param):
         valor = self.request.query_params.get(param)
@@ -453,7 +459,8 @@ class AccesoInvitacionView(APIView):
     """POST /api/accesos/invitacion/  PÚBLICO (sin JWT): canje del QR en el acceso.
 
     Body: {"codigo_qr": "...", "acceso": 12}. Responde 201 con el intento (permitido o denegado):
-    - permitido: datos mínimos del invitado y la invitación queda "utilizada".
+    - permitido: quién es el invitado, quién lo invitó (y desde qué vivienda o como administrador), la vigencia
+      y el último ajuste de duración con quién lo hizo. La invitación queda "utilizada".
     - denegado: solo resultado y motivo, sin datos personales. Puerta incorrecta, vencida o revocada NO consumen.
     Código desconocido también queda como intento denegado (sin persona). Cuerpo inválido 400, acceso inexistente 404.
     Limitado a pocos intentos por minuto por IP (429 si se excede).
@@ -472,6 +479,15 @@ class AccesoInvitacionView(APIView):
         respuesta = {"intento_id": intento.pk, "resultado": intento.resultado, "motivo": intento.motivo,
                      "acceso": {"id": punto.pk, "nombre": punto.nombre}}
         if intento.resultado == RegistroAcceso.Resultado.PERMITIDO:
+            # Lo que ve el guardia o la pantalla de la puerta: quién es y quién lo invitó.
+            fecha = serializers.DateTimeField().to_representation
+            ajuste = ultimo_ajuste(invitacion)
+            if ajuste:
+                ajuste["fecha"] = fecha(ajuste["fecha"])
             respuesta["persona"] = {"nombre": invitacion.nombre_invitado, "tipo": "invitado"}
+            respuesta["invitado_por"] = quien_invito(invitacion)
+            respuesta["invitacion"] = {"id": invitacion.pk, "emitida_en": fecha(invitacion.emitida_en),
+                                       "vence_en": fecha(invitacion.vence_en), "usada_en": fecha(invitacion.usada_en),
+                                       "duracion_minutos": invitacion.duracion_minutos, "ultimo_ajuste": ajuste}
             respuesta["invitacion_estado"] = invitacion.estado
         return Response(respuesta, status=status.HTTP_201_CREATED)

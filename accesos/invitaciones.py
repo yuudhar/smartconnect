@@ -17,7 +17,7 @@ from django.utils import timezone
 from config.permisos import autorizaciones_vigentes
 
 from .decision import DENEGADO, PERMITIDO
-from .models import AutorizacionPunto, Invitacion, RegistroAcceso
+from .models import AjusteDuracion, AutorizacionPunto, Invitacion, RegistroAcceso
 
 
 def generar_codigo():
@@ -36,6 +36,30 @@ def puede_invitar(persona, punto):
         return True
     propias = autorizaciones_vigentes(persona).filter(rol__puede_otorgar=True, terreno_id=punto.terreno_id)
     return AutorizacionPunto.objects.filter(autorizacion__in=propias, punto_acceso=punto).exists()
+
+
+def quien_invito(invitacion):
+    """Quién dio la invitación y desde dónde: {"nombre": "Ana Rojas Pinto", "como": "propietario administrador de LR-A-101"}."""
+    solicitante, punto = invitacion.solicitante, invitacion.punto_acceso
+    if punto.terreno.administrador_id == solicitante.pk:
+        return {"nombre": str(solicitante), "como": f"administrador del terreno {punto.terreno.nombre}"}
+    propias = autorizaciones_vigentes(solicitante).filter(rol__puede_otorgar=True, terreno_id=punto.terreno_id)
+    via = (AutorizacionPunto.objects.filter(autorizacion__in=propias, punto_acceso=punto)
+           .select_related("autorizacion__vivienda").order_by("autorizacion__vivienda__codigo").first())
+    vivienda = via.autorizacion.vivienda if via else None
+    return {"nombre": str(solicitante),
+            "como": f"propietario administrador de {vivienda.codigo}" if vivienda else "propietario administrador"}
+
+
+def ultimo_ajuste(invitacion):
+    """El último cambio de duración de esta invitación (quién, cuándo, de cuánto a cuánto) o None."""
+    from config.permisos import persona_de
+    ajuste = AjusteDuracion.objects.filter(invitacion=invitacion).select_related("cambiado_por").first()
+    if ajuste is None:
+        return None
+    persona = persona_de(ajuste.cambiado_por)
+    return {"por": str(persona) if persona else ajuste.cambiado_por.get_username(), "fecha": ajuste.fecha_hora,
+            "anterior_minutos": ajuste.anterior_minutos, "nuevo_minutos": ajuste.nuevo_minutos}
 
 
 def imagen_qr(codigo):

@@ -5,7 +5,7 @@ Uso:
     python manage.py cargar_datos --reset  # borra todo y vuelve a cargar
 """
 import os
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model

@@ -31,7 +31,7 @@ def inicio(request):
 def info(request):
     """GET /api/info/: datos del proyecto. Público, 200, un objeto (sin paginación)."""
     return Response({
-        "autor": ["Matias Cavieres", "Matias Quiroz"],
+        "autor": ["Matías Cavieres Mora", "Matías Quiroz Nuñez"],
         "asignatura": "Programación Back End",
         "proyecto": "SmartConnect",
         "descripcion": ("API REST para administrar terrenos residenciales, viviendas, personas y puntos de acceso, "
