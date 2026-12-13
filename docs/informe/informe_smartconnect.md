@@ -240,8 +240,8 @@ POST /api/invitaciones/                  Authorization: Bearer <access de ana>
 {"nombre_invitado": "Camila Soto", "acceso": 1}
 
 201 {"id": 4, "nombre_invitado": "Camila Soto", "acceso": 1, "duracion_minutos": 30,
-     "vence_en": "2026-12-12T23:49:34-03:00", "link_qr": "https://<dominio>/api/invitaciones/4/qr/",
-     "codigo_qr": "<64 caracteres hexadecimales>"}
+     "vence_en": "2026-12-13T01:05:52-03:00", "link_qr": "https://52-73-23-163.sslip.io/api/invitaciones/4/qr/",
+     "codigo_qr": "«oculto: 64 caracteres hexadecimales»"}
 ```
 
 El README (secciones 4 a 14) documenta cada ruta con más ejemplos, y la colección `docs/apidog_smartconnect.json` (carpetas A a Q, 246 peticiones con sus pruebas) las ejecuta todas.
@@ -518,14 +518,14 @@ Tabla: Datos del despliegue en AWS
 |---|---|
 | IP elástica | 52.73.23.163 |
 | URL HTTPS | https://52-73-23-163.sslip.io (certificado de Let's Encrypt con renovación automática) |
-| Servicios | EC2 (Amazon Linux 2023, t3.micro), IP elástica, grupo de seguridad con los puertos 22, 80 y 443 |
+| Servicios | EC2 (Amazon Linux 2023, t3.large) en AWS Academy, IP elástica y grupo de seguridad con 80 y 443 abiertos y 22 (SSH) solo desde nuestra IP |
 | Software | nginx (HTTPS con Let's Encrypt), gunicorn (servicio systemd), Python 3.13, MariaDB 10.11 en la misma instancia |
 
-nginx recibe las conexiones en los puertos 80 y 443 y se las pasa a gunicorn, que corre Django en `127.0.0.1:8000` como servicio de systemd, así que arranca solo cuando se enciende la instancia. MariaDB queda en la misma máquina y el puerto 3306 no se abre a internet. Como el certificado gratuito de Let's Encrypt se emite para un nombre de dominio y no para una IP, usamos `IP-con-guiones.sslip.io`, un nombre que apunta solo a la IP elástica sin tener que comprar un dominio.
+nginx recibe las conexiones en los puertos 80 y 443 y se las pasa a gunicorn, que corre Django en `127.0.0.1:8000` como servicio de systemd, así que arranca solo cuando se enciende la instancia. MariaDB queda en la misma máquina y el puerto 3306 no se abre a internet. Como el certificado gratuito de Let's Encrypt se emite para un nombre de dominio y no para una IP, usamos `52-73-23-163.sslip.io` (la IP con guiones), un nombre que apunta solo a la IP elástica sin tener que comprar un dominio.
 
 ## 11.2 Pasos para ejecutar el proyecto en el servidor
 
-1. Crear la instancia EC2, abrir los puertos 22, 80 y 443 y asociarle una IP elástica.
+1. Crear la instancia EC2, abrir los puertos 80 y 443 a todos y el 22 solo a nuestra IP, y asociarle una IP elástica.
 2. Instalar `git`, `nginx`, `python3.13` y `mariadb1011-server`, crear la base y el usuario `smartconnect` y dejar MariaDB escuchando solo en `127.0.0.1`.
 3. Clonar el repositorio, crear el entorno virtual e instalar `requirements-aws.txt` (las dependencias más gunicorn y mysqlclient).
 4. Crear el `.env` de producción (sección 11.3).
@@ -715,7 +715,7 @@ Tabla: Criterios de la rúbrica, dónde se explican y cómo se demuestran
 | 8. Git y reproducción | 12 | Tablas 18 a 20 | — |
 | 9. Informe y pruebas | 10 | Anexo B completo (68 evidencias) | A a Q (246 peticiones) |
 | 10. Demostración y defensa | 10.1 | [[ev:uid_ok]]–[[ev:qr_reuso]] (seis pruebas con registro persistido) | N, O, P |
-| 11. Despliegue en AWS | 11 | Figuras 3 a 11; [[ev:info]]–[[ev:token_malo]], [[ev:404_ruta]] | A, M (con `base_url` de AWS) |
+| 11. Despliegue en AWS | 11 | Figuras 3 a 11; [[ev:info]]–[[ev:token_malo]], [[ev:404_ruta]] | A, M (con el entorno de Apidog apuntando a AWS) |
 | 12. Invitación configurable con QR | 7.4 a 7.6 | Figuras 10 y 11; [[ev:inv_crear]]–[[ev:auditoria]] | P, Q |
 
 # Anexo B. Evidencias de funcionamiento
